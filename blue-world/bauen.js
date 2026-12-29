@@ -4,7 +4,7 @@
 
 // What Lars has in his hands in a world, about as strong as somebody who plays the story.
 function kitFor(w) {
-	const eq = w < 10 ? Math.min(9, w + 1) : w < 20 ? Math.min(18, 10 + Math.floor((w - 10) * 0.9)) : Math.min(WEAPONS.length - 1, 18 + Math.floor((w - 18) / 2.4));
+	const eq = w < 10 ? Math.min(9, w + 1) : w < 20 ? Math.min(18, 10 + Math.floor((w - 10) * 0.9)) : w < 30 ? Math.min(22, 18 + Math.floor((w - 18) / 2.4)) : Math.min(25, 22 + Math.floor((w - 29) / 2.6));
 	return { own: [...new Set([0, eq])], eq, hearts: Math.min(10, 2 + Math.floor(w / 2)), armor: Math.min(6, Math.floor((w + 1) / 3)), magnet: true, pot: 2, wear: 0, mount: 0 };
 }
 
@@ -14,7 +14,7 @@ const GHOST_KEY = "blue-world-ghost";
 let ghost = null; // the best run of today: [tenth of a second] -> x, y
 const dateText = (d) => LANG === "en" ? new Date(Math.floor(d / 10000), (Math.floor(d / 100) % 100) - 1, d % 100).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : `${d % 100}.${Math.floor(d / 100) % 100}.${Math.floor(d / 10000)}`;
 function dayPlan(d = today()) {
-	const r = rng(d * 31 + 5), w = Math.floor(r() * WORLDS.length), n = w * 10 + 1 + Math.floor(r() * 9);
+	const r = rng(d * 31 + 5), w = Math.floor(r() * 30), n = w * 10 + 1 + Math.floor(r() * 9);
 	return { d, w, n, seed: Math.floor(r() * 2e9) + 1 };
 }
 function dayJob() {
@@ -75,7 +75,7 @@ function levelFrom(text) {
 	const m = text.match(/#L=([0-9A-Za-z-]+)/), t = (m ? m[1] : text).toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1"), v = [...t].map((c) => SIGNS.indexOf(c));
 	if (v.length < 8 || v.length > 60 || v.includes(-1) || v[0] !== 1) return null;
 	const c = v.splice(-2), n = v[4], list = v.slice(5, 5 + n), k = v[5 + n], name = v.slice(6 + n);
-	if (levelSum(v) !== c[0] * 32 + c[1] || v[1] >= WORLDS.length || !n || n > BLOCK_MAX || list.length !== n || list.some((i) => !BLOCKS[i]) || name.length !== k) return null;
+	if (levelSum(v) !== c[0] * 32 + c[1] || v[1] > 29 || !n || n > BLOCK_MAX || list.length !== n || list.some((i) => !BLOCKS[i]) || name.length !== k) return null;
 	return { w: v[1], boss: !!(v[2] & 1), dark: !!(v[2] & 2), seed: v[3], list, name: name.map((i) => LETTERS[i]).join("") };
 }
 function myLevels() { try { return JSON.parse(localStorage.getItem(LEVEL_KEY)).filter((c) => typeof c === "string" && levelFrom(c)).slice(0, 30); } catch { return []; } }
@@ -99,7 +99,7 @@ function builtJob(q, back) {
 	};
 }
 let work = null, sel = 0, builtNews = "", slot = -1; // the level on the workbench, the chosen part
-const fresh = () => ({ w: Math.min(WORLDS.length - 1, worldOf(save.top)), boss: false, dark: false, seed: Math.floor(Math.random() * 32), list: [0, 1, 12, 22, 7], name: "" });
+const fresh = () => ({ w: Math.min(29, worldOf(save.top)), boss: false, dark: false, seed: Math.floor(Math.random() * 32), list: [0, 1, 12, 22, 7], name: "" });
 
 // A picture of a place in a level, painted by the game itself.
 function photo(canvas, n, job, col, cols) {

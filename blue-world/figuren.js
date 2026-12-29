@@ -36,7 +36,7 @@ function line(c, color, w) {
 function drawWeapon(c, k, pull = 0) {
 	const g = GLOWS[k]; if (g) halo(c, "waffe" + k, g[0], g[1], g[2], g[3]);
 	if (k === 2 || k === 7 || k === 15) BOWS[k](c, pull); // these change with the string
-	else part(c, "waffe" + k, -32, -92, 32, 20, (p) => (ARMS[k] || ARMS[9])(p), 1.4);
+	else part(c, "waffe" + k, -32, -102, 32, 24, (p) => (ARMS[k] || ARMS[9])(p), 1.4);
 }
 
 function star(c, x, y, r, fill) {
@@ -225,7 +225,7 @@ const LOOKS = [
 	{ cols: ["#7a5a6a", "#c0604a", "#ffb060"], horns: 2, crust: 1 }, { cols: ["#5a4a7a", "#e0503a", "#ffc04a"], crust: 1, claws: 1 },
 	{ cols: ["#c0103a", "#ff4a2a", "#ffc94a"], horns: 3, claws: 1, crown: 1 }, { cols: ["#b50d24", "#f5401a", "#ffc531"], horns: 2, claws: 1, crown: 1, crust: 1, grudo: 1 },
 ];
-function drawMonster(c, look, t, o) { if (look > 19) drawAlien(c, look - 20, t, o); else if (look > 9) drawDemon(c, look - 10, t, o); else soft(c, -80, -116, 80, 16, (p) => monster(p, look, t, o), 4); }
+function drawMonster(c, look, t, o) { if (look > 29) drawSeaBoss(c, look - 30, t, o); else if (look > 19) drawAlien(c, look - 20, t, o); else if (look > 9) drawDemon(c, look - 10, t, o); else soft(c, -80, -116, 80, 16, (p) => monster(p, look, t, o), 4); }
 
 // Scenery -----------------------------------------------------------------
 
@@ -268,9 +268,9 @@ function far(c, kind, col, v) { (FAR[kind] || FAR.castle)(c, col, v); }
 function drawBackdrop(c, w, camX, vw, vh, t, fire = 0) {
 	const th = WORLDS[w], dim_ = th.night || (w >= 6 && w <= 9) || w === 11 || w === 22;
 	if (!th.space || !FINE) { c.fillStyle = FINE ? lin(c, 0, 0, 0, vh * 0.85, th.sky[0], mixc(th.sky[0], th.sky[1], 0.42), th.sky[1]) : lin(c, 0, 0, 0, vh * 0.85, th.sky[0], th.sky[1]); c.fillRect(0, 0, vw, vh); }
-	if (th.night && !th.space) for (let i = 0; i < 26; i++) { const s = 0.7 + rnd(i) * 1.2; c.globalAlpha = 0.35 + 0.4 * Math.abs(Math.sin(t * 0.9 + i * 2)); oval(c, ((rnd(i + 40) * vw * 1.1 - camX * 0.01) % vw + vw) % vw, rnd(i + 80) * vh * 0.5, s, s, "#fff"); } c.globalAlpha = 1;
+	if (th.night && !th.space && !th.sea) for (let i = 0; i < 26; i++) { const s = 0.7 + rnd(i) * 1.2; c.globalAlpha = 0.35 + 0.4 * Math.abs(Math.sin(t * 0.9 + i * 2)); oval(c, ((rnd(i + 40) * vw * 1.1 - camX * 0.01) % vw + vw) % vw, rnd(i + 80) * vh * 0.5, s, s, "#fff"); } c.globalAlpha = 1;
 	const sx = vw * 0.78 - camX * 0.02, sy = vh * 0.2, r = Math.min(46, vh * 0.1);
-	if (!drawBackdrop.noSun && (!th.space || w === 29)) { // in part 3 someone has taken the sun
+	if (!drawBackdrop.noSun && !th.sea && (!th.space || w === 29)) { // in part 3 someone has taken the sun
 		const col = th.sun ? th.sun : w >= 8 ? "#ffd27a" : w === 7 ? "#dfe4ff" : "#fffbe6"; c.save(); c.translate(sx, sy); c.scale(r / 46, r / 46);
 		if (FINE) {
 			if (!th.night && w !== 7 && w !== 11) { c.save(); part(c, "strahlen", -250, -250, 250, 250, (p) => { for (let i = 0; i < 14; i++) { p.save(); p.rotate((i / 14) * TAU); p.beginPath(); p.moveTo(0, 0); const a = 0.07 + rnd(i) * 0.08; p.lineTo(Math.cos(-a) * 250, Math.sin(-a) * 250); p.lineTo(Math.cos(a) * 250, Math.sin(a) * 250); p.closePath(); p.fillStyle = rad(p, 0, 0, 170 + rnd(i + 5) * 80, "rgba(255,250,215,.34)", "rgba(255,250,215,.12)", "rgba(255,250,215,0)"); p.fill(); p.restore(); } }, 0); c.restore(); }
@@ -278,6 +278,7 @@ function drawBackdrop(c, w, camX, vw, vh, t, fire = 0) {
 		} else { oval(c, 0, 0, 78, 78, "rgba(255,255,255,.12)"); oval(c, 0, 0, 60, 60, "rgba(255,255,255,.16)"); oval(c, 0, 0, 46, 46, col); } c.restore();
 	}
 	if (th.space) drawSpace(c, w, camX, vw, vh, t);
+	else if (th.sea) drawDepth(c, w, camX, vw, vh, t);
 	else for (let i = 0; i < 6; i++) {
 		const s = 0.75 + ((i * 13) % 5) * 0.14, x = ((i * 271 - camX * 0.06 * s - t * 5) % (vw + 220) + vw + 220) % (vw + 220) - 110, y = vh * (0.09 + ((i * 37) % 23) / 80);
 		const l = dim_ ? mixc(th.sky[1], "#ffffff", 0.12) : "#ffffff", d = dim_ ? mixc(th.sky[0], th.sky[1], 0.55) : mixc(th.sky[0], "#ffffff", 0.68);

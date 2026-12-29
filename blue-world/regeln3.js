@@ -15,6 +15,7 @@ function ride(p, dt) {
 const fenceOn = (f, t) => { const k = (t + f.off) % 2.7; return k < 1.3 ? 0 : k < 1.75 ? 1 : 2; };
 const fenceTop = (f) => Math.max(f.y - 5.4 * T, roofY(f.x));
 function stepSpace(dt, slim) {
+	if (G.L.sea) { stepSea(dt, slim); if (G.dead) return; }
 	const { L, p } = G, q = G.q;
 	for (const f of L.fences) if (fenceOn(f, G.t) === 2 && Math.abs(f.x - p.x) < 13 && p.y > fenceTop(f) && p.y - 34 < f.y) hurt(f.x);
 	for (const b of L.belts) for (const o of [p, q]) if (o && o.ground && !o.on && o.x > b.x0 && o.x < b.x1 && Math.abs(o.y - b.y) < 4) o.x += b.dir * 76 * dt;

@@ -3,7 +3,7 @@
 // cage guards with a name and a character, a dare in every level and the owl with her riddles.
 // All of it is put on top of a finished level: makeLevel stays as it is.
 
-const partOf = (n) => (n > 200 ? 3 : n > 100 ? 2 : 1);
+const partOf = (n) => (n > 300 ? 4 : n > 200 ? 3 : n > 100 ? 2 : 1);
 
 // Special days ------------------------------------------------------------------------------
 
@@ -21,18 +21,19 @@ const GOLD_SEC = 60;
 // Two days of every world from the second one on, never the ones with a theme of their own.
 const quirkOf = (() => {
 	const list = {}, keys = Object.keys(QUIRKS);
-	for (let w = 1, i = 0; w < 30; w++) {
+	for (let w = 1, i = 0; w < 40; w++) {
 		const r = rng(w * 331 + 5), days = [1, 2, 4, 5, 7, 8], a = days.splice(Math.floor(r() * 6), 1)[0], b = days.splice(Math.floor(r() * 5), 1)[0];
 		for (const d of [Math.min(a, b), Math.max(a, b)]) {
 			let k = keys[i++ % 8];
 			if ((k === "moon" && w > 19) || (k === "sleep" && w > 9 && (d === 2 || d === 8))) k = keys[i++ % 8]; // light already, or a hall full of guards
+			if (w > 29) while (!["mini", "rush", "sleep", "giant", "hens"].includes(k) || (k === "sleep" && (d === 2 || d === 8))) k = keys[i++ % 8]; // the others need dry feet
 			list[w * 10 + d + 1] = k;
 		}
 	}
 	return (n) => list[n];
 })();
 const dayIs = (k) => !!G && G.quirk === k && !G.room;
-const WALKERS = ["glut", "frog", "spit", "rock", "imp", "shield", "lancer", "mage", "beetle", "golem", "robo", "wheel", "bandit", "blob"];
+const WALKERS = ["glut", "frog", "spit", "rock", "imp", "shield", "lancer", "mage", "beetle", "golem", "robo", "wheel", "bandit", "blob", "krabbe", "schild"];
 
 function resizeFoe(e, k, hp) { e.size = k; e.w *= k; e.h *= k; e.hp *= hp; e.max = e.hp; }
 function addQuirk() {
@@ -128,6 +129,7 @@ const BOSS_SAY = [
 	["Ah, Besuch! Und Nachtisch!", "Ich habe noch Platz! Für dich reicht es!", "Ich glaube, ich habe mich verschluckt."],
 	["Hier gibt es keine Sonne. Ehrlich. Schau nicht hinter mich.", "Na gut, sie ist hinter mir. Aber nur geliehen!", "Moment! Ich drücke nur noch schnell diesen Knopf. Oh. Der falsche."],
 ];
+BOSS_SAY.push(...BOSS_SAY_4);
 const speak = (b, s, t = 3) => { b.say = s; b.sayT = t; };
 const guardSize = (b, k) => { b.size = k; b.w = 56 * k; b.h = 66 * k; };
 
@@ -259,9 +261,9 @@ const QUIZ = LANG === "en" ? [
 	["What has one eye but cannot see?", "A needle", "A pirate", "A potato"], ["Which band never plays music?", "A rubber band", "A big band", "A brass band"], ["What kind of tree fits in your hand?", "A palm", "An oak", "A pine"], ["What is full of holes but holds water?", "A sponge", "A cheese", "A fork"],
 	["What runs but has no legs?", "Water", "A rabbit", "A table"], ["How many legs does a spider have?", "Eight", "Six", "Ten"], ["Which animal carries its house around?", "The snail", "The mole", "The owl"], ["How many hearts does an octopus have?", "Three", "One", "Eight"],
 	["Which bird cannot fly but swims well?", "The penguin", "The owl", "The parrot"], ["How do owls mostly hunt?", "At night", "At lunch", "Online"], ["What do caterpillars turn into?", "Butterflies", "Snakes", "Noodles"], ["Which planet is closest to the sun?", "Mercury", "Mars", "Neptune"],
-	["What do bees make?", "Honey", "Jam", "Noise only"], ["How many legs do three hens and a sheep have?", "Ten", "Eight", "Sixteen"], ["What is 7 times 8?", "56", "54", "78"], ["What is half of 300 levels?", "150", "200", "100"],
+	["What do bees make?", "Honey", "Jam", "Noise only"], ["How many legs do three hens and a sheep have?", "Ten", "Eight", "Sixteen"], ["What is 7 times 8?", "56", "54", "78"], ["What is half of 400 levels?", "200", "150", "100"],
 	["A hen lays an egg a day. How many in two weeks?", "14", "7", "12"], ["Which number comes next: 2, 4, 8, 16?", "32", "18", "24"], ["You have 3 carrots and eat 2. How many are left?", "One", "Three", "Zero"], ["Lars jumps 3 pits with 4 coins each. How many coins?", "12", "7", "34"],
-	["What does Grandpa Rabbit keep losing?", "His glasses", "His temper", "His tail"], ["What is Flash Fritz made of?", "Fire", "Butter", "Paper"], ["Who stole the sun?", "Rudi", "Lotte", "A hen", 3], ["What does Zornak sell today?", "Ice cream", "Castles", "Shoes", 3],
+	["What does Grandpa Rabbit keep losing?", "His glasses", "His temper", "His tail"], ["What is Flash Fritz made of?", "Fire", "Butter", "Paper"], ["Who stole the sun?", "Rudi", "Lotte", "A hen", 3], ["What does Zornak sell today?", "Ice cream", "Castles", "Shoes", 3], ["Why was the octopus so offended?", "No letter", "No cake", "No signal", 4], ["What is Nele the mermaid's job?", "Dentist", "Singer", "Pilot", 4], ["What is Captain Fishbone looking for?", "His map", "His bones", "His ship", 4],
 	["What happens if you hit five hens?", "Hens rain down", "Nothing", "They pay you"], ["Who dug all the trapdoors?", "Manni", "Lars", "The mayor"], ["What helps against Flamm Grudo?", "Water", "Firewood", "A blanket"], ["What do you do with a trampoline sheep?", "Jump on it", "Shear it", "Read to it"],
 	["Which month has 28 days?", "All of them", "Only February", "None"], ["What is heavier: a kilo of feathers or of stones?", "Both the same", "The stones", "The feathers"], ["What comes once in a minute and twice in a moment?", "The letter M", "The bus", "A sneeze"], ["What is the end of everything?", "The letter G", "Level 300", "Pudding"],
 ] : [
@@ -270,9 +272,9 @@ const QUIZ = LANG === "en" ? [
 	["Welcher Stuhl hat keine Beine?", "Der Fahrstuhl", "Der Hochstuhl", "Der Klappstuhl"], ["Welcher Vogel legt nie Eier?", "Der Spaßvogel", "Die Ente", "Die Eule"], ["Was hat ein Auge und kann nicht sehen?", "Eine Nadel", "Ein Pirat", "Ein Maulwurf"], ["Welcher Schuh passt an keinen Fuß?", "Der Handschuh", "Der Turnschuh", "Der Gummistiefel"],
 	["Welche Mutter hat keine Kinder?", "Die Schraubenmutter", "Die Großmutter", "Die Bärenmutter"], ["Welches Tier trägt sein Haus herum?", "Die Schnecke", "Der Maulwurf", "Die Eule"], ["Wie viele Beine hat eine Spinne?", "Acht", "Sechs", "Zehn"], ["Wie viele Herzen hat ein Krake?", "Drei", "Eins", "Acht"],
 	["Welcher Vogel kann nicht fliegen, aber gut tauchen?", "Der Pinguin", "Der Papagei", "Die Eule"], ["Wann jagen Eulen am liebsten?", "Nachts", "Zum Mittag", "Nur montags"], ["Was wird aus einer Raupe?", "Ein Schmetterling", "Eine Schlange", "Eine Nudel"], ["Welcher Planet ist der Sonne am nächsten?", "Merkur", "Mars", "Neptun"],
-	["Woraus machen Bienen Honig?", "Aus Nektar", "Aus Zucker", "Aus Pudding"], ["Wie viele Beine haben drei Hühner und ein Schaf?", "Zehn", "Acht", "Sechzehn"], ["Was ist 7 mal 8?", "56", "54", "78"], ["Was ist die Hälfte von 300 Leveln?", "150", "200", "100"],
+	["Woraus machen Bienen Honig?", "Aus Nektar", "Aus Zucker", "Aus Pudding"], ["Wie viele Beine haben drei Hühner und ein Schaf?", "Zehn", "Acht", "Sechzehn"], ["Was ist 7 mal 8?", "56", "54", "78"], ["Was ist die Hälfte von 400 Leveln?", "200", "150", "100"],
 	["Ein Huhn legt jeden Tag ein Ei. Wie viele in zwei Wochen?", "14", "7", "12"], ["Welche Zahl kommt dann: 2, 4, 8, 16?", "32", "18", "24"], ["Du hast 3 Möhren und isst 2. Wie viele bleiben?", "Eine", "Drei", "Keine"], ["Lars springt über 3 Gruben mit je 4 Münzen. Wie viele Münzen?", "12", "7", "34"],
-	["Was sucht Opa Hase ständig?", "Seine Brille", "Seine Zähne", "Den Ausgang"], ["Woraus ist Fritz Funke?", "Aus Feuer", "Aus Butter", "Aus Papier"], ["Wer hat die Sonne geklaut?", "Rudi", "Lotte", "Ein Huhn", 3], ["Was verkauft Zornak heute?", "Eis", "Burgen", "Schuhe", 3],
+	["Was sucht Opa Hase ständig?", "Seine Brille", "Seine Zähne", "Den Ausgang"], ["Woraus ist Fritz Funke?", "Aus Feuer", "Aus Butter", "Aus Papier"], ["Wer hat die Sonne geklaut?", "Rudi", "Lotte", "Ein Huhn", 3], ["Was verkauft Zornak heute?", "Eis", "Burgen", "Schuhe", 3], ["Warum war der Krake beleidigt?", "Kein Brief", "Kein Kuchen", "Kein Netz", 4], ["Was ist Meerjungfrau Nele von Beruf?", "Zahnärztin", "Sängerin", "Pilotin", 4], ["Was sucht Käpt'n Gräte?", "Seine Karte", "Seine Gräten", "Sein Schiff", 4],
 	["Was passiert, wenn du fünf Hühner haust?", "Es regnet Hühner", "Gar nichts", "Sie bezahlen dich"], ["Wer hat die Falltüren gegraben?", "Manni", "Lars", "Der Bürgermeister"], ["Was hilft gegen Flamm Grudo?", "Wasser", "Brennholz", "Eine Decke"], ["Was macht man mit einem Trampolinschaf?", "Draufspringen", "Vorlesen", "Bügeln"],
 	["Welcher Monat hat 28 Tage?", "Alle", "Nur der Februar", "Keiner"], ["Was ist schwerer: ein Kilo Federn oder ein Kilo Steine?", "Beides gleich", "Die Steine", "Die Federn"], ["Was kommt einmal in jeder Minute und zweimal im Moment?", "Der Buchstabe M", "Der Bus", "Ein Nieser"], ["Was steht mitten in Rom?", "Der Buchstabe O", "Ein Käfig", "Opa Hase"],
 	["Wie heißt der Bruder vom Elf?", "Der Zwölf", "Der Zehn", "Der Zwerg"], ["Was liegt am Strand und spricht undeutlich?", "Eine Nuschel", "Eine Krabbe", "Kasimir"], ["Was ist orange und läuft durch den Wald?", "Eine Wanderine", "Eine Möhre", "Rudi"], ["Was ist braun und sitzt hinter Gittern?", "Eine Knastanie", "Ein Blue Bly", "Schokolade"],
@@ -283,7 +285,7 @@ MINI.quiz = { name: "Rätseleule", k: 14, text: "Fünf Rätsel, je drei Antworte
 GAME_SAY.quiz = ["Huhu! Stell dich auf die richtige Antwort und bleib stehen!", "Fünf Rätsel, drei Antworten. Bereit? Ich blinzle nie."];
 const plateX = (R, i) => R.x0 + 86 + i * 106;
 function askNext(Q) {
-	const part = save.won2 ? 3 : 1, [q, ...a] = vary("quiz" + part, QUIZ.filter((k) => !(k[4] > part))), order = [0, 1, 2].sort(() => Math.random() - 0.5);
+	const part = save.won3 ? 4 : save.won2 ? 3 : 1, [q, ...a] = vary("quiz" + part, QUIZ.filter((k) => !(k[4] > part))), order = [0, 1, 2].sort(() => Math.random() - 0.5);
 	Object.assign(Q, { q, a: order.map((i) => a[i]), right: order.indexOf(0), pick: -1, hold: 0, st: "run", t: 0, no: Q.no + 1 });
 }
 GAMES.quiz = (R, Q, p, dt) => {

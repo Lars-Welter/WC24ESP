@@ -71,12 +71,12 @@ function stepLotte(dt) {
 	for (const s of L.spikes) if (q.x + 7 > s.x && q.x - 7 < s.x + s.w && q.y > s.y - 11 && q.y < s.y + 4) hurtLotte(q, q.x + q.dir);
 	for (const g of L.geysers) if (geyserOn(g) === 2 && hitBox(slim, { x: g.x, y: g.y, w: 22, h: 118 })) hurtLotte(q, g.x);
 	for (const e of L.enemies) if (e.hp > 0 && hitBox(slim, body(e)) && !harmless(e)) {
-		if (q.vy > 60 && q.y < e.y - e.h * 0.4 && e.type !== "rock" && e.type !== "golem") { q.vy = inp2.jump ? -JUMP : -360; q.cut = false; G.by = q; strike(e, power(save.eq) * 2, q.x); G.by = null; q.inv = Math.max(q.inv, 0.15); } else hurtLotte(q, e.x);
+		if (q.vy > 60 && q.y < e.y - e.h * 0.4 && !spiky(e)) { q.vy = bounceUp(inp2.jump); q.cut = false; G.by = q; strike(e, power(save.eq) * 2, q.x); G.by = null; q.inv = Math.max(q.inv, 0.15); } else hurtLotte(q, e.x);
 	}
 	const b = G.boss;
 	if (b.hp > 0 && b.awake && !b.fade && hitBox(slim, { x: b.x, y: b.y, w: b.w * 0.7, h: Math.min(90, b.h * 0.8) })) hurtLotte(q, b.x);
 	for (const s of G.shots) if (!s.mine && s.t > 0 && hitBox(slim, { x: s.x, y: s.y + (s.kind === "ground" ? 0 : s.h * 0.4), w: s.w * 0.7, h: s.h * 0.8 })) hurtLotte(q, s.x);
-	for (const h of G.haz) if (!h.beam && h.t > 0 && h.t < 0.65 && hitBox(slim, { x: h.x, y: h.y, w: 26, h: 130 })) hurtLotte(q, h.x);
+	for (const h of G.haz) if (!h.beam && h.t > 0 && h.t < 0.65 && hitBox(slim, { x: h.x, y: h.y, w: 26, h: h.arm ? armUp(h) : 130 })) hurtLotte(q, h.x);
 	if (G.open && !G.won && hitBox(slim, { x: L.cage.x, y: L.cage.y, w: 40, h: 60 })) { G.won = 0.01; sfx.win(); puff(L.cage.x, L.cage.y - 30, "#8ff0ff", 26, 220); }
 }
 
@@ -87,7 +87,7 @@ function drawLotte(c, o) {
 	c.save(); c.translate(0, hop); if (run || o.air) c.rotate(o.air ? 0.02 : 0.09);
 	// the carrot behind or in front
 	const carrot = () => { c.save(); c.translate(11, -13); c.rotate(q >= 0 ? -1.1 + q * 2.6 : 0.35 + Math.sin(t * 2.6) * 0.04); part(c, "keule", -10, -42, 10, 8, (p) => { for (const k of [-1, 0, 1]) form(p, [0, -9, k * 4 - 2, -2, k * 6, 5 - Math.abs(k), k * 5 + 3, -2, 0, -9], k ? "#3fae6e" : "#6fd08a", INK, 1.2); form(p, [-6, -9, 0, -12, 6, -9, 6.6, -20, 0, -40, -6.6, -20, -6, -9], "#ff9a3a", INK, 1.7); for (const [y, a, b] of [[-14, -4, 1], [-20, -1, 4.6], [-26, -3.4, 1], [-32, -0.6, 2]]) cur(p, [a, y, (a + b) / 2, y + 1.4, b, y], "#d9701a", 1.3); path(p, [-3.4, -14, -1.6, -29], false); line(p, "#ffd09a", 1.5); }, 1.8); ball(c, 0, -8, 4.4, 4, "#ff9ec2", INK, 1.4); oval(c, -1.2, -9.2, 1.4, 1, "#ffd8e8"); c.restore(); };
-	c.save(); c.scale(0.92, 0.92); drawBly(c, t * 1.3 + run * 0.2, "#ff9ec2", 1); lotteBow(c); c.restore();
+	c.save(); c.scale(0.92, 0.92); drawBly(c, t * 1.3 + run * 0.2, "#ff9ec2", 1); lotteBow(c); if (o.sea) helm4(c, 0, -18, 23); c.restore();
 	carrot();
 	if (q >= 0) { c.globalAlpha *= 0.7 * (1 - q); c.beginPath(); c.arc(8, -14, 36, -1.5 + q, -0.6 + q * 1.7); line(c, "#ffe0b8", 8 * (1 - q) + 1); }
 	c.restore();
@@ -97,7 +97,7 @@ function drawPartner(c, t) {
 	if (q.bubble > 0) { at(c, q.x, q.y + 8 + Math.sin(t * 3) * 4, () => drawLotte(c, { t }), q.dir, 0.8); oval(c, q.x, q.y - 8 + Math.sin(t * 3) * 4, 25, 25, "rgba(220,245,255,.32)"); line(c, "#fff", 2.4); c.beginPath(); c.arc(q.x, q.y - 8 + Math.sin(t * 3) * 4, 19, 3.6, 4.5); line(c, "#fff", 3.4); return; }
 	if (q.inv > 0 && save.duo === 2 && Math.floor(t * 14) % 2) return;
 	c.save(); c.globalAlpha = 0.2; if (q.ground) oval(c, q.x, q.y + 1, 13, 3, "#00104a"); c.restore();
-	at(c, q.x, q.y + 1, () => drawLotte(c, { t, run: q.run, air: !q.ground, swing: q.atk }), q.dir);
+	at(c, q.x, q.y + 1, () => drawLotte(c, { t, run: q.run, air: !q.ground, swing: q.atk, sea: wet() }), q.dir);
 	if (save.duo === 2 && q.hp < LOTTE_HP) for (let i = 0; i < LOTTE_HP; i++) { oval(c, q.x - 16 + i * 8, q.y - 48, 3.2, 3.2, i < q.hp ? "#ff5a8a" : "#5d6ea8"); line(c, INK, 1.2); }
 	if (G.t < 3 && save.duo === 2 && !G.job) big(c, q.x, q.y - 54, "Lotte", 13, "#ffc9de");
 }

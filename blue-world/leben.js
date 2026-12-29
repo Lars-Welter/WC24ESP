@@ -94,7 +94,7 @@ function addLife(L, n, seed) {
 		const c = pick(ok); used.push([c, gap]); return c;
 	};
 	const spot = (c) => ({ x: (c + 0.5) * T, y: g[c] * T });
-	const calmTypes = L.enemies.map((e) => e.type).filter((k) => ["glut", "frog", "spit", "rock", "imp", "shield", "lancer", "mage", "beetle", "golem", "robo", "wheel", "bandit", "blob"].includes(k));
+	const calmTypes = L.enemies.map((e) => e.type).filter((k) => ["glut", "frog", "spit", "rock", "imp", "shield", "lancer", "mage", "beetle", "golem", "robo", "wheel", "bandit", "blob", "krabbe", "schild"].includes(k)), plain = L.sea ? "krabbe" : "glut";
 
 	// A room of its own, far to the right of the level. back: where one comes out again.
 	const room = (kind, back) => {
@@ -109,7 +109,7 @@ function addLife(L, n, seed) {
 		const at = (c) => ({ x: (a + c + 0.5) * T, y: R.y });
 		if (kind === "treasure") { coins(4, 8, 11); coins(5, 6, 10); coins(6, 4, 9); L.chests.push({ ...at(13), type: "gold" }); }
 		if (kind === "foes") {
-			for (let i = 0, m = 2 + (n > 30 ? 1 : 0) + (n > 80 ? 1 : 0) + (n > 150 ? 1 : 0); i < m; i++) L.enemies.push({ type: calmTypes.length ? pick(calmTypes) : "glut", ...at(7 + i * 2.4), lim: [R.x0 + 90, R.x1 - 60] });
+			for (let i = 0, m = 2 + (n > 30 ? 1 : 0) + (n > 80 ? 1 : 0) + (n > 150 ? 1 : 0); i < m; i++) L.enemies.push({ type: calmTypes.length ? pick(calmTypes) : plain, ...at(7 + i * 2.4), lim: [R.x0 + 90, R.x1 - 60] });
 			coins(6, 9, 11); L.chests.push({ ...at(18), type: rnd() < 0.5 ? "gold" : "shield" });
 		}
 		if (kind === "party") { coins(4, 10, 9); F.folk.push({ ...at(12), who: "lotte", line: 5, party: true, dir: -1 }); }
@@ -143,7 +143,7 @@ function addLife(L, n, seed) {
 	// ambushes, thieves, golden rabbits
 	if (n > 12 && !L.boss) for (let i = 0, m = day === 7 ? 3 : rnd() < 0.3 + n / 500 ? 1 : 0; i < m; i++) {
 		const c = place(7, (k) => k > 20 && [-6, -5, -4, 4, 5, 6].filter((d) => g[k + d] === g[k]).length > 3); if (c < 0) break;
-		F.ambush.push({ ...spot(c), n: 2 + (n > 40 ? 1 : 0) + (n > 130 ? 1 : 0), types: calmTypes.length ? [pick(calmTypes), pick(calmTypes)] : ["glut"] });
+		F.ambush.push({ ...spot(c), n: 2 + (n > 40 ? 1 : 0) + (n > 130 ? 1 : 0), types: calmTypes.length ? [pick(calmTypes), pick(calmTypes)] : [plain] });
 	}
 	// the demons send a few of their own into part 1 already
 	const scouts = [["imp", 12], ["beetle", 24], ["shield", 34], ["lancer", 46], ["imp", 50], ["archer", 58], ["mage", 68], ["golem", 80], ["lancer", 84]].filter((k) => k[1] <= n).map((k) => k[0]).slice(-5);
@@ -292,7 +292,7 @@ function hitLife(r, hits) {
 	const R = G.room;
 	if (R && R.host && !hits.has(R.host) && hitBox(r, { x: R.host.x, y: R.host.y, w: 76, h: 60 })) {
 		hits.add(R.host); R.woke = true; R.host.awake = 2.5; sfx.boing(); mood(R.host, call(R.kind === "bath" ? "bathHit" : "bedHit"), 3); G.shake = 0.2;
-		if (!R.sprung) { R.sprung = true; if (R.kind === "sleeper") ambush({ x: G.p.x, y: R.y, n: 2, types: ["glut"] }, true); else spill(R.host.x, R.host.y - 40, 6); }
+		if (!R.sprung) { R.sprung = true; if (R.kind === "sleeper") ambush({ x: G.p.x, y: R.y, n: 2, types: [G.L.sea ? "krabbe" : "glut"] }, true); else spill(R.host.x, R.host.y - 40, 6); }
 	}
 }
 function ambush(a, quiet) {

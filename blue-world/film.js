@@ -1,5 +1,5 @@
 "use strict";
-// Little films: the beginning, after levels 100, 200 and 300, and a short trip before every
+// Little films: the beginning, after every hundred levels, and a short trip before every
 // new world. Everything is drawn with the figures of the game, there are no video files.
 // A scene: say (the line below the picture), min (seconds), snd ([second, sound]), draw(c, t).
 
@@ -98,7 +98,7 @@ const foe = (c, type, x, y, t, dir = 1, s = 1.4, id = 0) => put(c, x, y, () => d
 const stars2 = (c, t, n = 60) => { for (let i = 0; i < n; i++) { const x = (i * 193.7) % FX.W, y = (i * 97.3) % (FX.g * 0.95), a = 0.45 + 0.4 * Math.sin(t * 2 + i); oval(c, x, y, 1 + (i % 3) * 0.5, 1 + (i % 3) * 0.5, `rgba(255,255,255,${a})`); } };
 const moonAt = (c) => { const x = FX.W * 0.78, y = (FX.g + 70) * 0.2, r = Math.min(46, FX.g * 0.13); oval(c, x, y, r * 1.5, r * 1.5, "rgba(220,230,255,.14)"); oval(c, x, y, r, r, "#e6ebff"); oval(c, x - r * 0.3, y - r * 0.2, r * 0.2, r * 0.2, "#c7cfee"); oval(c, x + r * 0.3, y + r * 0.35, r * 0.14, r * 0.14, "#c7cfee"); return [x, y, r]; };
 
-// The four big films --------------------------------------------------------------
+// The big films. Two more are in film4.js --------------------------------------------------------------
 
 const FILMS = [
 	{ name: "Wie alles begann", song: () => songFor(1), scenes: [
@@ -253,17 +253,17 @@ const FILMS = [
 			const hop = (i, h = 18) => (calm.matches ? 0 : Math.abs(Math.sin(t * 5 + i)) * h), tall = FX.H > FX.W, small = tall ? 0.8 : 1;
 			put(c, 0.14, 0, () => FOLK_ART.zorni(c, t, {}), 1, 1.35 * small); put(c, 0.27, hop(1), () => FOLK_ART.opa(c, t, {}), 1, 1.35 * small); put(c, 0.36, hop(2), () => FOLK_ART.fritz(c, t, {}), 1, 1.2 * small);
 			hero(c, 0.46, hop(3, 10), { t, weapon: -1, armor: 6 }, 1, 1.75 * small); put(c, 0.57, 0, () => cake(c, t), 1, 1.45 * small); put(c, 0.68, hop(4), () => FOLK_ART.lotte(c, t, {}), -1, 1.4 * small); put(c, 0.78, 26, () => lamp(c, t), 1, 1 * small); thief(c, 0.81, hop(5), {}, t, -1, 1.35 * small); bly(c, 0.9, t, 1, 1, 24, 1.2 * small);
-			title(c, t, 2.8, "Ende", "Danke fürs Retten!");
+			title(c, t, 2.8, "Ende?", "Moment. Hier wird es nass!");
 		} },
 	] },
 ];
-const filmOpen = (i) => [true, save.won, save.won2, save.won3][i];
+const filmOpen = (i) => [true, save.won, save.won2, save.won3, save.won3, save.won4][i];
 
 // The trip to the next world --------------------------------------------------------
 
 const gone = new Set(); // trips already seen since the game was opened
 function trip(w) {
-	const space = w > 19, ride = w > 9 && !space ? 1 + ((w - 1) % 4) : 0;
+	const sea = w > 29, space = w > 19 && !sea, ride = w > 9 && !space && !sea ? 1 + ((w - 1) % 4) : 0;
 	return { id: "w" + w, name: `Welt ${w + 1}: ${WORLDS[w].name}`, song: () => songFor(w * 10 + 1), scenes: [{ say: `Welt ${w + 1}: ${WORLDS[w].name}`, also: `${WORLDS[w].boss}: ${BOSS_SAY[w][0]}`, big: true, min: 6.8, snd: [[1.9, "swing"], [3.4, "stomp"]], draw(c, t) {
 		const v = Math.min(t, 3.4 + ease(t, 3.4, 4.4) * 0.5) * 190, q = ease(t, 1.7, 2.7), { W, H } = FX, stand = t > 3.9;
 		const world = (n) => { fsky(c, n, 200 + v * 0.7, t); fland(c, n, v); for (let i = 0; i < 6; i++) { const x = ((i * 167 - v) % (W + 200) + W + 200) % (W + 200) - 100; at(c, x, fhill(x, v) + 4, () => drawDecor(c, WORLDS[n].decor, ((i * 37) % 10) / 10, t), 1, 1.3 * FX.k); } };
@@ -275,6 +275,7 @@ function trip(w) {
 		}
 		const lx = W * (space ? 0.2 : 0.27), o = { t, weapon: save.eq, armor: save.armor, fit: save.wear, swing: -1 }, y = fhill(lx, v) + 2;
 		if (space) at(c, lx, FX.g * 0.62 + Math.sin(t * 2.4) * 8, () => { c.rotate(1.45); c.translate(0, 56); rocket(c, t, stand ? 0.6 : 1.1, "lars"); }, 1, 1.15 * FX.k);
+		else if (sea) { at(c, lx, FX.g * 0.86 + Math.sin(t * 2.4) * 8, () => { if (w % 3 === 2) { drawMount(c, 7, t, 0, true); c.translate(-1, -SEAT[7] + 8); drawLars(c, { ...o, run: 0, ride: true, sea: true }); } else drawLars(c, { ...o, run: 0, air: true, sea: true, swim: stand ? 0.3 : 1 }); }, 1, 1.75 * FX.k); for (let i = 0; i < 7; i++) { const u = (t * 0.6 + i / 7) % 1; oval(c, lx + 14 * FX.k - u * 60 + Math.sin(i * 2 + t * 3) * 5, FX.g * 0.6 - u * FX.g * 0.4, 3 + (i % 3) * 1.5, 3 + (i % 3) * 1.5); line(c, "rgba(255,255,255,.8)", 1.8); } }
 		else if (ride) at(c, lx, y, () => { drawMount(c, ride, t, stand ? 0 : t * 14, false); c.translate(-1, -SEAT[ride] + 8); drawLars(c, { ...o, run: 0, ride: true }); }, 1, 1.75 * FX.k);
 		else at(c, lx, y, () => drawLars(c, { ...o, run: stand ? 0 : t * 13 }), 1, 1.95 * FX.k);
 		if (t > 4) roars(c, 0.75, 156, 200, BOSS_SAY[w][0], WORLDS[w].boss, 62);
@@ -335,12 +336,12 @@ function drawFilm() {
 
 // The cinema: every film once more
 function buildFilms() {
-	const when = ["", "Erst nach Level 100", "Erst nach Level 200", "Erst nach Level 300"];
+	const when = ["", "Erst nach Level 100", "Erst nach Level 200", "Erst nach Level 300", "Erst nach Level 300", "Erst nach Level 400"];
 	$("filmList").innerHTML = FILMS.map((f, i) => `<button data-film="${i}" ${filmOpen(i) ? "" : "disabled"} ${i ? "" : "data-first"}><canvas width="600" height="360" data-still="${i}" aria-hidden="true"></canvas><b>${filmOpen(i) ? f.name : "???"}</b><span>${filmOpen(i) ? "Ansehen" : when[i]}</span></button>`).join("");
 	const old = [VW, VH];
 	for (const e of document.querySelectorAll("[data-still]")) {
 		const i = +e.dataset.still, c = e.getContext("2d"); VW = 600; VH = 360; 
-		if (filmOpen(i)) frameFilm(c, FILMS[i].scenes, [2, 3, 3, 4][i], [5.2, 3.4, 3.4, 2][i], false); else { c.fillStyle = "#26357a"; c.fillRect(0, 0, VW, VH); FX.W = VW; bigText(c, "?", 230, 150, "#8fa4e8"); }
+		if (filmOpen(i)) frameFilm(c, FILMS[i].scenes, [2, 3, 3, 4, 3, 4][i], [5.2, 3.4, 3.4, 2, 4, 2][i], false); else { c.fillStyle = "#26357a"; c.fillRect(0, 0, VW, VH); FX.W = VW; bigText(c, "?", 230, 150, "#8fa4e8"); }
 	}
 	[VW, VH] = old;
 }

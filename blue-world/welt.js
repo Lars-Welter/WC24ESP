@@ -60,7 +60,7 @@ const MAGNET_PRICE = 250;
 const MAX_POTIONS = 3;
 
 const worldOf = (n) => Math.floor((n - 1) / 10);
-const LEVELS = 300;
+const LEVELS = 400;
 const enemyHp = (n) => n > 200 ? enemyHp(200) * Math.pow(1.0125, n - 200) : n > 100 ? enemyHp(100) * Math.pow(1.022, n - 100) : 18 * Math.pow(1.036, n - 1) * (1 + Math.min(0.25, Math.max(0, n - 3) / 60));
 const potionPrice = (top) => 15 + 10 * worldOf(top);
 

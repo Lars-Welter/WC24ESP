@@ -382,7 +382,7 @@ function moreHint() {
 	const F = G.L.life, p = G.p, R = G.room, near = (o, d = 150) => o && Math.abs(o.x - p.x) < d; if (!F || G.won) return "";
 	if (R && R.gears) { const Q = R.gears; return Q.t < 14 && Q.lever < 0 && save.duo !== 2 ? "Hau auf einen Hebel. Lotte hält ihn und die Gitter mit denselben Farben gehen auf" : Q.next >= 0 && Q.next !== null ? "Probier den Hebel, der blinkt" : ""; }
 	if (near(F.gate, 90) && !F.solved) return "Stell dich vor die Tür und bleib kurz stehen";
-	return G.t > 2 && G.t < 7 && season && G.n > 2 && !G.job && !gone.has("s" + season) ? SEASONS[season][1] : "";
+	return G.t > 2 && G.t < 7 && season && G.n > 2 && !G.job && !G.L.sea && !gone.has("s" + season) ? SEASONS[season][1] : "";
 }
 function kidHome() { const k = G.L.life.kid; if (!k || k.st !== 1) return false; mood(k, vary("kidhome", KID_SAY.home), 3); return true; }
 

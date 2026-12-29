@@ -134,7 +134,7 @@ function lars(c, o) {
 	c.save();
 	c.lineJoin = c.lineCap = "round";
 	c.scale(1, 1.02);
-	if (run || air) { c.translate(0, -16); c.rotate(air ? 0.03 : 0.08); c.translate(0, 16); }
+	if (o.swim) { c.translate(0, -20); c.rotate(o.swim * 0.62); c.translate(0, 20); } else if (run || air) { c.translate(0, -16); c.rotate(air ? 0.03 : 0.08); c.translate(0, 16); }
 
 	// cape
 	const blow = (run ? 9 : 0) + (air ? 6 : 0) + Math.sin(t * (run ? 9 : 2.2)) * (run ? 2.4 : 1.2), lift = air ? (rise ? -2 : 12) : run ? 5 : 0;
@@ -160,7 +160,7 @@ function lars(c, o) {
 	for (const k of [-1, 1]) {
 		const ph = run + (k > 0 ? 0 : Math.PI);
 		let fx = k * 4.2 + 0.5, fy = -4, tilt = 0;
-		if (o.ride) { if (k < 0) continue; fx = 7; fy = -1.5; tilt = -0.1; } else if (air) // the other leg is behind the animal
+		if (o.ride) { if (k < 0) continue; fx = 7; fy = -1.5; tilt = -0.1; } else if (o.swim) { const s = Math.sin(t * 13 + (k > 0 ? 0 : Math.PI)); fx = k * 2 - 4 + s * 5.5; fy = -4 - Math.max(0, -s) * 3; tilt = 0.85; } else if (air) // the other leg is behind the animal
 			 { [fx, fy, tilt] = rise ? (k > 0 ? [8, -11, 0.1] : [-7, -5, 0.7]) : k > 0 ? [8, -5, -0.25] : [-5, -4, 0.3]; }
 		else if (run) { fx = Math.sin(ph) * 11; const up = Math.max(0, Math.cos(ph)); fy = -4 - up * 6.5; tilt = fx < -2 ? 0.55 : fx > 5 ? -0.25 : 0.1; }
 		limb(c, k * 2.6, -18 + bob * 0.6, fx, fy - 1, 7.6, -0.9, 5.4, k < 0 ? H.legs[0] : H.legs[1]);
@@ -239,6 +239,7 @@ function lars(c, o) {
 	for (const [p, w, col] of [[[-4.4, -11.6, -3.4, -7.5, -5, -4.4], 0.7, "#4a280c"], [[-2.4, -12, -1.6, -9, -2.6, -6.2], 0.8, "#a5673a"], [[1.2, -12.6, 2.4, -9.6, 1.6, -6], 0.7, "#4a280c"], [[3.2, -13, 4, -10.6, 3, -7.4], 0.8, "#a5673a"], [[6.6, -13, 7.4, -11, 7, -8.6], 0.7, "#4a280c"]]) curve(p, w, col);
 	oval(c, -5.6, 2.4, 2.3, 3, HERO.skin); line(c, INK, 1.3); curve([-6.5, 1.3, -4.6, 1.1, -5.4, 3.8], 0.7, "#c98258");
 	if (o.hat) hutOn(c, o.hat, t); else if (H.hat) H.hat(c);
+	if (o.sea && (o.hat || (o.fit !== 11 && o.fit !== 4))) helm4(c, 1, -6, o.hat ? 24 : 21);
 	c.restore();
 
 	// scarf over the collar

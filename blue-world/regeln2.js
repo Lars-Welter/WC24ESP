@@ -121,6 +121,7 @@ function resist(e, dmg, x) {
 	if (e === G.boss) return dmg;
 	if (e.type === "worm" && !(e.out > 0.4)) return 0;
 	if (e.type === "mimic" || e.type === "gargoyle") e.woke = true;
+	dmg = shellHit(e, dmg, x);
 	if (e.type === "shield" && !(G.pow.freeze > 0) && Math.sign((G.by || G.p).x - e.x) === e.dir && G.p.y > e.y - e.h) { puff(x, e.y - 22, "#dfe6f5", 4, 90); return dmg * 0.45; }
 	return dmg;
 }
@@ -194,6 +195,7 @@ function stepFoe2(e, dt, fast) {
 function stepShot2(s, dt) {
 	const p = G.p;
 	s.age = (s.age || 0) + dt;
+	if (G.L.sea) stepShot4(s, dt);
 	if (s.kind === "orb") { const d = Math.max(1, Math.hypot(p.x - s.x, p.y - 20 - s.y)), v = 125 + (G.n - 100) * 0.3; s.vx += (((p.x - s.x) / d) * v - s.vx) * dt * 2.2; s.vy += (((p.y - 20 - s.y) / d) * v - s.vy) * dt * 2.2; return false; }
 	if (s.kind === "moon") {
 		if (s.age > 0.42 && !s.back) { s.back = true; s.hits.clear(); }
@@ -208,6 +210,7 @@ function stepShot2(s, dt) {
 // Attacks of the new bosses -----------------------------------------------------------------
 
 function startAttack2(b, rage, rest) {
+	if (startAttack4(b, rage, rest)) return true;
 	const A = G.L.arena, p = G.p, more = b.big ? 1 : 0;
 	switch (b.act) {
 		case "rockets": case "zaps": b.st = b.act; b.n = 2 + more + rage; b.t = 0.1; return true;
@@ -224,6 +227,7 @@ function startAttack2(b, rage, rest) {
 function stepBoss2(b, dt, rage, face, rest) {
 	const p = G.p, A = G.L.arena, wave = () => { for (const s of [-1, 1]) G.shots.push({ x: b.x + s * b.w * 0.45, y: b.y, w: 20, h: 24, vx: s * (215 + rage * 25), vy: 0, kind: "ground", t: 1.9 }); };
 	b.fade = b.st === "blink" ? 1 : 0;
+	if (G.L.sea) stepBoss4(b, dt, rage, face, rest);
 	switch (b.st) {
 		case "rockets": face(); if (b.t <= 0) { G.shots.push({ x: b.x, y: b.y - b.h * 0.95, w: 18, h: 14, vx: b.dir * 40, vy: -190, kind: "rocket", t: 3.2 }); sfx.swing(); b.t = 0.5; if (--b.n <= 0) rest(2); } break;
 		case "zaps": face(); if (b.t <= 0) { const low = b.n % 2; G.shots.push({ x: b.x + b.dir * b.w * 0.5, y: b.y - (low ? 15 : 62), w: 30, h: 12, vx: b.dir * (300 + rage * 20), vy: 0, kind: "zap", t: 3 }); sfx.swing(); b.t = 0.56; if (--b.n <= 0) rest(1.5); } break;
@@ -260,7 +264,7 @@ function drawBeam(c, h, t) {
 function drawHero(c, t) {
 	if (G.job && G.job.heroArt) { G.job.heroArt(c, t); return; }
 	const { p, pow } = G, big = pow.giant > 0 ? 1.55 : 1, seat = G.ride ? SEAT[G.ride] : 0;
-	const o = { run: G.ride ? 0 : p.run, air: !p.ground && !G.ride, vy: p.vy, t, swing: p.atk, weapon: G.fish && G.fish.st ? -1 : save.eq, armor: save.armor, fit: G.bunny > 0 ? 3 : save.wear, hat: G.bunny > 0 ? 0 : save.hat, ride: !!G.ride, face: G.won > 0 ? "joy" : p.inv > 0 || p.vy > 640 ? "fear" : pow.star > 0 || pow.fury > 0 ? "joy" : "" };
+	const o = { run: G.ride ? 0 : p.run, air: !p.ground && !G.ride, vy: p.vy, t, swing: p.atk, weapon: G.fish && G.fish.st ? -1 : save.eq, armor: save.armor, fit: G.bunny > 0 ? 3 : save.wear, hat: G.bunny > 0 ? 0 : save.hat, ride: !!G.ride, face: G.won > 0 ? "joy" : p.inv > 0 || p.vy > 640 ? "fear" : pow.star > 0 || pow.fury > 0 ? "joy" : "", sea: wet(), swim: wet() && !p.ground && !G.ride ? 0.25 + Math.min(1, Math.abs(p.vx) / 200) * 0.75 : 0 };
 	const hop = (G.ride === 1 || G.ride === 5) && p.run && p.ground ? -Math.abs(Math.sin(p.run * 0.8)) * 9 : 0;
 	if (pow.wings > 0) at(c, p.x - p.dir * 4, p.y - 26 - seat, () => { const f = Math.sin(t * (p.ground ? 5 : 20)) * 0.5 - 0.3; for (const s of [-1, 1]) { c.save(); c.rotate(s * f); c.scale(s, 1); c.beginPath(); c.moveTo(2, 6); c.quadraticCurveTo(8, -24, 34, -22); c.quadraticCurveTo(32, -12, 27, -9); c.quadraticCurveTo(29, -2, 20, 0); c.quadraticCurveTo(18, 8, 2, 6); c.closePath(); c.fillStyle = "#fff"; c.fill(); line(c, INK, 1.7); for (const [a, b, d, e] of [[8, 2, 18, -14], [13, 3, 24, -8], [16, 2, 22, -3]]) cur(c, [a, b, d - 4, b - 4, d, e], "#a9c4ee", 1.6); c.restore(); } });
 	if (pow.star > 0) for (let i = 0; i < 5; i++) { const a = t * 4 + i * 1.257, x = p.x + Math.cos(a) * 30, y = p.y - 24 - seat / 2 + Math.sin(a) * 30; halo(c, "stern", x, y, 16, "255,240,150"); star(c, x, y, 5.6, i % 2 ? "#ffe45c" : "#8ff0ff"); line(c, INK, 1); }

@@ -196,6 +196,7 @@ function fireOrb(c, x, y, r, t, tail = 0) {
 	part(c, "feuerball" + n, -14, -16, 14, 12, (p) => { p.beginPath(); for (let i = 0; i <= 10; i++) { const a = (i / 10) * TAU - 1.57, q = i % 2 ? 9 : 10.6 + rnd((i % 10) + n * 7) * 2.6 * (Math.sin(a) < 0.2 ? 1 : 0.2); p.lineTo(Math.cos(a) * q, Math.sin(a) * q); } p.closePath(); p.fillStyle = "#f0431a"; p.fill(); line(p, "#5a0f12", 1.5); oval(p, 0, 0.8, 6.6, 6.4, "#ff8a2a"); oval(p, 0, 1.6, 4.4, 4.2, "#ffd84a"); oval(p, -0.8, 1.6, 2, 1.8, "#fffbe0"); }, 0); c.restore();
 }
 function drawShot(c, s, t) {
+	if (G && G.L.sea && !G.room && drawShot4(c, s, t)) return;
 	if (drawShot2(c, s, t)) return;
 	const dir = Math.sign(s.vx) || 1;
 	if (s.kind === "meteor") { oval(c, s.x, s.gy, 16, 4, "rgba(255,216,74,.8)"); at(c, s.x, s.y + 12, () => flameBody(c, 22, 34, t * 2, FIRE)); c.save(); c.translate(s.x, s.y + 4); part(c, "brocken", -11, -11, 11, 11, (p) => { stone(p, 0, 0, 9, "#6a3a44", 3, "#5a0f12", 1.4); cracks(p, "#ffc45a", 1.4, [-5, -3, -1, 0, 1, 4], [-1, 0, 5, -2]); }, 1.4); c.restore(); }

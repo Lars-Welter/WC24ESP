@@ -74,7 +74,8 @@ function drawMount(c, k, t, step, air) {
 		rope(c, [-22, -24, -30, -26, -32, -14 + s * 3], "#f6f8ff", 2, INK, 2.2); fluff(c, -32, -11 + s * 3, 3.6, 4.4, 8, 0.2, "#9a8ae8", INK, 1.2);
 		part(c, "m5" + m, -29, -56, 40, -3, (p) => { ball(p, -8, -9, 6, 4.4, "#ff9ec2", INK, 1.3); for (const x of [-11, -8, -5]) oval(p, x, -5.4, 1, 1.4, "#e8709a"); p.beginPath(); p.ellipse(-2, -21, 24, 13, 0, 0, TAU); p.fillStyle = "#fbfcff"; p.fill(); line(p, INK, 1.8); clipTo(p, () => { p.beginPath(); p.ellipse(-2, -21, 23, 12, 0, 0, TAU); }, () => { for (const [x, y, a] of [[-16, -24, 6], [3, -13, 5], [12, -28, 5], [-6, -31, 4]]) { stone(p, x, y, a + 1, "#b0a6ee", x, null); oval(p, x + 1, y + 0.6, a * 0.4, a * 0.3, "#988ce0"); } });
 			for (const [x, d] of [[17, -1], [29, 1]]) { rope(p, [x, -42, x + d * 2, -46, x + d * 5, -50], "#ffe45c", 2, INK, 2.2); ball(p, x + d * 5, -51, 2.2, 2.2, "#fff6c0", INK, 1); } form(p, [14, -38, 5, -41, 6, -34, 9, -32, 14, -34], "#b0a6ee", INK, 1.4); form(p, [32, -38, 38, -41, 38, -36, 36, -33, 32, -34], "#b0a6ee", INK, 1.4); ball(p, 23, -33, 11.4, 11, "#fbfcff", INK, 1.8); clipTo(p, () => { p.beginPath(); p.ellipse(23, -33, 10.6, 10.2, 0, 0, TAU); }, () => stone(p, 16, -39, 6, "#b0a6ee", 2, null)); ball(p, 27, -26.6, 8.6, 6, "#ffb0cc", INK, 1.4); for (const x of [24.6, 30]) oval(p, x, -27.6, 1.2, 1.5, "#a84a72"); cur(p, [23.6, -23.4, 27, -21.6, 30.6, -23.4], INK, 1); eyes(p, 20, -35, 3, "#5a7ad8"); eyes(p, 28, -35, 2.8, "#5a7ad8"); cur(p, [12, -26, 14, -21, 20, -22], "#e8323c", 2.4); ball(p, 15, -19, 4, 4.4, "#ffc933", INK, 1.3); cur(p, [12.4, -18, 15, -17, 17.6, -18], "#a06a10", 1); oval(p, 15, -15.4, 1, 0.9, INK); });
-	} else {
+	} else if (k === 7) drawSeahorse(c, t, step);
+	else {
 		c.translate(0, -5 + Math.sin(t * 4) * 1.5); if (air || step) { c.fillStyle = lin(c, 0, 0, 0, 24, "rgba(143,240,255,.7)", "rgba(143,240,255,0)"); path(c, [-14, 0, 14, 0, 24, 24, -24, 24]); c.fill(); }
 		part(c, "m6", -36, -30, 38, 6, (p) => { rope(p, [23, -13, 27, -20, 31, -25], "#c9c0ff", 1.2, INK, 2); ball(p, 31, -25.6, 3.2, 3.2, "#5fd36a", INK, 1.2); oval(p, 30, -26.6, 1, 0.9, "#fff"); form(p, [-10, 0, 0, 5, 10, 0, 0, 3, -10, 0], "#5a48b8", INK, 1.4); p.beginPath(); p.ellipse(0, -8, 33, 10, 0, 0, TAU); p.fillStyle = "#9684f6"; p.fill(); line(p, INK, 1.9); cur(p, [-29, -9.6, -18, -16, 0, -16.8], "#d9d0ff", 1.6); p.beginPath(); p.ellipse(0, -12, 22, 7, 0, 0, TAU); p.fillStyle = "#cfc6ff"; p.fill(); line(p, INK, 1.6); p.beginPath(); p.ellipse(0, -12.6, 15, 4.4, 0, 0, TAU); p.fillStyle = "#e8405a"; p.fill(); line(p, INK, 1.1); for (const x of [-7, 0, 7]) oval(p, x, -12.4, 0.9, 0.7, "#ffc933"); path(p, [-31, -6, 31, -6], false); line(p, "#7462d8", 1); });
 		for (let i = 0; i < 5; i++) ball(c, -24 + i * 12, -4.4 - Math.abs(i - 2) * 1.6 + 1.6, 2.8, 2.8, Math.floor(t * 5 + i) % 3 ? "#ffe45c" : "#ff5a8a", INK, 0.8);
@@ -361,7 +362,7 @@ const axeAngle = (a, t) => Math.sin(t * 2.1 + a.off) * 1.15;
 // 0 up, 1 about to fall, 2 down
 function stampAt(s, t) { const k = (t + s.off) % 3; return k < 1.5 ? [0, 0] : k < 2 ? [1, 0.04] : k < 2.12 ? [2, (k - 2) / 0.12] : k < 2.5 ? [2, 1] : [0, 1 - (k - 2.5) / 0.5]; }
 function drawTraps(c, L, t, seen) {
-	drawGadgets(c, L, t, seen);
+	drawGadgets(c, L, t, seen); if (L.sea) drawSea(c, L, t, seen);
 	for (const a of L.axes) if (seen(a.x, 220)) {
 		c.save(); c.translate(a.x, a.y); c.rotate(-axeAngle(a, t));
 		part(c, "pendel" + a.len, -30, -3, 30, a.len + 20, (p) => {
