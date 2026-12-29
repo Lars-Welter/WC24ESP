@@ -122,7 +122,14 @@ Reines HTML, CSS und JavaScript, gezeichnet auf ein Canvas. Keine Bibliotheken, 
 Spiel und keine Anfragen an fremde Server. Wie alles zusammenhängt und wie man eigene Welten baut,
 steht unter [Aufbau und Erweiterung](docs/TECHNIK.md).
 
+## Lizenz
+
+© 2026 Lars Welter. Blue World steht unter der Lizenz
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de), der ganze Text liegt in
+[LICENSE](LICENSE). Du darfst das Spiel weitergeben und verändern, wenn du den Namen nennst, kein Geld
+damit verdienst und deine Fassung unter derselben Lizenz weitergibst.
+
 ## Schriften
 
-Titan One und Nunito liegen im Ordner `fonts` und stehen unter der SIL Open Font License. Die
-Lizenztexte liegen daneben.
+Titan One und Nunito liegen im Ordner `fonts` und stehen unter der SIL Open Font License, nicht unter
+der Lizenz des Spiels. Die Lizenztexte liegen daneben.
