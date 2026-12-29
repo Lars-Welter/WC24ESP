@@ -19,6 +19,7 @@ Reihenfolge als einfache Skripte, sie teilen sich einen Namensraum.
 | `minispiele.js` | Hühner fangen, Tanzen, Wettrennen |
 | `zuzweit.js` | Lotte Langohr, zweite Tastatur und Gamepads |
 | `bauen.js` | Level des Tages, Baukasten, Codes und Links für eigene Level |
+| `film.js` | die Filme, die Reisen zwischen den Welten und das Kino |
 | `spiel.js` | Spielregeln, Eingabe, Menüs, Spielstand |
 | `stil.css` | Aussehen der Menüs |
 
@@ -65,6 +66,10 @@ einmal dran war.
 **Ein Haus:** Eintrag am Ende von `HOUSES`, Zeichnung in `HOUSE_ART`.
 
 **Ein Teil für den Baukasten:** Eintrag am Ende von `BLOCKS`. Die Position ist Teil der Levelcodes.
+
+**Ein Film:** Die Filme stehen in `FILMS`. Jede Szene hat einen Satz (`say`), eine Mindestlänge in
+Sekunden (`min`), Geräusche (`snd`) und eine Zeichnung `draw(c, t)`. `trip(w)` baut die Reise in eine
+Welt, der Spruch des Bosses steht in `TAUNT`.
 
 **Ein Text:** Er steht auf Deutsch dort, wo er gebraucht wird. Die englische Fassung kommt in
 `english.js` in die Liste `ENGLISH`, links Deutsch, rechts Englisch. Steht etwas Veränderliches darin,

@@ -40,6 +40,7 @@ Sonne überhaupt genommen?
 | ![Hasen tanzen unter einer Discokugel](docs/bilder/hasenparty.png) Geheime Hasenparty | ![Ein Feuermonster sitzt in der Badewanne](docs/bilder/badezimmer.png) Besetzt! |
 | ![Lars bei Nacht mit Mond und Glühwürmchen](docs/bilder/nacht.png) Nachtwanderung, Level 4 | ![Lars fällt durch eine Falltür](docs/bilder/falltuer.png) Knack! Eine Falltür |
 | ![Kleidung im Laden](docs/bilder/kleidung.png) Kleidung mit Vorteilen | ![Kampf gegen Flamm Grudo](docs/bilder/flamm-grudo.png) Flamm Grudo, Level 100 |
+| ![Flamm Grudo reißt im Vorspann den Möhrenkuchen an sich](docs/bilder/film-anfang.png) Der Film am Anfang | ![Rudi zieht im Film die Sonne am Seil vom Himmel](docs/bilder/film-sonne.png) Rudi klaut die Sonne |
 
 ## Die Waffen
 
@@ -109,6 +110,8 @@ Preise und Besonderheiten stehen in der [Spielanleitung](docs/ANLEITUNG.md#waffe
 - **Zu zweit:** Lotte Langohr hilft von allein oder wird von einer zweiten Person gesteuert
 - **Level des Tages:** jeden Tag ein neues, für alle gleich, mit dem eigenen besten Lauf als blassem Lars
 - **Baukasten:** eigene Level aus 32 Teilen bauen und als Link verschicken
+- **Filme** am Anfang und nach Level 100, 200 und 300, dazu eine kurze Reise vor jeder neuen Welt.
+  Im **Kino** kann man die großen Filme noch einmal ansehen
 - **Album** mit 99 Karten und drei **Minispiele** auf der Festwiese
 - Geheimgänge in fast jedem Level und Falltüren, die in elf verschiedene Räume führen, vom
   Monsterkeller bis zur geheimen Hasenparty

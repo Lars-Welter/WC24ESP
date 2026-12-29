@@ -502,7 +502,7 @@ function drawBackdrop(c, w, camX, vw, vh, t, fire = 0) {
 	g.addColorStop(0, th.sky[0]); g.addColorStop(1, th.sky[1]);
 	c.fillStyle = g; c.fillRect(0, 0, vw, vh);
 	const sx = vw * 0.78 - camX * 0.02, r = Math.min(46, vh * 0.1);
-	if (!th.space || w === 29) { // in part 3 someone has taken the sun
+	if (!drawBackdrop.noSun && (!th.space || w === 29)) { // in part 3 someone has taken the sun
 		oval(c, sx, vh * 0.2, r * 1.7, r * 1.7, "rgba(255,255,255,.12)");
 		oval(c, sx, vh * 0.2, r * 1.3, r * 1.3, "rgba(255,255,255,.16)");
 		oval(c, sx, vh * 0.2, r, r, th.sun ? th.sun : w >= 8 ? "#ffd27a" : w === 7 ? "#dfe4ff" : "#fffbe6");

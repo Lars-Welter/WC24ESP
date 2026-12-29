@@ -323,6 +323,18 @@ Link oder ein Code. Wer ihn öffnet, kann dein Level sofort spielen.
 Für jedes Tier, jede Fee, jede Figur und jeden Gegner gibt es eine Karte, zusammen 99. Für jede volle
 Sammlung gibt es Münzen. Die Bibliothek im Hasendorf verrät, wo die fehlenden stecken.
 
+## Filme und Kino
+
+Vor dem ersten Level erzählt ein Film, wie alles begann. Weitere Filme kommen nach Level 100, 200 und
+300. Vor jeder neuen Welt gibt es eine kurze Reise, bei der sich der Boss schon einmal vorstellt.
+
+- **Überspringen:** Knopf oben links, Enter oder Esc
+- **Anhalten:** auf das Bild tippen, Leertaste oder P
+
+Unter „Mehr“ steht das **Kino**. Dort laufen alle großen Filme noch einmal, die du schon erreicht hast.
+
+![Rudi zieht die Sonne vom Himmel](bilder/film-sonne.png)
+
 ## Sprache
 
 Der runde Knopf oben rechts auf der Startseite wechselt zwischen Deutsch und Englisch. Beim ersten Mal

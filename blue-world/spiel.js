@@ -641,7 +641,7 @@ function finish() {
 	if (n === LEVELS) save.won3 = true;
 	store();
 	G.result = { n, first, bonus, many, stars, coins: G.coins, clean: !G.deaths, secret: L.life.doors.length > 0, found: !!save.found[n] };
-	show(n % 100 ? "result" : "end");
+	if (first && n % 100 === 0) playFilm(FILMS[n / 100], () => show("end")); else show(n % 100 ? "result" : "end");
 }
 
 // Painting --------------------------------------------------------------------
@@ -862,6 +862,7 @@ function paint() {
 	if (screen === "play" && G) drawGame();
 	else if (screen === "title" || screen === "help") drawPoster(clock, false);
 	else if (screen === "end") drawPoster(clock, true);
+	else if (screen === "film") drawFilm();
 	else if (G && (screen === "result" || screen === "world")) drawGame();
 }
 
@@ -895,6 +896,7 @@ function show(name) {
 	else if (name === "album") buildAlbum();
 	else if (name === "mode") buildMode();
 	else if (name === "fair") buildFair();
+	else if (name === "films") buildFilms();
 	else if (name === "duo") buildDuo();
 	else if (name === "day") buildDay();
 	else if (name === "build") buildBench();
@@ -919,6 +921,7 @@ function enter(n) {
 	picked = n; wake();
 	if (n % 10 === 1 && !save.stars[n]) {
 		const w = worldOf(n);
+		if (w % 10 && !gone.has(w)) { gone.add(w); playFilm(trip(w), () => enter(n)); return; }
 		newGame(n);
 		$("worldName").textContent = `Welt ${w + 1}: ${WORLDS[w].name}`;
 		$("worldText").textContent = WORLDS[w].story;
@@ -1144,7 +1147,7 @@ function hints() {
 // Input ----------------------------------------------------------------------------
 
 // where Escape leads
-const BACK = { map: "title", shop: "title", more: "title", help: "more", saves: "more", album: "more", fair: "village", mode: "more", duo: "more", build: "more" };
+const BACK = { map: "title", shop: "title", more: "title", help: "more", saves: "more", album: "more", fair: "village", films: "more", mode: "more", duo: "more", build: "more" };
 const KEYS = { ArrowLeft: "l", KeyA: "l", ArrowRight: "r", KeyD: "r", ArrowDown: "down", KeyS: "down", ArrowUp: "jump", KeyW: "jump", Space: "jump", KeyX: "atk", KeyJ: "atk", KeyK: "atk" };
 function press(k, on, to = inp) {
 	if (k === "jump" && on && !to.jump) to.jumpBuf = 0.13;
@@ -1158,6 +1161,7 @@ function typed(code, on) {
 }
 addEventListener("keydown", (e) => {
 	if (e.ctrlKey || e.metaKey || e.altKey) return;
+	if (screen === "film" && FILM) { if (e.key === "Escape") endFilm(); else if (e.code === "KeyP" && !e.repeat) holdFilm(); else if (e.target.tagName !== "BUTTON" && !e.repeat && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); if (e.key === " ") holdFilm(); else endFilm(); } return; }
 	if (screen !== "play") { if (e.key === "Escape" && screen === "build" && work) { work = null; show("build"); } else if (e.key === "Escape" && BACK[screen]) show(BACK[screen]); return; }
 	if (e.code === "Escape" || e.code === "KeyP") { e.preventDefault(); if (!e.repeat) setPause(!paused); return; }
 	if (paused) return;
@@ -1212,7 +1216,8 @@ document.addEventListener("click", (e) => {
 	if (b.dataset.duo) { save.duo = +b.dataset.duo; store(); buildDuo(); }
 	else if (b.dataset.go) { if (b.dataset.go === "more" && screen === "build" && work) { work = null; show("build"); } else show(b.dataset.go); }
 	else if (b.dataset.n) enter(+b.dataset.n);
-	else if (b.dataset.mode) { const first = !save.ts; setMode(+b.dataset.mode); if (first) enter(save.top); else show("more"); }
+	else if (b.dataset.mode) { const first = !save.ts; setMode(+b.dataset.mode); if (first) playFilm(FILMS[0], () => enter(save.top)); else show("more"); }
+	else if (b.dataset.film) playFilm(FILMS[+b.dataset.film], () => show("films"));
 	else if (b.dataset.mini) playMini(b.dataset.mini);
 	else if (b.id === "dealB") { deal(); if (screen === "play") cv.focus({ preventScroll: true }); }
 	else if (b.dataset.buy) purchase(b.dataset.buy);
@@ -1220,6 +1225,8 @@ document.addEventListener("click", (e) => {
 	else if (b.dataset.eq) { save.eq = +b.dataset.eq; store(); show("shop"); }
 	else if (b.classList.contains("mute")) setSound(!save.sound);
 });
+$("filmSkip").onclick = endFilm;
+$("film").onclick = (e) => { if (FILM && !e.target.closest("button")) holdFilm(); };
 $("dayGo").onclick = () => { const j = dayJob(); play(j.n, j); };
 $("dayShare").onclick = shareDay;
 $("bName").oninput = () => { work.name = cleanName($("bName").value); $("bCode").textContent = levelCode(work); const l = myLevels(); l[slot] = levelCode(work); keepLevels(l); };
@@ -1270,7 +1277,8 @@ function frame(now) {
 		while (acc >= DT && screen === "play") { step(DT); acc -= DT; }
 		if (screen === "play") { hud(); hints(); dealSign(); }
 		paint();
-	} else if ((screen === "title" || screen === "help" || screen === "end") && !calm.matches) paint();
+	} else if (screen === "film") { stepFilm(dt); if (screen === "film") paint(); }
+	else if ((screen === "title" || screen === "help" || screen === "end") && !calm.matches) paint();
 }
 
 function start(data) {

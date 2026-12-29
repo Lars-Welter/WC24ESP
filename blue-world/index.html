@@ -13,8 +13,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="stylesheet" href="stil.css?v=5">
-<script src="english.js?v=5"></script>
+<link rel="stylesheet" href="stil.css?v=6">
+<script src="english.js?v=6"></script>
 </head>
 <body data-screen="title">
 <div id="stage">
@@ -95,6 +95,19 @@
 				</dl>
 				<button data-go="more" class="main" data-first>Fertig</button>
 			</div>
+		</section>
+
+		<section id="film" hidden>
+			<p id="filmText" class="unseen" aria-live="polite"></p><p id="filmMore" class="unseen" aria-live="polite"></p>
+			<button id="filmSkip" data-first>Überspringen</button>
+		</section>
+
+		<section id="films" class="page light" hidden>
+			<header class="bar">
+				<button data-go="more" class="round" aria-label="Zurück"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+				<h2>Kino</h2>
+			</header>
+			<div id="filmList" class="tiles"></div>
 		</section>
 
 		<section id="fair" hidden>
@@ -330,24 +343,25 @@
 	<button id="btnJump">Sprung</button>
 </div>
 
-<script src="welt.js?v=5"></script>
-<script src="welt2.js?v=5"></script>
-<script src="figuren.js?v=5"></script>
-<script src="figuren2.js?v=5"></script>
-<script src="musik.js?v=5"></script>
-<script src="musik2.js?v=5"></script>
-<script src="musik3.js?v=5"></script>
-<script src="ton.js?v=5"></script>
-<script src="regeln2.js?v=5"></script>
-<script src="regeln3.js?v=5"></script>
-<script src="leben.js?v=5"></script>
-<script src="album.js?v=5"></script>
-<script src="welt3.js?v=5"></script>
-<script src="figuren3.js?v=5"></script>
-<script src="dorf.js?v=5"></script>
-<script src="minispiele.js?v=5"></script>
-<script src="zuzweit.js?v=5"></script>
-<script src="bauen.js?v=5"></script>
-<script src="spiel.js?v=5"></script>
+<script src="welt.js?v=6"></script>
+<script src="welt2.js?v=6"></script>
+<script src="figuren.js?v=6"></script>
+<script src="figuren2.js?v=6"></script>
+<script src="musik.js?v=6"></script>
+<script src="musik2.js?v=6"></script>
+<script src="musik3.js?v=6"></script>
+<script src="ton.js?v=6"></script>
+<script src="regeln2.js?v=6"></script>
+<script src="regeln3.js?v=6"></script>
+<script src="leben.js?v=6"></script>
+<script src="album.js?v=6"></script>
+<script src="welt3.js?v=6"></script>
+<script src="figuren3.js?v=6"></script>
+<script src="dorf.js?v=6"></script>
+<script src="minispiele.js?v=6"></script>
+<script src="zuzweit.js?v=6"></script>
+<script src="bauen.js?v=6"></script>
+<script src="film.js?v=6"></script>
+<script src="spiel.js?v=6"></script>
 </body>
 </html>

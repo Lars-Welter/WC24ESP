@@ -430,7 +430,8 @@ function bubble(c, x, y, s, X, name = "") {
 	const lines = []; let cur = ""; s = tr(s); name = tr(name);
 	for (const w of s.split(" ")) { if (c.measureText(cur + " " + w).width > 176 && cur) { lines.push(cur); cur = w; } else cur = cur ? cur + " " + w : w; }
 	lines.push(cur);
-	const wd = Math.max(...lines.map((l) => c.measureText(l).width)) + 20, top = name ? 14 : 0, h = lines.length * 17 + 12 + top, bx = clamp(x - wd / 2, X + 8, X + VW - wd - 8), by = y - h - 10;
+	c.font = "800 11px Nunito, 'Trebuchet MS', sans-serif"; const nameW = name ? c.measureText(name).width : 0; c.font = "700 14px Nunito, 'Trebuchet MS', sans-serif";
+	const wd = Math.max(nameW, ...lines.map((l) => c.measureText(l).width)) + 20, top = name ? 14 : 0, h = lines.length * 17 + 12 + top, bx = clamp(x - wd / 2, X + 8, X + VW - wd - 8), by = y - h - 10;
 	box(c, bx, by, wd, h, 10, "#fff"); line(c, INK, 2);
 	const tx = clamp(x, bx + 14, bx + wd - 14); path(c, [tx - 7, by + h - 1.5, tx, by + h + 9, tx + 7, by + h - 1.5], false); c.fillStyle = "#fff"; c.fill(); line(c, INK, 2);
 	c.fillStyle = INK; lines.forEach((l, i) => c.fillText(l, bx + 10, by + 20 + top + i * 17));

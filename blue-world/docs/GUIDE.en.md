@@ -322,6 +322,18 @@ code. Whoever opens it can play your level right away.
 There is a card for every animal, fairy, character and enemy, 99 in all. Every full set earns you coins. The
 library in Rabbit Village tells you where the missing ones are hiding.
 
+## Films and cinema
+
+Before the first level a film tells you how it all began. More films follow after levels 100, 200 and
+300. Before every new world there is a short trip on which the boss introduces himself.
+
+- **Skip:** the button at the top left, Enter or Esc
+- **Pause:** tap the picture, space bar or P
+
+The **Cinema** is under “More”. It shows all the big films you have reached so far once again.
+
+![Rudi pulls the sun from the sky](pictures/film-sun.png)
+
 ## Language
 
 The round button at the top right of the title screen changes between English and German. The first time, the

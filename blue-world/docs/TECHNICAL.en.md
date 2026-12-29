@@ -19,6 +19,7 @@ they share one namespace. The texts in the code are German, the comments are Eng
 | `minispiele.js` | catching chickens, dancing, race |
 | `zuzweit.js` | Lotte Longear, second keyboard and gamepads |
 | `bauen.js` | daily level, level builder, codes and links for your own levels |
+| `film.js` | the films, the trips between the worlds and the cinema |
 | `spiel.js` | rules of the game, input, menus, saves |
 | `stil.css` | look of the menus |
 
@@ -61,6 +62,10 @@ and `PET_ART`, fairies in `FAIRIES`.
 **A house:** an entry at the end of `HOUSES`, drawing in `HOUSE_ART`.
 
 **A part for the level builder:** an entry at the end of `BLOCKS`. The position is part of the level codes.
+
+**A film:** the films are in `FILMS`. Every scene has a sentence (`say`), a minimum length in seconds
+(`min`), sounds (`snd`) and a drawing `draw(c, t)`. `trip(w)` builds the trip to a world, the line of its boss
+is in `TAUNT`.
 
 **A text:** write it in German where it is needed. The English version goes into the list `ENGLISH` in
 `english.js`, German on the left, English on the right. Anything that changes gets a bracket: `{n}`, `{m}` and

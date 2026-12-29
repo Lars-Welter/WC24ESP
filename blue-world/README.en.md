@@ -39,6 +39,7 @@ the first place?
 | ![Rabbits dance under a disco ball](docs/pictures/bunny-party.png) Secret bunny party | ![A fire monster sits in the bathtub](docs/pictures/bathroom.png) Occupied! |
 | ![Lars at night with moon and fireflies](docs/pictures/night.png) Night walk, level 4 | ![Lars falls through a trapdoor](docs/pictures/trapdoor.png) Crack! A trapdoor |
 | ![Clothes in the shop](docs/pictures/clothes.png) Clothes with benefits | ![Fight against Flamm Grudo](docs/pictures/flamm-grudo.png) Flamm Grudo, level 100 |
+| ![Flamm Grudo grabs the carrot cake in the opening film](docs/pictures/film-beginning.png) The opening film | ![Rudi pulls the sun from the sky with a rope](docs/pictures/film-sun.png) Rudi steals the sun |
 
 ## The weapons
 
@@ -109,6 +110,8 @@ Prices and special features are in the [player's guide](docs/GUIDE.en.md#weapons
 - **Two players:** Lotte Longear helps by herself or is steered by a second person
 - **Daily level:** a new one every day, the same for everyone, with your own best run as a pale Lars
 - **Level builder:** build your own levels from 32 parts and send them as a link
+- **Films** at the beginning and after levels 100, 200 and 300, plus a short trip before every new
+  world. The **cinema** shows the big films again
 - **Album** with 99 cards and three **mini games** at the fairground
 - Secret passages in almost every level and trapdoors that lead into eleven different rooms, from the
   monster cellar to the secret bunny party
