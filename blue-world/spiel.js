@@ -11,16 +11,18 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 // Saved game ----------------------------------------------------------------
 
 const KEY = "blue-world-save", OLD_KEY = "blue-world-previous";
-const FRESH = { v: 1, ts: 0, era: 0, top: 1, won: false, stars: {}, coins: 0, own: [0], eq: 0, hearts: 0, armor: 0, magnet: false, pot: 0, sound: true };
+const FRESH = { v: 1, ts: 0, era: 0, top: 1, won: false, stars: {}, coins: 0, own: [0], eq: 0, hearts: 0, armor: 0, magnet: false, pot: 0, sound: true, won2: false, clothes: [0], wear: 0, mounts: [], mount: 0 };
 
+const maxPot = (s) => MAX_POTIONS + (s.won ? 2 : 0);
 function cleanSave(o) {
 	const s = JSON.parse(JSON.stringify(FRESH)), num = (v, a, b) => clamp(Math.floor(Number(v) || 0), a, b);
 	if (!o || typeof o !== "object") return s;
 	s.ts = num(o.ts, 0, 9e15);
 	s.era = num(o.era, 0, 9e15);
-	s.top = num(o.top, 1, 100);
 	s.won = o.won === true;
-	for (let n = 1; n <= 100; n++) if (o.stars && o.stars[n]) s.stars[n] = num(o.stars[n], 1, 3);
+	s.won2 = s.won && o.won2 === true;
+	s.top = s.won ? num(o.top, 101, LEVELS) : num(o.top, 1, 100); // part 2 opens after level 100
+	for (let n = 1; n <= LEVELS; n++) if (o.stars && o.stars[n]) s.stars[n] = num(o.stars[n], 1, 3);
 	s.coins = num(o.coins, 0, 9999999);
 	s.own = [0];
 	if (Array.isArray(o.own)) for (let i = 1; i < WEAPONS.length; i++) if (o.own.includes(i)) s.own.push(i);
@@ -28,7 +30,11 @@ function cleanSave(o) {
 	s.hearts = num(o.hearts, 0, HEART_PRICE.length);
 	s.armor = num(o.armor, 0, ARMOR_PRICE.length);
 	s.magnet = o.magnet === true;
-	s.pot = num(o.pot, 0, MAX_POTIONS);
+	s.pot = num(o.pot, 0, maxPot(s));
+	if (Array.isArray(o.clothes)) for (let i = 1; i < CLOTHES.length; i++) if (o.clothes.includes(i)) s.clothes.push(i);
+	s.wear = s.clothes.includes(o.wear) ? o.wear : 0;
+	if (Array.isArray(o.mounts)) for (let i = 1; i < MOUNTS.length; i++) if (o.mounts.includes(i)) s.mounts.push(i);
+	s.mount = s.mounts.includes(o.mount) ? o.mount : 0;
 	s.sound = o.sound !== false;
 	return s;
 }
@@ -36,7 +42,7 @@ const starSum = (s = save) => Object.values(s.stars).reduce((a, b) => a + b, 0);
 // Which of two saves is kept: a later deliberate choice (era: code loaded, old save fetched
 // back, save deleted) wins, then the one that got further, and only then the newer one.
 function better(a, b) {
-	for (const d of [a.era - b.era, a.won - b.won, a.top - b.top, starSum(a) - starSum(b)]) if (d) return d > 0;
+	for (const d of [a.era - b.era, a.won2 - b.won2, a.won - b.won, a.top - b.top, starSum(a) - starSum(b)]) if (d) return d > 0;
 	return a.ts > b.ts;
 }
 const readLocal = (key) => { try { const t = localStorage.getItem(key); return t ? cleanSave(JSON.parse(t)) : null; } catch { return null; } };
@@ -90,19 +96,24 @@ async function joinCloud(bootTs) {
 	} catch { /* offline or signed out */ }
 }
 
-// The progress as a code of 16 letters and digits, short enough to write down. It holds
+// The progress as a code of 16 letters and digits, short enough to write down, or of 24
+// once part 2 has begun, because there is more to remember then. It holds
 // how many stars there are, not in which level. Letters that look like digits are left out.
 const SIGNS = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 const FIELDS = [7, 1, 24, 9, 4, 3, 2, 1, 2, 9]; // bits, 62 in all; 18 more bits check for typos
+const FIELDS2 = [8, 1, 24, 18, 5, 4, 3, 1, 3, 10, 8, 4, 8, 3]; // 100 bits and 20 for typos
 const codeCheck = (v) => ((v * 0x9e3779b97f4a7c15n) & 0xffffffffffffffffn) >> 46n;
 const codeMask = (c) => ((c + 1n) * 0x2545f4914f6cdd1dn) & 0x3fffffffffffffffn;
+const packBits = (all, fields) => all.reduce((v, x, i) => (v << BigInt(fields[i])) | BigInt(x), 0n);
+function unpackBits(v, fields) { const f = []; for (let i = fields.length - 1; i >= 0; i--) { const b = BigInt(fields[i]); f[i] = Number(v & ((1n << b) - 1n)); v >>= b; } return f; }
+const check2 = (v) => (((v ^ (v >> 53n)) * 0x9e3779b97f4a7c15f39cc0605cedc835n) & ((1n << 128n) - 1n)) >> 108n;
+const mask2 = (c) => ((c + 1n) * 0x2545f4914f6cdd1d5851f42d4c957f2dn) & ((1n << 100n) - 1n);
+const bitsOf = (list) => list.reduce((a, i) => a | (1 << i), 0) >> 1;
 function toCode(s = save) {
-	const own = s.own.reduce((a, i) => a | (1 << i), 0) >> 1, all = [s.top, s.won ? 1 : 0, s.coins, own, s.eq, s.hearts, s.armor, s.magnet ? 1 : 0, s.pot, starSum(s)];
-	let v = 0n;
-	all.forEach((x, i) => { v = (v << BigInt(FIELDS[i])) | BigInt(x); });
-	const c = codeCheck(v);
-	let k = ((v ^ codeMask(c)) << 18n) | c, t = "";
-	for (let i = 0; i < 16; i++) { t = SIGNS[Number(k & 31n)] + t; k >>= 5n; }
+	const two = s.won, own = bitsOf(s.own), base = [s.top, two ? (s.won2 ? 1 : 0) : 0, s.coins, own, s.eq, s.hearts, s.armor, s.magnet ? 1 : 0, s.pot, starSum(s)];
+	const v = two ? packBits([...base, bitsOf(s.clothes), bitsOf(s.mounts), s.wear, s.mount], FIELDS2) : packBits(base, FIELDS), c = two ? check2(v) : codeCheck(v);
+	let k = two ? ((v ^ mask2(c)) << 20n) | c : ((v ^ codeMask(c)) << 18n) | c, t = "";
+	for (let i = 0; i < (two ? 24 : 16); i++) { t = SIGNS[Number(k & 31n)] + t; k >>= 5n; }
 	return t.match(/.{4}/g).join("-");
 }
 const ownList = (bits) => WEAPONS.map((_, i) => i).filter((i) => (bits >> i) & 1);
@@ -110,17 +121,15 @@ function fromCode(text) {
 	const long = text.replace(/\s/g, "").match(/bw1(-[0-9a-z]{1,40}){11}/i);
 	if (long) return fromLongCode(long[0].toLowerCase());
 	const t = text.toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
-	if (!/^[0-9A-HJKMNP-TV-Z]{16}$/.test(t)) return null;
+	if (!/^([0-9A-HJKMNP-TV-Z]{16}|[0-9A-HJKMNP-TV-Z]{24})$/.test(t)) return null;
 	let k = 0n;
 	for (const c of t) k = (k << 5n) | BigInt(SIGNS.indexOf(c));
-	const c = k & 0x3ffffn;
-	let v = (k >> 18n) ^ codeMask(c);
-	if (codeCheck(v) !== c) return null;
-	const f = [];
-	for (let i = FIELDS.length - 1; i >= 0; i--) { const b = BigInt(FIELDS[i]); f[i] = Number(v & ((1n << b) - 1n)); v >>= b; }
-	const [top, won, coins, own, eq, hearts, armor, magnet, pot, sum] = f, done = won ? 100 : top - 1, stars = {};
+	const two = t.length === 24, c = two ? k & 0xfffffn : k & 0x3ffffn, v = two ? (k >> 20n) ^ mask2(c) : (k >> 18n) ^ codeMask(c);
+	if ((two ? check2(v) : codeCheck(v)) !== c) return null;
+	const [top, end, coins, own, eq, hearts, armor, magnet, pot, sum, clothes, mounts, wear, mount] = unpackBits(v, two ? FIELDS2 : FIELDS);
+	const won = two || end === 1, won2 = two && end === 1, done = won2 ? LEVELS : won && !two ? 100 : top - 1, stars = {};
 	for (let n = 1; n <= done; n++) stars[n] = clamp(Math.floor(sum / done) + (n <= sum % done ? 1 : 0), 1, 3);
-	return cleanSave({ top, won: won === 1, coins, own: ownList(own << 1), eq, hearts, armor, magnet: magnet === 1, pot, stars });
+	return cleanSave({ top, won, won2, coins, own: ownList(own << 1), eq, hearts, armor, magnet: magnet === 1, pot, stars, clothes: ownList(clothes << 1), mounts: ownList(mounts << 1), wear, mount });
 }
 // Codes from the first version of the game: base 36 fields and a check digit pair.
 function fromLongCode(s) {
@@ -143,9 +152,11 @@ const maxHp = () => (5 + save.hearts) * 2; // counted in half hearts
 
 function newGame(n) {
 	const L = makeLevel(n);
+	for (const k of EXTRAS) if (!L[k]) L[k] = [];
 	G = {
+		ride: save.mount, rideWait: 0, pow: freshPower(),
 		L, n, t: 0, coins: 0, picked: 0, total: L.coins.length, deaths: 0, kills: 0,
-		p: { x: 3 * T, y: L.g[3] * T, vx: 0, vy: 0, dir: 1, w: 20, h: 40, hp: maxHp(), inv: 0, ground: true, coyote: 0, atk: -1, cd: 0, run: 0, drop: 0, hits: null, on: null },
+		p: { x: 3 * T, y: L.g[3] * T, vx: 0, vy: 0, dir: 1, w: 20, h: 40, hp: maxHp(), inv: 0, ground: true, coyote: 0, atk: -1, cd: 0, run: 0, drop: 0, hits: null, on: null, air: 1 },
 		safe: { x: 3 * T, y: L.g[3] * T }, spawn: { x: 3 * T, y: L.g[3] * T },
 		shots: [], haz: [], loose: [], parts: [], texts: [], boss: null, open: false, won: 0, shake: 0, cam: 0, dead: 0, stop: 0,
 	};
@@ -154,26 +165,27 @@ function newGame(n) {
 	Object.assign(inp, { jumpBuf: 0 });
 }
 function initEnemy(e, i) {
-	const k = { glut: [1, 28, 28, 2], frog: [1.1, 28, 26, 2], fly: [0.8, 26, 24, 2], spit: [1.3, 28, 34, 3], rock: [2.6, 38, 38, 5], ghost: [1.1, 26, 32, 3] }[e.type];
+	const k = { glut: [1, 28, 28, 2], frog: [1.1, 28, 26, 2], fly: [0.8, 26, 24, 2], spit: [1.3, 28, 34, 3], rock: [2.6, 38, 38, 5], ghost: [1.1, 26, 32, 3] }[e.type] || KIND2[e.type];
 	Object.assign(e, { id: i, hp: enemyHp(G.n) * k[0], w: k[1], h: k[2], drop: k[3], dir: -1, vx: 0, vy: 0, t: i * 0.7, stun: 0, flash: 0, ground: true, x0: e.x, y0: e.type === "fly" ? e.y - 50 : e.type === "ghost" ? e.y - 30 : e.y });
 	e.max = e.hp;
 	e.y = e.y0;
+	placeFoe(e);
 }
 const GUARDS = [["charge"], ["volley", "charge"], ["leap", "charge"], ["volley", "leap"], ["charge", "pillars"], ["leap", "rain", "charge"], ["pillars", "volley"]];
 function makeBoss() {
-	const { L, n } = G, big = L.boss, end = n === 100;
-	const size = end ? 2.15 : big ? 1.7 : 1.05;
+	const { L, n } = G, big = L.boss, end = n === 100 || n === LEVELS, two = n > 100;
+	const size = n === LEVELS ? 2.3 : end ? 2.15 : two ? (big ? 1.5 : 1) : big ? 1.7 : 1.05;
 	const pool = Math.min(GUARDS.length, 1 + Math.floor((n + 4) / 7));
 	const hp = enemyHp(n) * (end ? 54 : big ? 26 : 6.2) * (n < 4 ? 0.75 : 1);
 	G.boss = {
-		x: L.guard.x, y: L.guard.y, dir: -1, vx: 0, vy: 0, size, w: 56 * size, h: 66 * size, hp, max: hp, st: "sleep", t: 0, atks: big ? WORLDS[L.w].atk : GUARDS[(n * 5) % pool],
+		x: L.guard.x, y: L.guard.y, dir: -1, vx: 0, vy: 0, size, w: 56 * size, h: 66 * size, hp, max: hp, st: "sleep", t: 0, atks: big ? WORLDS[L.w].atk : two ? GUARDS2[(n * 5) % GUARDS2.length] : GUARDS[(n * 5) % pool],
 		i: 0, flash: 0, awake: false, big, name: big ? WORLDS[L.w].boss : "Käfigwächter", look: L.w, open: 0, arm: 0, n: 0, id: -1,
 	};
 }
 
 const groundRow = (x) => { const g = G.L.g, c = Math.floor(x / T); return c < 0 || c >= g.length ? 0 : g[c]; };
 const groundY = (x) => groundRow(x) * T;
-const foeDmg = () => Math.max(1, 1 + Math.floor((G.L.w + 1) / 2.5) - save.armor);
+const foeDmg = () => Math.max(1, (G.L.w > 9 ? 5 + Math.floor((G.L.w - 9) / 3) : 1 + Math.floor((G.L.w + 1) / 2.5)) - save.armor - (wears(7) ? 1 : 0));
 const hitBox = (a, b) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 && a.y > b.y - b.h && a.y - a.h < b.y;
 const body = (e, k = 0.8) => ({ x: e.x, y: e.y, w: e.w * k, h: e.h * k });
 
@@ -189,7 +201,7 @@ function spill(x, y, n) {
 	for (let i = 0; i < n; i++) G.loose.push({ x, y: y - 16, vx: (Math.random() - 0.5) * 220, vy: -220 - Math.random() * 200, t: 0 });
 }
 function gain(x, y) {
-	const v = G.L.w + 1;
+	const v = Math.round(coinValue(G.L.w) * (wears(4) ? 1.5 : 1));
 	G.coins += v; save.coins += v;
 	sfx.coin(); say(x, y - 8, "+" + v, "#ffe45c");
 }
@@ -197,6 +209,8 @@ function gain(x, y) {
 function hurt(from, amount = foeDmg()) {
 	const p = G.p;
 	if (p.inv > 0 || G.won || G.dead) return false;
+	const held = guarded(from);
+	if (held !== null) return held;
 	p.hp -= amount; p.inv = 1.3; G.shake = 0.25; sfx.hurt();
 	p.vx = (p.x < from ? -1 : 1) * 210; p.vy = -230; p.ground = false; p.on = null;
 	puff(p.x, p.y - 24, "#fff", 8);
@@ -206,6 +220,7 @@ function hurt(from, amount = foeDmg()) {
 function respawn() {
 	const p = G.p;
 	Object.assign(p, { x: G.spawn.x, y: G.spawn.y, vx: 0, vy: 0, hp: maxHp(), inv: 1.6, ground: true, atk: -1, cd: 0, on: null });
+	G.ride = save.mount; G.rideWait = 0; G.pow = freshPower();
 	G.safe = { ...G.spawn };
 	G.shots = []; G.haz = []; G.dead = 0;
 	G.L.enemies = G.L.enemies.filter((e) => !e.minion);
@@ -214,6 +229,8 @@ function respawn() {
 }
 
 function strike(e, dmg, x) {
+	dmg = resist(e, dmg * strength(), x);
+	if (dmg <= 0) return;
 	e.hp -= dmg; e.flash = 0.12;
 	if (e !== G.boss) e.stun = 0.2;
 	say(e.x, e.y - e.h - 6, String(Math.round(dmg)));
@@ -240,6 +257,11 @@ function attack() {
 	for (let i = 0; i < k.shot.n; i++) {
 		const a = (i - (k.shot.n - 1) / 2) * 0.17;
 		G.shots.push({ mine: true, x: p.x + p.dir * 16, y: p.y - 14, w: k.shot.kind === "wave" ? 18 : 14, h: k.shot.kind === "wave" ? 34 : 16, vx: Math.cos(a) * k.shot.v * p.dir, vy: Math.sin(a) * k.shot.v, dmg: k.shot.dmg || k.dmg, pierce: k.shot.pierce, kind: k.shot.kind, t: 0.95, hits: new Set() });
+		const s = G.shots[G.shots.length - 1], kind = k.shot.kind;
+		if (kind === "quake") Object.assign(s, { y: groundY(p.x), floor: groundY(p.x), w: 24, h: 34, t: 1.2 });
+		else if (kind === "moon") Object.assign(s, { w: 34, h: 34, t: 2.4 });
+		else if (kind === "bolt") Object.assign(s, { w: 44, h: 16, t: 0.6 });
+		else if (kind === "bomb") Object.assign(s, { y: p.y - 26, vy: -170, grav: 620, t: 2 });
 	}
 }
 
@@ -247,15 +269,17 @@ function movePlayer(dt) {
 	const p = G.p, L = G.L;
 	const want = (inp.r ? 1 : 0) - (inp.l ? 1 : 0), acc = p.ground ? 2000 : 1350;
 	if (want) p.dir = want;
-	const goal = want * RUN;
+	const goal = want * runSpeed();
 	p.vx += clamp(goal - p.vx, -acc * dt, acc * dt);
 	if (p.on && p.on.vx) p.x += p.on.vx * dt;
 	inp.jumpBuf -= dt; p.coyote -= dt; p.drop -= dt;
-	if (p.ground) p.coyote = 0.09;
+	if (p.ground) { p.coyote = 0.09; p.air = 1; }
+	if (p.on && p.on.vy) p.y = p.on.y;
 	if (inp.jumpBuf > 0 && p.coyote > 0) {
-		p.vy = -JUMP; p.ground = false; p.coyote = 0; inp.jumpBuf = 0; p.on = null; p.cut = true; sfx.jump();
+		p.vy = -jumpSpeed(); p.ground = false; p.coyote = 0; inp.jumpBuf = 0; p.on = null; p.cut = true; sfx.jump();
 		puff(p.x, p.y, "#e8f8ff", 4, 60);
 	}
+	airJump();
 	if (p.cut && !inp.jump && p.vy < -220) { p.vy = -220; p.cut = false; }
 
 	// sideways, against the ground columns
@@ -269,12 +293,13 @@ function movePlayer(dt) {
 		nx = s > 0 ? c * T - half - 0.01 : (c + 1) * T + half + 0.01;
 		if (p.vx * s > 0) p.vx = 0;
 	}
-	p.x = nx;
+	p.x = blocked(nx, half);
 
 	// up and down, ground columns and one-way platforms
 	const old = p.y;
-	p.vy = Math.min(760, p.vy + GRAV * dt);
+	p.vy = Math.min(G.ride === 4 && inp.jump ? 75 : 760, p.vy + GRAV * dt);
 	p.y += p.vy * dt;
+	headroom(half);
 	const wasOn = p.on;
 	p.ground = false; p.on = null;
 	if (p.vy >= 0) {
@@ -295,7 +320,7 @@ function movePlayer(dt) {
 	if (plain && !L.spikes.some((s) => p.x > s.x - 40 && p.x < s.x + s.w + 40)) G.safe = { x: p.x, y: p.y };
 
 	if (p.y > LAVA + 22) {
-		puff(p.x, LAVA, "#ff8a1f", 18, 220);
+		puff(p.x, LAVA, (WORLDS[L.w].pool || ["", "#ff8a1f"])[1], 18, 220);
 		p.inv = 0; hurt(p.x + 1, Math.max(1, foeDmg()));
 		if (!G.dead) { Object.assign(p, { x: G.safe.x, y: G.safe.y, vx: 0, vy: 0, inv: 1.6 }); }
 	}
@@ -306,6 +331,9 @@ function stepPlats(dt) {
 		if (q.kind === "move") {
 			const a = G.t * q.sp, nx = q.x0 + ((1 - Math.cos(a)) / 2) * q.dx;
 			q.vx = (nx - q.x) / dt; q.x = nx;
+		} else if (q.kind === "lift") {
+			const ny = q.y0 + ((1 - Math.cos(G.t * q.sp + q.off)) / 2) * q.dy;
+			q.vy = (ny - q.y) / dt; q.y = ny;
 		} else if (q.kind === "crumble") {
 			if (q.fall > 0 && (q.fall -= dt) <= 0) { q.gone = 2.2; q.fall = 0; puff(q.x + q.w / 2, q.y + 6, "#c9d8f0", 10); }
 			else if (q.gone > 0) q.gone -= dt;
@@ -316,15 +344,16 @@ function stepPlats(dt) {
 function stepEnemy(e, dt) {
 	const p = G.p, dx = p.x - e.x;
 	e.flash -= dt;
-	if (Math.abs(dx) > 760) return;
+	if (Math.abs(dx) > 760 || G.pow.freeze > 0) return;
 	e.t += dt;
 	if ((e.stun -= dt) > 0) return;
-	const fast = 1 + G.n / 120;
+	const fast = 1 + Math.min(G.n, 100) / 120;
 	const walk = (v) => {
 		const ax = e.x + e.dir * (e.w / 2 + 4), row = groundRow(e.x);
-		if (groundRow(ax) !== row || (e.minion && (ax < G.L.arena.x0 || ax > G.L.arena.x1))) e.dir *= -1;
+		if (groundRow(ax) !== row || (e.lim && (ax < e.lim[0] || ax > e.lim[1])) || (e.minion && (ax < G.L.arena.x0 || ax > G.L.arena.x1))) e.dir *= -1;
 		else e.x += e.dir * v * fast * dt;
 	};
+	if (FOE_STEP[e.type]) { stepFoe2(e, dt, G.n > 100 ? 1 + (G.n - 100) / 260 : 1); return; }
 	switch (e.type) {
 		case "glut": walk(46); break;
 		case "rock": walk(26); break;
@@ -344,7 +373,7 @@ function stepEnemy(e, dt) {
 			break;
 		case "fly": e.dir = Math.sign(dx) || 1; e.x = e.x0 + Math.sin(e.t * 0.9 * fast) * 74; e.y = e.y0 + Math.cos(e.t * 2.1) * 26; break;
 		case "spit":
-			e.dir = Math.sign(dx) || 1; { const wait = 2.4 - G.n / 130; e.warn = e.t > wait - 0.5;
+			e.dir = Math.sign(dx) || 1; { const wait = 2.4 - Math.min(G.n, 120) / 130; e.warn = e.t > wait - 0.5;
 			if (e.t > wait) {
 				e.t = 0;
 				if (Math.abs(dx) < 420) { fireball(e.x, e.y - 34, clamp(dx * 0.95, -260, 260), -330, 620); sfx.swing(); }
@@ -361,16 +390,17 @@ function stepBoss(b, dt) {
 	const p = G.p, A = G.L.arena;
 	b.flash -= dt;
 	if (b.hp <= 0) return;
+	if (G.pow.freeze > 0) dt *= 0.4;
 	if (!b.awake) {
 		if (p.x > A.x0 + 46 && !G.dead) { b.awake = true; b.st = "rest"; b.t = b.big ? 1.5 : 0.8; if (b.big) banner(b.name); }
 		return;
 	}
 	const rage = b.hp / b.max < 0.33 ? 2 : b.hp / b.max < 0.66 ? 1 : 0, lo = A.x0 + b.w / 2, hi = A.x1 - b.w / 2;
 	const face = () => { b.dir = Math.sign(p.x - b.x) || b.dir; };
-	const rest = (s) => { b.st = "rest"; b.t = Math.max(0.45, s * (G.n < 4 ? 1 : 0.88) - rage * 0.18 - G.n / 400); };
-	b.t -= dt;
-	b.arm += ((b.st === "tele" || b.st === "leap" ? 1 : 0) - b.arm) * Math.min(1, dt * 10);
-	b.open += ((b.st === "volley" || b.st === "breath" || b.st === "tele" ? 1 : 0.1) - b.open) * Math.min(1, dt * 10);
+	const rest = (s) => { b.st = "rest"; b.t = Math.max(0.45, s * (G.n < 4 ? 1 : 0.88) - rage * 0.18 - Math.min(G.n, 110) / 400); };
+	b.t -= dt; b.rage = rage;
+	b.arm += ((b.st === "tele" || b.st === "leap" || b.st === "quake" || b.st === "blades" ? 1 : 0) - b.arm) * Math.min(1, dt * 10);
+	b.open += ((b.st === "volley" || b.st === "breath" || b.st === "tele" || b.st === "beam" || b.st === "orbs" ? 1 : 0.1) - b.open) * Math.min(1, dt * 10);
 	switch (b.st) {
 		case "rest":
 			face();
@@ -381,14 +411,14 @@ function stepBoss(b, dt) {
 			if (b.t <= 0) startAttack(b, rage, face, rest);
 			break;
 		case "charge":
-			b.x += b.dir * (230 + G.n * 1.1 + rage * 45) * dt;
+			b.x += b.dir * (230 + Math.min(G.n, 110) * 1.1 + rage * 45) * dt;
 			if (b.x <= lo || b.x >= hi || b.t <= 0) rest(1.3);
 			break;
 		case "leap":
 			b.vy += 1300 * dt; b.y += b.vy * dt; b.x += b.vx * dt;
 			if (b.y >= A.y) {
 				b.y = A.y; G.shake = 0.3; sfx.boom(); puff(b.x, b.y, "#ffb53a", 14, 200);
-				for (const s of [-1, 1]) G.shots.push({ x: b.x + s * b.w * 0.45, y: b.y, w: 20, h: 24, vx: s * (190 + G.n * 0.6), vy: 0, kind: "ground", t: 1.5 });
+				for (const s of [-1, 1]) G.shots.push({ x: b.x + s * b.w * 0.45, y: b.y, w: 20, h: 24, vx: s * (190 + Math.min(G.n, 110) * 0.6), vy: 0, kind: "ground", t: 1.5 });
 				rest(1.4);
 			}
 			break;
@@ -404,11 +434,13 @@ function stepBoss(b, dt) {
 		case "breath":
 			if (b.t <= 0) { fireball(b.x + b.dir * b.w * 0.5, b.y - 8, b.dir * 330, 0, 0, { w: 18, h: 18, t: 3 }); b.t = 0.09; if (--b.n <= 0) rest(1.5); }
 	}
+	stepBoss2(b, dt, rage, face, rest);
 	b.x = clamp(b.x, lo, hi);
 }
 function startAttack(b, rage, face, rest) {
 	const p = G.p, A = G.L.arena;
 	face();
+	if (startAttack2(b, rage, rest)) return;
 	switch (b.act) {
 		case "charge": b.st = "charge"; b.t = b.big ? 1.6 : 1; break;
 		case "leap": { b.st = "leap"; b.vy = -640; b.vx = clamp((p.x - b.x) / 0.98, -330, 330); break; }
@@ -422,7 +454,7 @@ function startAttack(b, rage, face, rest) {
 			rest(1.9); break;
 		default:
 			if (G.L.enemies.filter((e) => e.minion && e.hp > 0).length < 3) for (const s of [-1, 1]) {
-				const e = { type: "glut", x: clamp(b.x + s * (b.w * 0.5 + 30), A.x0 + 24, A.x1 - 24), y: A.y, minion: true };
+				const e = { type: WORLDS[G.L.w].minion || "glut", x: clamp(b.x + s * (b.w * 0.5 + 30), A.x0 + 24, A.x1 - 24), y: A.y, minion: true };
 				initEnemy(e, Math.floor(Math.random() * 99)); e.dir = s; e.hp *= 0.6;
 				G.L.enemies.push(e); puff(e.x, e.y - 12, "#ff8a1f");
 			}
@@ -452,6 +484,8 @@ function step(dt) {
 	p.inv -= dt; p.cd -= dt;
 	movePlayer(dt);
 	if (G.dead) return;
+	stepExtras(dt);
+	if (G.dead) return;
 
 	// weapon
 	const k = WEAPONS[save.eq];
@@ -462,14 +496,15 @@ function step(dt) {
 			const r = { x: p.x + p.dir * (k.reach / 2 + 2), y: p.y + 6, w: k.reach + 8, h: 58 };
 			for (const e of targets()) if (e.hp > 0 && !p.hits.has(e) && hitBox(r, e)) { p.hits.add(e); strike(e, k.dmg, p.x + p.dir * k.reach * 0.7); }
 			for (const c of L.crates) if (!c.open && !p.hits.has(c) && hitBox(r, { x: c.x, y: c.y, w: 30, h: 28 })) smash(c);
-			for (const s of G.shots) if (!s.mine && s.kind === "fire" && hitBox(r, s)) { s.t = 0; puff(s.x, s.y, "#ffd84a", 5); }
+			for (const h of L.chests) if (!h.open && hitBox(r, { x: h.x, y: h.y, w: 30, h: 28 })) openChest(h);
+			for (const s of G.shots) if (!s.mine && ["fire", "orb", "arrow", "blade"].includes(s.kind) && hitBox(r, s)) { s.t = 0; puff(s.x, s.y, "#ffd84a", 5); }
 		}
 		if (p.atk >= 1) p.atk = -1;
 	}
 
 	// things to pick up and to touch
 	const me = { x: p.x, y: p.y, w: p.w, h: p.h }, slim = { x: p.x, y: p.y - 3, w: 14, h: 32 };
-	const pull = save.magnet ? 96 : 0;
+	const pull = wears(2) ? 200 : save.magnet ? 96 : 0;
 	L.coins = L.coins.filter((c) => {
 		const d = Math.hypot(c.x - p.x, c.y - (p.y - 20));
 		if (d < 28) { gain(c.x, c.y); G.picked++; return false; }
@@ -493,31 +528,35 @@ function step(dt) {
 	for (const s of L.spikes) if (p.x + 7 > s.x && p.x - 7 < s.x + s.w && p.y > s.y - 11 && p.y < s.y + 4) hurt(p.x + p.dir);
 	for (const g of L.geysers) if (geyserOn(g) === 2 && hitBox(slim, { x: g.x, y: g.y, w: 22, h: 118 })) hurt(g.x);
 	for (const r of L.rain) if (p.x > r.x0 - 60 && p.x < r.x1) { if ((r.t -= dt) <= 0) { r.t = 0.8; meteor(clamp(p.x + (Math.random() - 0.35) * 260, r.x0, r.x1), groundY(r.x0)); } }
-	for (const f of L.flags) if (!f.on && Math.abs(p.x - f.x) < 26 && p.y > f.y - 90) { f.on = true; G.spawn = { x: f.x, y: f.y }; p.hp = Math.min(maxHp(), p.hp + 2); sfx.flag(); say(f.x, f.y - 70, "Rettungspunkt"); }
+	for (const f of L.flags) if (!f.on && Math.abs(p.x - f.x) < 26 && p.y > f.y - 90) { f.on = true; G.spawn = { x: f.x, y: f.y }; p.hp = Math.min(maxHp(), p.hp + 2); if (!G.ride) G.ride = save.mount; sfx.flag(); say(f.x, f.y - 70, "Rettungspunkt"); }
 
 	// monsters
 	for (const e of L.enemies) {
 		stepEnemy(e, dt);
-		if (e.hp <= 0 || !hitBox(slim, body(e))) continue;
-		if (p.vy > 60 && p.y < e.y - e.h * 0.4 && e.type !== "rock") { p.vy = inp.jump ? -JUMP : -360; p.cut = false; strike(e, k.dmg * 0.8, p.x); p.inv = Math.max(p.inv, 0.15); } else hurt(e.x);
+		if (e.hp <= 0 || !hitBox(slim, body(e)) || harmless(e)) continue;
+		if (G.pow.giant > 0 || G.pow.star > 0 || (G.ride === 2 && e.type !== "golem" && e.type !== "rock" && !e.captain)) { if (!(e.ram > G.t)) { e.ram = G.t + 0.3; strike(e, k.dmg * 1.5, e.x); } continue; }
+		if (p.vy > 60 && p.y < e.y - e.h * 0.4 && e.type !== "rock" && e.type !== "golem") { p.vy = inp.jump ? -JUMP : -360; p.cut = false; strike(e, k.dmg * 0.8, p.x); p.inv = Math.max(p.inv, 0.15); } else hurt(e.x);
 	}
 	L.enemies = L.enemies.filter((e) => e.hp > 0);
 	const b = G.boss;
 	stepBoss(b, dt);
-	if (b.hp > 0 && b.awake && hitBox(slim, { x: b.x, y: b.y, w: b.w * 0.7, h: Math.min(90, b.h * 0.8) })) hurt(b.x);
+	if (b.hp > 0 && b.awake && !b.fade && hitBox(slim, { x: b.x, y: b.y, w: b.w * 0.7, h: Math.min(90, b.h * 0.8) })) hurt(b.x);
 
 	// shots of both sides
 	for (const s of G.shots) {
 		s.t -= dt; s.vy += (s.grav || 0) * dt; s.x += s.vx * dt; s.y += s.vy * dt;
-		if (s.kind === "ground") { if (groundY(s.x) !== L.arena.y || s.x < L.arena.x0 || s.x > L.arena.x1) s.t = 0; } else if (s.y - s.h / 2 > groundY(s.x)) { if (s.t > 0) puff(s.x, s.y - 6, s.mine ? "#bff0ff" : "#ff8a1f", 5); s.t = 0; }
+		if (stepShot2(s, dt)) continue;
+		if (s.floor !== undefined) { if (groundY(s.x) !== s.floor || s.x < (s.x0 || 0)) s.t = 0; } else if (s.kind === "ground") { if (groundY(s.x) !== L.arena.y || s.x < L.arena.x0 || s.x > L.arena.x1) s.t = 0; } else if (s.kind !== "moon" && s.y - s.h / 2 > groundY(s.x)) {
+			if (s.kind === "bomb" && s.t > 0) boom(s.x, s.y - 10, 84, s.dmg, true); if (s.t > 0) puff(s.x, s.y - 6, s.mine ? "#bff0ff" : "#ff8a1f", 5); s.t = 0; }
 		if (s.t <= 0) continue;
 		if (s.mine) {
-			for (const e of targets()) if (e.hp > 0 && s.t > 0 && !s.hits.has(e) && hitBox({ ...s, y: s.y + s.h / 2 }, e)) { s.hits.add(e); strike(e, s.dmg, s.x); if (!s.pierce) s.t = 0; }
+			const sy = s.floor === undefined ? s.y + s.h / 2 : s.y;
+			for (const e of targets()) if (e.hp > 0 && s.t > 0 && !s.hits.has(e) && hitBox({ ...s, y: sy }, e)) { s.hits.add(e); if (s.kind === "bomb") boom(s.x, s.y, 84, s.dmg, true); else strike(e, s.dmg, s.x); if (!s.pierce) s.t = 0; }
 			for (const c of L.crates) if (!c.open && hitBox({ ...s, y: s.y + s.h / 2 }, { x: c.x, y: c.y, w: 30, h: 28 })) { smash(c); if (!s.pierce) s.t = 0; }
-		} else if (hitBox(slim, s.kind === "ground" ? { ...s, w: 14, h: 18 } : { x: s.x, y: s.y + s.h * 0.4, w: s.w * 0.8, h: s.h * 0.8 })) { if (hurt(s.x) && s.kind !== "ground") s.t = 0; }
+		} else if (hitBox(slim, s.kind === "ball" ? { ...s, w: 24, h: 30 } : s.kind === "ground" ? { ...s, w: 14, h: 18 } : { x: s.x, y: s.y + s.h * 0.4, w: s.w * 0.8, h: s.h * 0.8 })) { if (hurt(s.x) && s.kind !== "ground" && s.kind !== "ball") s.t = 0; }
 	}
 	G.shots = G.shots.filter((s) => s.t > 0);
-	for (const h of G.haz) { h.t += dt; if (h.t > 0 && h.t < 0.65 && hitBox(slim, { x: h.x, y: h.y, w: 26, h: 130 })) hurt(h.x); }
+	for (const h of G.haz) { h.t += dt; if (h.beam) stepBeam(h, slim); else if (h.t > 0 && h.t < 0.65 && hitBox(slim, { x: h.x, y: h.y, w: 26, h: 130 })) hurt(h.x); }
 	G.haz = G.haz.filter((h) => h.t < 0.75);
 
 	if (G.open && hitBox(me, { x: L.cage.x, y: L.cage.y, w: 40, h: 60 })) { G.won = 0.01; sfx.win(); puff(L.cage.x, L.cage.y - 30, "#8ff0ff", 26, 220); }
@@ -528,19 +567,23 @@ function drink() {
 	if (!p || G.dead || G.won || save.pot < 1 || p.hp >= maxHp()) return;
 	save.pot--; p.hp = Math.min(maxHp(), p.hp + 6); say(p.x, p.y - 50, "+3 Herzen", "#8ff0ff"); sfx.flag(); puff(p.x, p.y - 24, "#8ff0ff", 12); store();
 }
-function nextWeapon() { save.eq = save.own[(save.own.indexOf(save.eq) + 1) % save.own.length]; if (G) { G.p.cd = 0.15; G.p.atk = -1; } sfx.swing(); }
+function nextWeapon() {
+	const best = save.won ? save.own.slice(-5) : save.own; // nobody needs the wooden sword in part 2
+	save.eq = best[(best.indexOf(save.eq) + 1) % best.length]; if (G) { G.p.cd = 0.15; G.p.atk = -1; } sfx.swing();
+}
 
 function finish() {
 	const { n, L } = G, first = !save.stars[n];
-	const bonus = (L.boss ? 60 : 10) * (L.w + 1);
+	const bonus = (L.boss ? 60 : 10) * coinValue(L.w);
 	const many = G.picked >= G.total * 0.8, stars = 1 + (many ? 1 : 0) + (G.deaths ? 0 : 1);
 	save.coins += bonus;
 	save.stars[n] = Math.max(save.stars[n] || 0, stars);
-	if (n === save.top && n < 100) save.top++;
-	if (n === 100) save.won = true;
+	if (n === 100 && !save.won) { save.won = true; save.top = 101; }
+	else if (n === save.top && n < LEVELS) save.top++;
+	if (n === LEVELS) save.won2 = true;
 	store();
 	G.result = { n, first, bonus, many, stars, coins: G.coins, clean: !G.deaths };
-	show(n === 100 ? "end" : "result");
+	show(n === 100 || n === LEVELS ? "end" : "result");
 }
 
 // Painting --------------------------------------------------------------------
@@ -565,9 +608,10 @@ function drawGround(c, L, x0, x1, bottom, t) {
 	for (let x = x0; x <= x1 + 12; x += 12) c.lineTo(x, wave(x));
 	c.lineTo(x1 + 12, bottom); c.closePath();
 	const lg = c.createLinearGradient(0, LAVA, 0, LAVA + 70);
-	lg.addColorStop(0, "#ffb02e"); lg.addColorStop(0.35, "#ff5a1f"); lg.addColorStop(1, "#b3122a");
+	const pool = th.pool || ["#ffb02e", "#ff5a1f", "#b3122a"];
+	lg.addColorStop(0, pool[0]); lg.addColorStop(0.35, pool[1]); lg.addColorStop(1, pool[2]);
 	c.fillStyle = lg; c.fill();
-	c.beginPath(); for (let x = x0; x <= x1 + 12; x += 12) c.lineTo(x, wave(x)); line(c, "#fff0a0", 3);
+	c.beginPath(); for (let x = x0; x <= x1 + 12; x += 12) c.lineTo(x, wave(x)); line(c, th.pool ? "rgba(255,255,255,.75)" : "#fff0a0", 3);
 
 	const bg = c.createLinearGradient(0, 200, 0, bottom);
 	bg.addColorStop(0, th.body); bg.addColorStop(1, th.dark);
@@ -603,7 +647,8 @@ function drawPlat(c, q, th, t) {
 	c.fillStyle = q.kind === "crumble" ? "#9a86a8" : th.body; c.fill();
 	cap(c, 0, 0, q.w, q.kind === "crumble" ? { top: "#d9cfe4" } : th);
 	if (q.kind === "crumble") { path(c, [q.w * 0.3, 8, q.w * 0.42, 15, q.w * 0.34, 22], false); line(c, "#5c4a6c", 1.6); path(c, [q.w * 0.7, 8, q.w * 0.6, 17], false); line(c, "#5c4a6c", 1.6); }
-	if (q.kind === "move") { oval(c, q.w / 2, 17, 5, 5, "#ffd84a"); line(c, INK, 1.4); }
+	if (q.kind === "lift") { c.globalAlpha *= 0.5; path(c, [q.w / 2, 26, q.w / 2, 200], false); line(c, INK, 4); c.globalAlpha /= 0.5; }
+	if (q.kind === "move" || q.kind === "lift") { oval(c, q.w / 2, 17, 5, 5, "#ffd84a"); line(c, INK, 1.4); }
 	c.restore();
 }
 function drawCoin(c, x, y, t) {
@@ -643,7 +688,11 @@ function drawGame() {
 	drawBackdrop(c, L.w, X, VW, VH, t, L.boss && b.awake && b.hp > 0 ? 0.12 : 0);
 	c.translate(-X, -Y);
 	const x0 = X - 40, x1 = X + VW + 40, seen = (x, m = 60) => x > x0 - m && x < x1 + m;
+	if (L.wall) drawInside(c, L, X - 10, X + VW + 10, t);
 	drawGround(c, L, X - 10, X + VW + 10, Y + VH + 10, t);
+	if (L.wall) { drawRoof(c, L, X - 10, X + VW + 10); for (const d of L.doors) if (seen(d.x)) drawDoor(c, d, L, t); }
+	drawTraps(c, L, t, seen);
+	for (const h of L.halls) if (seen(h.x1)) drawGate(c, h, L, t);
 	for (const d of L.decor) if (seen(d.x)) at(c, d.x, d.y + 1, () => drawDecor(c, th.decor, d.v, t), 1, d.s);
 	for (const q of L.plats) if (seen(q.x, 200)) drawPlat(c, q, th, t);
 	for (const f of L.flags) if (seen(f.x)) {
@@ -675,20 +724,24 @@ function drawGame() {
 	if (b.awake && b.hp > 0 && seen(L.arena.x0, 100)) for (let i = 0; i < 2; i++) pillar(c, L.arena.x0 - 12 - i * 12, L.arena.y + 3, 140, t + i);
 
 	for (const e of L.enemies) if (seen(e.x)) {
-		at(c, e.x + (e.stun > 0 ? Math.sin(t * 70) * 2 : 0), e.y, () => { if (e.flash > 0) c.globalAlpha = 0.45; drawEnemy(c, e, t); });
-		if (e.hp < e.max) { box(c, e.x - 16, e.y - e.h - 14, 32, 5, 2.5, INK); box(c, e.x - 15, e.y - e.h - 13, (30 * Math.max(0, e.hp)) / e.max, 3, 1.5, "#7ff0ff"); }
+		at(c, e.x + (e.stun > 0 ? Math.sin(t * 70) * 2 : 0), e.y, () => { if (e.flash > 0) c.globalAlpha = 0.45; drawEnemy(c, e, G.pow.freeze > 0 ? 1 : t); });
+		if (G.pow.freeze > 0) { c.globalAlpha = 0.45; box(c, e.x - e.w / 2 - 4, e.y - e.h - 4, e.w + 8, e.h + 6, 7, "#aef0ff"); line(c, "#fff", 2); c.globalAlpha = 1; }
+		if (e.hp < e.max || e.captain) { box(c, e.x - 16, e.y - e.h - 14, 32, 5, 2.5, INK); box(c, e.x - 15, e.y - e.h - 13, (30 * Math.max(0, e.hp)) / e.max, 3, 1.5, "#7ff0ff"); }
 	}
-	if (b.hp > 0) at(c, b.x + (b.st === "tele" ? Math.sin(t * 50) * 2 : 0), b.y, () => { if (b.flash > 0) c.globalAlpha = 0.8; drawMonster(c, b.look, t, b); }, 1, b.size);
+	if (b.st === "dive" && b.leg) oval(c, b.x, L.arena.y, b.w * 0.6, 8, "rgba(20,5,40,.5)");
+	if (b.hp > 0 && !(b.fade && b.leg === 0)) at(c, b.x + (b.st === "tele" ? Math.sin(t * 50) * 2 : 0), b.y, () => { if (b.flash > 0) c.globalAlpha = 0.8; drawMonster(c, b.look, t, b); }, 1, b.size);
 
-	for (const h of G.haz) if (h.t > 0) pillar(c, h.x, h.y + 3, 135 * Math.min(1, h.t * 8), t); else { oval(c, h.x, h.y, 22, 5, "rgba(255,216,74,.85)"); oval(c, h.x, h.y, 12, 3, "#ff5a1f"); }
+	for (const h of G.haz) if (h.beam) drawBeam(c, h, t); else if (h.t > 0) pillar(c, h.x, h.y + 3, 135 * Math.min(1, h.t * 8), t); else { oval(c, h.x, h.y, 22, 5, "rgba(255,216,74,.85)"); oval(c, h.x, h.y, 12, 3, "#ff5a1f"); }
 
+	if (G.flee) at(c, G.flee.x, G.flee.y, () => drawMount(c, G.flee.kind, t, t * 14, false), G.flee.dir);
 	if (!G.dead && !(p.inv > 0 && Math.floor(t * 14) % 2)) {
 		c.save(); c.globalAlpha = 0.22; if (p.ground) oval(c, p.x, p.y + 1, 14, 3, "#00104a"); c.restore();
-		at(c, p.x, p.y + 1, () => drawLars(c, { run: p.run, air: !p.ground, vy: p.vy, t, swing: p.atk, weapon: save.eq, armor: save.armor }), p.dir);
+		drawHero(c, t);
 		const k = WEAPONS[save.eq];
-		if (p.atk >= 0 && k.reach && save.eq !== 4) at(c, p.x, p.y - 22, () => { c.globalAlpha = 0.75 * (1 - p.atk); c.beginPath(); c.arc(4, 0, k.reach * 0.86, -1.5 + p.atk, -0.6 + p.atk * 1.7); line(c, save.eq > 2 ? "#c8f6ff" : "#fff", 9 * (1 - p.atk) + 1); }, p.dir);
+		if (p.atk >= 0 && k.reach && HOLD[save.eq] !== "spear") at(c, p.x, p.y - 22 - (G.ride ? SEAT[G.ride] - 8 : 0), () => { c.globalAlpha = 0.75 * (1 - p.atk); c.beginPath(); c.arc(4, 0, k.reach * 0.86, -1.5 + p.atk, -0.6 + p.atk * 1.7); line(c, save.eq > 2 ? "#c8f6ff" : "#fff", 9 * (1 - p.atk) + 1); }, p.dir);
 	}
 	for (const s of G.shots) {
+		if (drawShot2(c, s, t)) continue;
 		if (s.kind === "meteor") { oval(c, s.x, s.gy, 16, 4, "rgba(255,216,74,.8)"); at(c, s.x, s.y + 12, () => flameBody(c, 22, 34, t * 2, FIRE)); }
 		else if (s.kind === "fire") { oval(c, s.x, s.y, 9, 9, "#f0431a"); line(c, "#5a0f12", 1.4); oval(c, s.x, s.y, 5, 5, "#ffd84a"); }
 		else if (s.kind === "ground") at(c, s.x, s.y + 2, () => flameBody(c, 24, 28, t * 2, HOT));
@@ -701,6 +754,8 @@ function drawGame() {
 	c.textAlign = "center"; c.font = "16px 'Titan One', 'Arial Black', sans-serif"; c.lineJoin = "round";
 	for (const a of G.texts) { c.globalAlpha = Math.min(1, a.t * 3); c.strokeStyle = INK; c.lineWidth = 4; c.strokeText(a.s, a.x, a.y); c.fillStyle = a.col; c.fillText(a.s, a.x, a.y); }
 	c.globalAlpha = 1;
+	c.setTransform(scale, 0, 0, scale, 0, 0);
+	drawNight(c, X, Y);
 }
 
 // Title and final picture: Lars and the Blue Blys on the left, Flamm Grudo on the right.
@@ -716,7 +771,7 @@ function drawPoster(t, happy) {
 	const th = WORLDS[0], hill = (x) => gy + Math.sin(x / 95) * 7;
 	if (!happy) {
 		for (let i = 0; i < 6; i++) pillar(c, VW * (0.6 + i * 0.085), gy + 16, (110 + (i % 3) * 50) * k, t + i, HOT);
-		at(c, VW * 0.77, gy + 8, () => drawMonster(c, 9, t, { dir: -1, open: 0.5 + Math.sin(t * 2) * 0.4, arm: 0.35 + Math.sin(t * 1.5) * 0.25 }), 1, 3 * k);
+		at(c, VW * 0.77, gy + 8, () => drawMonster(c, save.won ? 19 : 9, t, { dir: -1, open: 0.5 + Math.sin(t * 2) * 0.4, arm: 0.35 + Math.sin(t * 1.5) * 0.25 }), 1, (save.won ? 2.5 : 3) * k);
 	}
 	c.beginPath(); c.moveTo(0, VH); for (let x = 0; x <= VW + 10; x += 10) c.lineTo(x, hill(x)); c.lineTo(VW, VH); c.closePath();
 	const g = c.createLinearGradient(0, gy, 0, VH); g.addColorStop(0, th.body); g.addColorStop(1, th.dark); c.fillStyle = g; c.fill();
@@ -728,7 +783,7 @@ function drawPoster(t, happy) {
 	const spots = happy ? [0.08, 0.2, 0.31, 0.42, 0.62, 0.72, 0.83, 0.94] : tall ? [0.06, 0.17] : [0.05, 0.13, 0.205];
 	spots.forEach((x, i) => at(c, VW * x, hill(VW * x) + 2 - hop(i), () => drawBly(c, t + i, cols[i], happy ? 1 : -1), 1, (1.25 - (i % 3) * 0.16) * k));
 	const lx = VW * (happy ? 0.52 : tall ? 0.33 : 0.425);
-	at(c, lx, hill(lx) + 3, () => drawLars(c, { t, run: 0, weapon: happy ? 9 : save.own[save.own.length - 1], armor: save.armor, swing: -1 }), 1, 2.35 * k);
+	at(c, lx, hill(lx) + 3, () => drawLars(c, { t, run: 0, weapon: happy ? Math.max(9, save.eq) : save.own[save.own.length - 1], armor: save.armor, fit: save.wear, swing: -1 }), 1, 2.35 * k);
 }
 
 function paint() {
@@ -742,6 +797,7 @@ function paint() {
 
 const de = (v) => v.toLocaleString("de-DE");
 const starRow = (n) => `<span class="stars" aria-label="${n} von 3 Sternen">${[1, 2, 3].map((i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</span>`;
+const starMax = () => (save.won ? LEVELS : 100) * 3;
 const levelText = (n) => (n % 10 ? "Level " + n : "Level " + n + ": " + WORLDS[worldOf(n)].boss);
 let picked = 1;
 
@@ -756,13 +812,20 @@ function show(name) {
 	if (name === "title") {
 		const w = worldOf(save.top);
 		$("go").textContent = save.ts ? `Level ${save.top} spielen` : "Spiel starten";
-		$("story").hidden = !!save.ts; $("progress").hidden = !save.ts;
-		$("progress").innerHTML = `<b>Welt ${w + 1}: ${WORLDS[w].name}</b><span>${de(starSum())} von 300 Sternen</span><span><span class="coin"></span>${de(save.coins)} Münzen</span>`;
+		if (save.won && save.top === 101) $("story").textContent = "Flamm Grudo ist besiegt, aber ein noch größerer Dämonenkönig ist da. Das Land der Blue Blys ist in Gefahr. Lars, du musst es schaffen!";
+		$("story").hidden = !!save.ts && !(save.won && save.top === 101); $("progress").hidden = !$("story").hidden;
+		$("progress").innerHTML = `<b>Welt ${w + 1}: ${WORLDS[w].name}</b><span>${de(starSum())} von ${starMax()} Sternen</span><span><span class="coin"></span>${de(save.coins)} Münzen</span>`;
 	} else if (name === "saves") buildSaves();
 	else if (name === "map") buildMap();
 	else if (name === "shop") buildShop();
 	else if (name === "result") buildResult();
-	else if (name === "end") $("endText").textContent = `Lars hat alle 100 Level bestanden. Flamm Grudo ist gelöscht, und die Blue Blys feiern in ihrer blauen Welt. Du hast ${de(starSum())} von 300 Sternen.`;
+	else if (name === "end") {
+		const all = !!G && G.n === LEVELS;
+		$("endTitle").textContent = all ? "Lars der Retter" : "Die Welt ist wieder blau";
+		$("endText").textContent = all ? `Er hat es geschafft! Der Dämonenkönig Zornak ist besiegt, alle Hasen sind frei, und seine Burgen stehen leer. Du hast alle ${LEVELS} Level bestanden und ${de(starSum())} von ${starMax()} Sternen.`
+			: "Lars hat 100 Level bestanden, Flamm Grudo ist gelöscht. Doch während die Blue Blys feiern, zieht ein noch größerer Dämonenkönig ins Land. Lars der Retter ist bereit zu kämpfen. Schafft er es?";
+		$("endGo").textContent = all ? "Weltkarte" : "Weiter zu Level 101";
+	}
 	resize(); paint();
 	const f = document.querySelector(`#${name} [data-first]`);
 	if (f) f.focus({ preventScroll: true });
@@ -776,6 +839,8 @@ function enter(n) {
 		newGame(n);
 		$("worldName").textContent = `Welt ${w + 1}: ${WORLDS[w].name}`;
 		$("worldText").textContent = WORLDS[w].story;
+		$("worldPic").hidden = w < 10;
+		if (w > 9) { const x = $("worldPic").getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 440, 300); x.translate(215, 284); x.scale(2.15, 2.15); drawMonster(x, w, 1.7, { dir: 1, open: 0.6, arm: 0.2 }); }
 		show("world");
 	} else play(n);
 }
@@ -783,7 +848,7 @@ function play(n) {
 	newGame(n); paused = false; hudKey = ""; document.body.classList.remove("paused");
 	$("pause").hidden = true;
 	show("play");
-	banner(levelText(n));
+	banner(G.L.motto ? `Level ${n}: ${G.L.motto}` : levelText(n));
 }
 let bannerT = 0;
 function banner(s) { $("banner").textContent = s; $("banner").classList.add("on"); clearTimeout(bannerT); bannerT = setTimeout(() => $("banner").classList.remove("on"), 1700); }
@@ -796,15 +861,16 @@ function setPause(on) {
 }
 
 function buildMap() {
-	$("starSum").textContent = `${starSum()} von 300 Sternen`;
-	$("worlds").innerHTML = WORLDS.map((w, i) => {
+	$("starSum").textContent = `${de(starSum())} von ${starMax()} Sternen`;
+	$("worlds").innerHTML = WORLDS.slice(0, save.won ? 20 : 10).map((w, i) => {
+		const white = [7, 8, 9, 11, 12, 13, 14, 15, 18, 19].includes(i), two = i > 9 && white;
 		const lock = i * 10 + 1 > save.top;
-		return `<article style="--a:${w.sky[0]};--b:${w.hills[2]};--on:${i >= 7 ? "#fff" : "#0b1b52"}" class="${lock ? "lock" : ""}"><header><h3>Welt ${i + 1}: ${w.name}</h3><p>Boss: ${w.boss}</p></header><canvas width="180" height="180" data-boss="${i}" aria-hidden="true"></canvas><ol>${Array.from({ length: 10 }, (_, k) => {
+		return `<article style="--a:${two ? w.hills[2] : w.sky[0]};--b:${two ? w.dark : w.hills[2]};--on:${white ? "#fff" : "#0b1b52"}" class="${lock ? "lock" : ""}"><header><h3>Welt ${i + 1}: ${w.name}</h3><p>Boss: ${w.boss}</p></header><canvas width="180" height="180" data-boss="${i}" aria-hidden="true"></canvas><ol>${Array.from({ length: 10 }, (_, k) => {
 			const n = i * 10 + k + 1, open = n <= save.top;
-			return `<li><button id="level-${n}" data-n="${n}" ${open ? "" : "disabled"} class="${n === save.top && !save.won ? "now" : ""} ${k === 9 ? "boss" : ""}" aria-label="${levelText(n)}${open ? "" : ", noch gesperrt"}">${n}</button>${save.stars[n] ? starRow(save.stars[n]) : ""}</li>`;
+			return `<li><button id="level-${n}" data-n="${n}" ${open ? "" : "disabled"} class="${n === save.top && !save.stars[n] ? "now" : ""} ${k === 9 ? "boss" : ""}" aria-label="${levelText(n)}${open ? "" : ", noch gesperrt"}">${n}</button>${save.stars[n] ? starRow(save.stars[n]) : ""}</li>`;
 		}).join("")}</ol></article>`;
 	}).join("");
-	for (const c of document.querySelectorAll("[data-boss]")) { const x = c.getContext("2d"), i = +c.dataset.boss; x.translate(90, 168); x.scale(1.62, 1.62); drawMonster(x, i, i * 1.7, { dir: 1, open: 0.6, arm: 0.2 }); }
+	for (const c of document.querySelectorAll("[data-boss]")) { const x = c.getContext("2d"), i = +c.dataset.boss; const z = i > 9 ? 1.42 : 1.62; x.translate(88, 170); x.scale(z, z); drawMonster(x, i, i * 1.7, { dir: 1, open: 0.6, arm: 0.2 }); }
 	const now = $("level-" + save.top);
 	if (now) { now.scrollIntoView({ block: "center" }); now.focus({ preventScroll: true }); }
 }
@@ -812,26 +878,39 @@ function buildMap() {
 function buildShop() {
 	const buy = (id, price, more = "") => `<button data-buy="${id}" ${save.coins < price ? "disabled" : ""}>${more || "Kaufen"} <span class="coin"></span>${de(price)}</button>`;
 	const next = WEAPONS.findIndex((_, i) => !save.own.includes(i));
-	$("weapons").innerHTML = WEAPONS.map((k, i) => {
-		const own = save.own.includes(i), eq = save.eq === i;
-		const power = k.dmg * (k.shot ? k.shot.n : 1) + (k.reach && k.shot ? k.shot.dmg : 0);
-		return `<li class="${eq ? "eq" : ""}${i === next ? " next" : ""}"><canvas width="150" height="170" data-w="${i}" aria-hidden="true"></canvas><h3>${k.name}</h3><p>${k.text}</p><p class="pow">Stärke ${power}<span><i style="width:${(100 * Math.log(power / 6)) / Math.log(375 / 6)}%"></i></span></p>${eq ? '<button disabled class="worn">In der Hand</button>' : own ? `<button data-eq="${i}" class="alt">Nehmen</button>` : buy("w" + i, k.price)}</li>`;
+	const top = save.won ? 3000 : 375, shown = WEAPONS.map((_, i) => i).filter((i) => i < 10 || save.won);
+	if (save.won) shown.sort((a, b) => (b > 9) - (a > 9) || a - b); // the new ones first
+	$("weapons").innerHTML = shown.map((i) => {
+		const k = WEAPONS[i], own = save.own.includes(i), eq = save.eq === i;
+		const sum = k.dmg * (k.shot ? k.shot.n : 1) + (k.reach && k.shot ? k.shot.dmg : 0), power = i < 10 ? sum : Math.round(((k.shot && k.shot.kind === "moon" ? 2 : 1) * sum * 3.2) / k.cd / 100) * 10; // new ones: by speed too
+		return `<li class="${eq ? "eq" : ""}${i === next ? " next" : ""}"><canvas width="150" height="170" data-w="${i}" aria-hidden="true"></canvas><h3>${k.name}</h3><p>${k.text}</p><p class="pow">Stärke ${de(power)}<span><i style="width:${Math.min(100, (100 * Math.log(power / 6)) / Math.log(top / 6))}%"></i></span></p>${eq ? '<button disabled class="worn">In der Hand</button>' : own ? `<button data-eq="${i}" class="alt">Nehmen</button>` : buy("w" + i, k.price)}</li>`;
 	}).join("");
-	for (const c of document.querySelectorAll("[data-w]")) { const x = c.getContext("2d"); const bow = c.dataset.w === "7"; x.translate(bow ? 88 : 62, bow ? 88 : 138); x.rotate(0.32); x.scale(1.95, 1.95); drawWeapon(x, +c.dataset.w); }
-	const pp = potionPrice(save.top), done = '<button disabled class="worn">Gekauft</button>';
+	for (const c of document.querySelectorAll("[data-w]")) { const x = c.getContext("2d"), i = +c.dataset.w, bow = i === 7 || i === 15, z = { 17: 1.42, 18: 1.62 }[i] || 1.95; x.translate(bow ? 88 : 62, bow ? 88 : 138); x.rotate(0.32); x.scale(z, z); drawWeapon(x, i); }
+	const pp = potionPrice(save.top), done = '<button disabled class="worn">Gekauft</button>', hearts = save.won ? HEART_PRICE.length : HEARTS_1, armor = save.won ? ARMOR_PRICE.length : ARMOR_1;
 	$("extras").innerHTML = [
-		["Blautrank", `Heilt drei Herzen im Kampf. Du hast ${save.pot} von ${MAX_POTIONS}.`, save.pot < MAX_POTIONS ? buy("pot", pp) : '<button disabled class="worn">Tasche voll</button>'],
-		["Extra Herz", `Lars hat ${5 + save.hearts} Herzen, höchstens 10.`, save.hearts < HEART_PRICE.length ? buy("heart", HEART_PRICE[save.hearts]) : done],
-		[ARMOR_NAME[Math.min(save.armor, 2)], save.armor < 3 ? "Jeder Treffer tut ein halbes Herz weniger weh, mindestens aber ein halbes Herz." : "Beste Rüstung angelegt.", save.armor < 3 ? buy("armor", ARMOR_PRICE[save.armor]) : done],
+		["Blautrank", `Heilt drei Herzen im Kampf. Du hast ${save.pot} von ${maxPot(save)}.`, save.pot < maxPot(save) ? buy("pot", pp) : '<button disabled class="worn">Tasche voll</button>'],
+		["Extra Herz", `Lars hat ${5 + save.hearts} Herzen, höchstens ${5 + hearts}.`, save.hearts < hearts ? buy("heart", HEART_PRICE[save.hearts]) : done],
+		[ARMOR_NAME[Math.min(save.armor, armor - 1)], save.armor < armor ? "Jeder Treffer tut ein halbes Herz weniger weh, mindestens aber ein halbes Herz." : "Beste Rüstung angelegt.", save.armor < armor ? buy("armor", ARMOR_PRICE[save.armor]) : done],
 		["Münzmagnet", "Zieht Münzen in der Nähe an.", save.magnet ? done : buy("magnet", MAGNET_PRICE)],
 	].map(([a, b, c]) => `<li><h3>${a}</h3><p>${b}</p>${c}</li>`).join("");
+	// clothes and mounts, from part 2 on
+	document.querySelectorAll(".two").forEach((e) => (e.hidden = !save.won));
+	if (!save.won) return;
+	const card = (i, on, own, id, k, yes, now) => `<li class="${on ? "eq" : ""}"><canvas width="150" height="170" data-${id}="${i}" aria-hidden="true"></canvas><h3>${k.name}</h3><p>${k.text}</p>${on ? now : own ? `<button data-use="${id + i}" class="alt">${yes}</button>` : buy(id + i, k.price)}</li>`;
+	$("clothes").innerHTML = CLOTHES.map((k, i) => card(i, save.wear === i, save.clothes.includes(i), "c", k, "Anziehen", '<button disabled class="worn">Angezogen</button>')).join("");
+	$("mounts").innerHTML = MOUNTS.map((k, i) => (k ? card(i, save.mount === i, save.mounts.includes(i), "m", k, "Aufsteigen", '<button data-use="m0" class="alt">Absteigen</button>') : "")).join("");
+	for (const c of document.querySelectorAll("[data-c]")) { const x = c.getContext("2d"); x.translate(74, 162); x.scale(1.72, 1.72); drawLars(x, { t: 1, run: 0, weapon: -1, armor: 0, fit: +c.dataset.c, swing: -1 }); }
+	for (const c of document.querySelectorAll("[data-m]")) { const x = c.getContext("2d"), i = +c.dataset.m; x.translate(i === 4 ? 82 : 72, 160); x.scale(1.3, 1.3); drawMount(x, i, 1, 0, false); x.translate(-1, 8 - SEAT[i]); drawLars(x, { t: 1, run: 0, weapon: -1, armor: 0, fit: save.wear, ride: true, swing: -1 }); }
 }
+function use(id) { const i = +id.slice(1); if (id[0] === "c") save.wear = i; else save.mount = i; wake(); sfx.flag(); store(); show("shop"); }
 function purchase(id) {
 	const pay = (p) => { if (save.coins < p) return false; save.coins -= p; return true; };
 	if (id[0] === "w") { const i = +id.slice(1); if (!save.own.includes(i) && pay(WEAPONS[i].price)) { save.own.push(i); save.own.sort((a, b) => a - b); save.eq = i; } }
-	else if (id === "pot") { if (save.pot < MAX_POTIONS && pay(potionPrice(save.top))) save.pot++; }
-	else if (id === "heart") { if (save.hearts < HEART_PRICE.length && pay(HEART_PRICE[save.hearts])) save.hearts++; }
-	else if (id === "armor") { if (save.armor < 3 && pay(ARMOR_PRICE[save.armor])) save.armor++; }
+	else if (id[0] === "c") { const i = +id.slice(1); if (!save.clothes.includes(i) && pay(CLOTHES[i].price)) { save.clothes.push(i); save.wear = i; } }
+	else if (id !== "magnet" && id[0] === "m") { const i = +id.slice(1); if (!save.mounts.includes(i) && pay(MOUNTS[i].price)) { save.mounts.push(i); save.mount = i; } }
+	else if (id === "pot") { if (save.pot < maxPot(save) && pay(potionPrice(save.top))) save.pot++; }
+	else if (id === "heart") { if (save.hearts < (save.won ? HEART_PRICE.length : HEARTS_1) && pay(HEART_PRICE[save.hearts])) save.hearts++; }
+	else if (id === "armor") { if (save.armor < (save.won ? ARMOR_PRICE.length : ARMOR_1) && pay(ARMOR_PRICE[save.armor])) save.armor++; }
 	else if (!save.magnet && pay(MAGNET_PRICE)) save.magnet = true;
 	wake(); sfx.flag(); store(); show("shop");
 }
@@ -843,7 +922,7 @@ function buildResult() {
 	$("resText").textContent = r.n % 10 ? "Ein Blue Bly ist wieder frei." : `Die Welt ${WORLDS[w].name} gehört wieder den Blue Blys.`;
 	$("resList").innerHTML = [["Bis zum Käfig gekommen", true], ["80 % der Münzen gesammelt", r.many], ["Ohne Niederlage", r.clean]].map(([a, b]) => `<li class="${b ? "on" : ""}">${a}</li>`).join("");
 	$("resCoins").textContent = `${de(r.coins)} Münzen gesammelt, ${de(r.bonus)} als Belohnung`;
-	const k = WEAPONS.findIndex((_, i) => !save.own.includes(i));
+	const k = WEAPONS.findIndex((_, i) => !save.own.includes(i) && (i < 10 || save.won));
 	const can = k > 0 && save.coins >= WEAPONS[k].price;
 	$("resShop").textContent = can ? `${WEAPONS[k].name} kaufen` : "Zum Laden";
 	$("next").textContent = `Weiter zu Level ${r.n + 1}`;
@@ -880,7 +959,7 @@ let loaded = null;
 function askLoad() {
 	loaded = fromCode($("codeIn").value);
 	$("loadAsk").hidden = !loaded;
-	$("loadMsg").textContent = loaded ? "" : "Dieser Code stimmt nicht. Er hat 16 Zeichen. Vergleiche ihn bitte noch einmal.";
+	$("loadMsg").textContent = loaded ? "" : "Dieser Code stimmt nicht. Er hat 16 oder 24 Zeichen. Vergleiche ihn bitte noch einmal.";
 	if (!loaded) return;
 	const back = save.ts && loaded.top < save.top;
 	$("loadText").textContent = `Im Code: ${facts(loaded)}.` + (save.ts ? ` Jetzt: ${facts(save)}.` : "") + (back ? " Achtung, der Code ist weiter zurück als dein jetziger Stand." : "");
@@ -903,7 +982,7 @@ function hud() {
 	$("potN").textContent = save.pot;
 	if (!old || +$("swap").dataset.k !== save.eq) {
 		$("swap").dataset.k = save.eq; $("swap").setAttribute("aria-label", "Waffe wechseln, jetzt " + WEAPONS[save.eq].name);
-		const x = $("swapPic").getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 88, 88); x.translate(save.eq === 7 ? 50 : 30, save.eq === 7 ? 46 : 70); x.rotate(0.6); x.scale(1.05, 1.05); drawWeapon(x, save.eq);
+		const x = $("swapPic").getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 88, 88); const bow = save.eq === 7 || save.eq === 15, z = save.eq > 16 ? 0.82 : 1.05; x.translate(bow ? 50 : 30, bow ? 46 : 70); x.rotate(0.6); x.scale(z, z); drawWeapon(x, save.eq);
 	}
 	$("bossbar").hidden = !(b.awake && b.hp > 0);
 	$("bossName").textContent = b.name;
@@ -921,6 +1000,12 @@ function hints() {
 		else if (G.open) s = "Der Käfig ist offen, befreie den Blue Bly";
 		else if (G.boss.awake) s = "Besiege den Wächter, dann öffnet sich der Käfig";
 	}
+	if (G.n === 101 && !G.won) {
+		if (L.items.some((i) => i.x / T - x < 9 && i.x / T - x > -2)) s = "In den Blasen stecken Power-ups";
+		else if (L.halls.some((h) => h.st === 1)) s = "Besiege alle, dann öffnet sich das Tor";
+	}
+	if (G.pow.wings > 0 && !G.p.ground) s = "Drücke Sprung immer wieder, um zu fliegen";
+	else if (!s && L.halls.some((h) => h.st === 1 && G.p.x > h.x1 - 120)) s = "Besiege alle Wachen, dann öffnet sich das Tor";
 	if ($("hint").textContent !== s) { $("hint").textContent = s; $("hint").hidden = !s; }
 }
 
@@ -973,10 +1058,12 @@ document.addEventListener("click", (e) => {
 	if (b.dataset.go) show(b.dataset.go);
 	else if (b.dataset.n) enter(+b.dataset.n);
 	else if (b.dataset.buy) purchase(b.dataset.buy);
+	else if (b.dataset.use) use(b.dataset.use);
 	else if (b.dataset.eq) { save.eq = +b.dataset.eq; store(); show("shop"); }
 	else if (b.classList.contains("mute")) setSound(!save.sound);
 });
 $("go").onclick = () => enter(save.top);
+$("endGo").onclick = () => (G && G.n === 100 ? enter(101) : show("map"));
 $("start").onclick = () => play(picked);
 $("next").onclick = () => enter(G.n + 1);
 $("again").onclick = () => play(G.n);

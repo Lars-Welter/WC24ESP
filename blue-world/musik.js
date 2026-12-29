@@ -170,6 +170,7 @@ function compose(song, shift = 0) {
 // back after two levels it starts at another part.
 function songFor(n, fight) {
 	const w = worldOf(n);
+	if (fight && w > 9) return { id: "boss" + n, song: n === LEVELS ? ZORNAK_SONG : BOSS_SONG_2, shift: n === LEVELS ? 0 : [0, 3, 5, 1, -1, 4, 2, 6, -2, 0][w - 10], from: 0 };
 	if (fight) return { id: "boss" + n, song: n === 100 ? GRUDO_SONG : BOSS_SONG, shift: n === 100 ? 0 : [0, 3, -2, 1, 5, 2, -1, 4, 3][w], from: 0 };
 	const turn = ((n - 1) % 10) >> 1;
 	return { id: "w" + n, song: SONGS[w][(n - 1) % 2], shift: [0, 2, -1, 1, 3][turn], from: [0, 8, 0, 8, 0][turn] };

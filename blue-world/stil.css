@@ -130,21 +130,23 @@ claude-share { position: absolute; top: 12px; right: 12px; }
 #resCoins { font-weight: 800; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .pair button { padding-inline: 8px; }
 
-#extras, #weapons { display: grid; gap: 14px; padding: 20px max(16px, calc(50% - 590px)); }
+#extras, .goods { display: grid; gap: 14px; padding: 20px max(16px, calc(50% - 590px)); }
 #extras { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); background: #8fd2ff; }
 #extras li { display: grid; grid-template-rows: auto 1fr auto; gap: 6px; }
-#extras h3, #weapons h3 { font-size: 21px; }
-#weapons { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
-#weapons li { background: var(--sky); border-radius: 22px; padding: 14px 16px 16px; display: grid; grid-template-rows: auto auto 1fr auto auto; gap: 6px; }
-#weapons li.eq { background: #fff; box-shadow: 0 0 0 4px var(--gold); }
-#weapons canvas { width: 96px; height: 109px; justify-self: center; }
+#extras h3, .goods h3 { font-size: 21px; }
+.goods { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.goods li { background: var(--sky); border-radius: 22px; padding: 14px 16px 16px; display: grid; grid-template-rows: auto auto 1fr auto auto; gap: 6px; }
+.goods li.eq { background: #fff; box-shadow: 0 0 0 4px var(--gold); }
+.goods canvas { width: 96px; height: 109px; justify-self: center; }
+#shop > h2 { color: #fff; font-size: 30px; padding: 26px max(16px, calc(50% - 590px)) 0; }
+#worldPic { width: 176px; height: 120px; justify-self: center; }
 .pow { font-weight: 800; }
 .pow span { display: block; height: 10px; border-radius: 5px; background: #0b1b5226; margin: 3px 0 8px; }
 .pow i { display: block; height: 100%; border-radius: 5px; background: var(--deep); }
 @media (max-width: 520px) {
-	#weapons li { grid-template-columns: 84px 1fr; grid-template-rows: none; column-gap: 14px; }
-	#weapons canvas { grid-row: 1 / span 4; width: 84px; height: 95px; align-self: center; }
-	#weapons li > :not(canvas) { grid-column: 2; }
+	.goods li { grid-template-columns: 84px 1fr; grid-template-rows: none; column-gap: 14px; }
+	.goods canvas { grid-row: 1 / span 4; width: 84px; height: 95px; align-self: center; }
+	.goods li > :not(canvas) { grid-column: 2; }
 }
 dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; margin: 0; } dt { font-weight: 800; } dd { margin: 0; }
 .touch .keys, body:not(.touch) .fingers { display: none; }

@@ -47,6 +47,7 @@ function drawWeapon(c, k, pull = 0) {
 		box(c, -w, -8, w * 2, 4.5, 2, col); line(c, INK, 1.2);
 	};
 	const pole = (h, col) => { box(c, -2, -h, 4, h + 14, 2, col); line(c, INK, 1.2); };
+	if (ARMS[k]) { ARMS[k](c, pull); return; }
 	switch (k) {
 		case 0: blade(3.5, 34, "#d59a5b", "#b0743a"); hilt("#8a5527", 7); break;
 		case 1: blade(4, 37, "#ffb27a", "#d9773c"); hilt("#ffd76a"); break;
@@ -117,7 +118,7 @@ function limb(c, ax, ay, bx, by, len, bend, w, col) {
 // How each weapon is carried and swung. Returns the hand, the angle of the weapon
 // (0 points up, positive leans forward), the other hand and the layer.
 const SHOULDER = [3, -31];
-const HOLD = { 2: "sling", 4: "spear", 5: "staff", 6: "hammer", 7: "bow" };
+const HOLD = { 2: "sling", 4: "spear", 5: "staff", 6: "hammer", 7: "bow", 11: "hammer", 13: "staff", 15: "bow", 16: "bow", 17: "spear" };
 function pose(w, q, step, t) {
 	const kind = HOLD[w] || "sword", breath = Math.sin(t * 2.6) * 0.6, sway = step * 2.2;
 	const along = (h, a, d) => [h[0] + Math.sin(a) * d, h[1] - Math.cos(a) * d];
@@ -146,12 +147,12 @@ function pose(w, q, step, t) {
 	return { kind, hand, a, other: kind === "hammer" ? along(hand, a, -7) : null };
 }
 
-// o: run (phase), air, vy, swing (0..1 or -1), weapon, armor, t
+// o: run (phase), air, vy, swing (0..1 or -1), weapon, armor, fit (clothes), ride, t
 function drawLars(c, o) {
 	const run = o.run || 0, air = o.air, t = o.t || 0, w = o.weapon || 0, q = o.swing >= 0 ? o.swing : -1;
 	const step = run && !air ? Math.sin(run) : 0, rise = air && (o.vy || 0) < 0;
 	const bob = air ? 0 : run ? -Math.abs(Math.cos(run)) * 1.8 : Math.sin(t * 2.6) * 0.5;
-	const P = pose(w, q, step, t), glove = "#8a5228", sleeve = HERO.shirt;
+	const H = FITS[o.fit || 0], P = pose(w, q, step, t), glove = "#8a5228", sleeve = H.shirt;
 	c.save();
 	c.lineJoin = c.lineCap = "round";
 	c.scale(1, 1.02);
@@ -164,22 +165,22 @@ function drawLars(c, o) {
 		c.quadraticCurveTo(-12 - blow, -12 - lift, -16 - blow, -5 - lift);
 		c.quadraticCurveTo(-10 - blow * 0.7, -7 - lift * 0.8, -7 - blow * 0.5, -4 - lift * 0.7); c.quadraticCurveTo(-3, -6 - lift * 0.4, 2, -11); c.closePath();
 	};
-	cape(); c.fillStyle = HERO.cape; c.fill();
-	c.save(); c.clip(); c.beginPath(); c.moveTo(-1, -34); c.quadraticCurveTo(-5 - blow * 0.4, -20, -7 - blow * 0.5, -2 - lift * 0.7); c.lineTo(6, 0); c.lineTo(6, -34); c.closePath(); c.fillStyle = "#1639a4"; c.fill(); c.restore();
+	cape(); c.fillStyle = H.cape; c.fill();
+	c.save(); c.clip(); c.beginPath(); c.moveTo(-1, -34); c.quadraticCurveTo(-5 - blow * 0.4, -20, -7 - blow * 0.5, -2 - lift * 0.7); c.lineTo(6, 0); c.lineTo(6, -34); c.closePath(); c.fillStyle = H.capeIn; c.fill(); c.restore();
 	cape(); line(c, INK, 1.6);
 
 	// far arm: swings against the legs, or helps to hold the weapon
 	const free = !P.other;
 	const far = P.other || (air ? [-9, rise ? -20 : -32] : run ? [-2 - step * 9, -20 - Math.abs(step) * 2.5] : [-7, -17]);
-	if (free) { limb(c, -3, -30 + bob, far[0], far[1] + bob, 7.6, -0.9, 5, HERO.shade); oval(c, far[0], far[1] + bob, 3.4, 3.4, "#6b3d1c"); line(c, INK, 1.4); }
+	if (free) { limb(c, -3, -30 + bob, far[0], far[1] + bob, 7.6, -0.9, 5, H.shade); oval(c, far[0], far[1] + bob, 3.4, 3.4, "#6b3d1c"); line(c, INK, 1.4); }
 
 	// legs with knees
 	for (const k of [-1, 1]) {
 		const ph = run + (k > 0 ? 0 : Math.PI);
 		let fx = k * 4.2 + 0.5, fy = -4, tilt = 0;
-		if (air) { [fx, fy, tilt] = rise ? (k > 0 ? [8, -11, 0.1] : [-7, -5, 0.7]) : k > 0 ? [8, -5, -0.25] : [-5, -4, 0.3]; }
+		if (o.ride) { fx = k > 0 ? 10 : 6; fy = -6; tilt = -0.15; } else if (air) { [fx, fy, tilt] = rise ? (k > 0 ? [8, -11, 0.1] : [-7, -5, 0.7]) : k > 0 ? [8, -5, -0.25] : [-5, -4, 0.3]; }
 		else if (run) { fx = Math.sin(ph) * 11; const up = Math.max(0, Math.cos(ph)); fy = -4 - up * 6.5; tilt = fx < -2 ? 0.55 : fx > 5 ? -0.25 : 0.1; }
-		limb(c, k * 2.6, -18 + bob * 0.6, fx, fy - 1, 7.6, -0.9, 5.4, k < 0 ? "#1d3478" : "#2c50b0");
+		limb(c, k * 2.6, -18 + bob * 0.6, fx, fy - 1, 7.6, -0.9, 5.4, k < 0 ? H.legs[0] : H.legs[1]);
 		c.save(); c.translate(fx, fy); c.rotate(tilt);
 		c.beginPath(); c.moveTo(-3.6, -3.6); c.lineTo(3, -3.6); c.quadraticCurveTo(3.4, -1.2, 5.8, -0.6); c.quadraticCurveTo(8.6, 0.2, 8, 4); c.lineTo(-3.8, 4); c.closePath();
 		c.fillStyle = k < 0 ? "#643616" : "#8a4f24"; c.fill(); line(c, INK, 1.5);
@@ -193,12 +194,12 @@ function drawLars(c, o) {
 		c.beginPath(); c.moveTo(-6.5, -34); c.quadraticCurveTo(1, -36, 7, -33.5); c.quadraticCurveTo(9.5, -27, 7.6, -20);
 		c.lineTo(9.6 + step, -14.8); c.quadraticCurveTo(1, -12, -8.8 + step, -14.8); c.lineTo(-7, -20); c.quadraticCurveTo(-9, -28, -6.5, -34); c.closePath();
 	};
-	tunic(); c.fillStyle = HERO.shirt; c.fill();
+	tunic(); c.fillStyle = H.shirt; c.fill();
 	c.save(); c.clip();
-	c.fillStyle = HERO.shade; c.beginPath(); c.moveTo(-12, -36); c.lineTo(-3, -36); c.quadraticCurveTo(-5, -24, -2, -8); c.lineTo(-14, -8); c.closePath(); c.fill();
-	c.fillStyle = "#2fa8ff"; c.beginPath(); c.moveTo(-12, -16.6); c.quadraticCurveTo(1, -13.8, 13, -16.6); c.lineTo(13, -8); c.lineTo(-12, -8); c.closePath(); c.fill();
+	c.fillStyle = H.shade; c.beginPath(); c.moveTo(-12, -36); c.lineTo(-3, -36); c.quadraticCurveTo(-5, -24, -2, -8); c.lineTo(-14, -8); c.closePath(); c.fill();
+	c.fillStyle = H.band; c.beginPath(); c.moveTo(-12, -16.6); c.quadraticCurveTo(1, -13.8, 13, -16.6); c.lineTo(13, -8); c.lineTo(-12, -8); c.closePath(); c.fill();
 	if (o.armor) {
-		const [m, hi, lo] = [, ["#b87c45", "#dba66c", "#8c5a2c"], ["#a9e4ff", "#f0fcff", "#6fb9e6"], ["#8d8bff", "#d3d6ff", "#5f5bd6"]][o.armor];
+		const [m, hi, lo] = [, ["#b87c45", "#dba66c", "#8c5a2c"], ["#a9e4ff", "#f0fcff", "#6fb9e6"], ["#8d8bff", "#d3d6ff", "#5f5bd6"], ["#3fb58a", "#a8f0cc", "#24805e"], ["#ffc24a", "#fff0b0", "#c98a1a"], ["#5fd0ff", "#ffffff", "#2f8fe0"]][o.armor];
 		c.fillStyle = m; c.fillRect(-12, -33, 26, 12.5);
 		c.fillStyle = lo; c.fillRect(-12, -33, 7.5, 12.5);
 		path(c, [2, -33, 7, -33, 4.5, -21, 0, -21]); c.fillStyle = hi; c.fill();
@@ -213,7 +214,7 @@ function drawLars(c, o) {
 	c.save();
 	c.translate(2, -45.6); c.rotate(run ? -0.04 : air ? (rise ? -0.1 : 0.08) : Math.sin(t * 1.3) * 0.02);
 	const tail = Math.sin(t * 8) * 1.6, wind = run ? 5 : air ? 3 : 0;
-	for (const [dy, len] of [[0, 9], [2.5, 7]]) { c.beginPath(); c.moveTo(-9.5, -2); c.quadraticCurveTo(-13 - wind * 0.4, -4 + dy, -10 - len - wind, 1 + dy * 2 + tail - wind * 0.5); line(c, INK, 5); c.beginPath(); c.moveTo(-9.5, -2); c.quadraticCurveTo(-13 - wind * 0.4, -4 + dy, -10 - len - wind, 1 + dy * 2 + tail - wind * 0.5); line(c, "#2fa8ff", 2.6); }
+	for (const [dy, len] of [[0, 9], [2.5, 7]]) { c.beginPath(); c.moveTo(-9.5, -2); c.quadraticCurveTo(-13 - wind * 0.4, -4 + dy, -10 - len - wind, 1 + dy * 2 + tail - wind * 0.5); line(c, INK, 5); c.beginPath(); c.moveTo(-9.5, -2); c.quadraticCurveTo(-13 - wind * 0.4, -4 + dy, -10 - len - wind, 1 + dy * 2 + tail - wind * 0.5); line(c, H.band, 2.6); }
 	const face = () => { c.beginPath(); c.moveTo(-9, -8); c.quadraticCurveTo(10, -14, 11, -2.5); c.quadraticCurveTo(13.2, 0.6, 11, 2.2); c.quadraticCurveTo(10.6, 8, 4, 9.8); c.quadraticCurveTo(-6, 10.4, -9, 2); c.closePath(); };
 	const curve = (p, w, col) => { c.beginPath(); c.moveTo(p[0], p[1]); c.quadraticCurveTo(p[2], p[3], p[4], p[5]); line(c, col, w); };
 	// back of the hair
@@ -234,43 +235,46 @@ function drawLars(c, o) {
 	path(c, [0.2, -4.1 - brow * 0.3, 4.8, -4.1 + brow], false); line(c, "#4a2810", 1.6); path(c, [7.2, -3.9 + brow, 10, -4.3 - brow * 0.3], false); line(c, "#4a2810", 1.5);
 	if (q >= 0) { oval(c, 6.4, 6, 1.8, 1.4, "#8a2c26"); line(c, INK, 1); } else curve([4.2, 5.6, 6.6, 7.6, 8.8, 5.4], 1.3, INK);
 	// headband, then the fringe that falls over it
-	curve([-10.4, -5, 1, -9.8, 11, -6.6], 5.6, INK); curve([-10.4, -5, 1, -9.8, 11, -6.6], 3.2, "#2fa8ff");
+	curve([-10.4, -5, 1, -9.8, 11, -6.6], 5.6, INK); curve([-10.4, -5, 1, -9.8, 11, -6.6], 3.2, H.band);
 	c.beginPath(); c.moveTo(-6, -12.5); c.quadraticCurveTo(-4, -7, -6.5, -2.5); c.quadraticCurveTo(-1.5, -4.5, -0.5, -8.5); c.quadraticCurveTo(0.8, -6, 0.2, -3.4); c.quadraticCurveTo(4.6, -5.5, 5, -9.4); c.quadraticCurveTo(6.6, -8, 6.6, -6); c.quadraticCurveTo(10, -9, 8.5, -13.5); c.closePath();
 	c.fillStyle = HERO.hair; c.fill(); 
 	c.beginPath(); c.moveTo(-5.4, -10.5); c.quadraticCurveTo(-4.6, -6, -6.5, -2.5); c.quadraticCurveTo(-1.5, -4.5, -0.5, -8.5); c.quadraticCurveTo(0.8, -6, 0.2, -3.4); c.quadraticCurveTo(4.6, -5.5, 5, -9.4); c.quadraticCurveTo(6.6, -8, 6.6, -6); c.quadraticCurveTo(8.8, -8, 8.8, -11); line(c, INK, 1.4);
 	oval(c, -5.6, 2.4, 2.3, 3, HERO.skin); line(c, INK, 1.3);
+	if (H.hat) H.hat(c);
 	c.restore();
 
 	// scarf over the collar
-	c.beginPath(); c.moveTo(-6, -35); c.quadraticCurveTo(2, -31, 9, -35); line(c, INK, 6); c.beginPath(); c.moveTo(-6, -35); c.quadraticCurveTo(2, -31, 9, -35); line(c, "#3f78f0", 3.4);
+	c.beginPath(); c.moveTo(-6, -35); c.quadraticCurveTo(2, -31, 9, -35); line(c, INK, 6); c.beginPath(); c.moveTo(-6, -35); c.quadraticCurveTo(2, -31, 9, -35); line(c, H.scarf, 3.4);
 
 	// the hand that helps comes from behind, the weapon arm lies on top
-	if (!free) { limb(c, 5, -30, P.other[0], P.other[1], 8, 0.8, 4.6, HERO.shade); oval(c, P.other[0], P.other[1], 3.4, 3.4, "#6b3d1c"); line(c, INK, 1.4); }
+	if (!free) { limb(c, 5, -30, P.other[0], P.other[1], 8, 0.8, 4.6, H.shade); oval(c, P.other[0], P.other[1], 3.4, 3.4, "#6b3d1c"); line(c, INK, 1.4); }
 	if (!P.back) held(c, P, w);
 	limb(c, SHOULDER[0] - 3, SHOULDER[1] + 0.5, P.hand[0], P.hand[1], 8.4, 0.9, 5.4, sleeve);
 	c.save(); c.translate(SHOULDER[0] - 3, SHOULDER[1]);
-	c.beginPath(); c.ellipse(-0.5, 0, 5, 4.2, 0, 0, 7); c.fillStyle = ["#e9f1ff", "#c98f55", "#d3f4ff", "#a9a8ff"][o.armor || 0]; c.fill(); line(c, INK, 1.4); c.restore();
+	c.beginPath(); c.ellipse(-0.5, 0, 5, 4.2, 0, 0, 7); c.fillStyle = ["#e9f1ff", "#c98f55", "#d3f4ff", "#a9a8ff", "#7fe0b4", "#ffd97a", "#c8f4ff"][o.armor || 0]; c.fill(); line(c, INK, 1.4); c.restore();
 	c.save(); c.translate(P.hand[0], P.hand[1]); c.rotate(P.a);
 	box(c, -3.9, -3.6, 7.8, 7.2, 3, glove); line(c, INK, 1.4); path(c, [-1.6, -1.2, 3, -1.2], false); line(c, "#5c3315", 0.9); path(c, [-1.6, 1.2, 3, 1.2], false); line(c, "#5c3315", 0.9);
 	c.restore();
 	c.restore();
 }
 function held(c, P, w) {
+	if (w < 0) return;
 	c.save(); c.translate(P.hand[0], P.hand[1]); c.rotate(P.a); c.translate(0, P.slide || 0);
-	if (w === 7) c.scale(0.84, 0.84);
+	if (w === 7 || w === 15) c.scale(0.84, 0.84);
+	if (w === 16) { c.rotate(P.pull === undefined ? 0 : 1.57); c.translate(0, 14); c.scale(0.9, 0.9); }
 	drawWeapon(c, w, P.pull);
 	c.restore();
 }
 
-// A Blue Bly: round, blue, two leaf antennae.
+// A Blue Bly: a round blue rabbit with long ears.
 function drawBly(c, t, col = "#2d9bff", mood = 0) {
 	const sq = 1 + Math.sin(t * 5) * 0.04;
 	c.save();
 	c.scale(1 / sq, sq);
-	oval(c, -6, -1.5, 5, 3, INK); oval(c, 6, -1.5, 5, 3, INK);
+	oval(c, -6, -1.5, 6, 3.4, col); line(c, INK, 1.6); oval(c, 6, -1.5, 6, 3.4, col); line(c, INK, 1.6);
 	for (const k of [-1, 1]) {
-		c.beginPath(); c.moveTo(k * 3, -25); c.quadraticCurveTo(k * 5, -33, k * 9, -35 + Math.sin(t * 4 + k) * 1.5); line(c, INK, 2);
-		c.save(); c.translate(k * 10, -36 + Math.sin(t * 4 + k) * 1.5); c.rotate(k * 0.6); oval(c, 0, 0, 5, 3.2, "#8ff0ff"); line(c, INK, 1.2); c.restore();
+		c.save(); c.translate(k * 5.5, -24); c.rotate(k * (0.22 + Math.sin(t * 4 + k) * 0.08) + (mood < 0 && k > 0 ? 0.75 : 0));
+		oval(c, 0, -11, 4.6, 13, col); line(c, INK, 1.7); oval(c, 0, -10.5, 2.1, 9, "#ffb3d1"); c.restore();
 	}
 	oval(c, 0, -14, 14, 13, col);
 	c.save(); c.clip(); oval(c, -5, -20, 14, 13, "rgba(255,255,255,.28)"); oval(c, 0, -3, 9, 7, "#d6f3ff"); c.restore();
@@ -280,6 +284,7 @@ function drawBly(c, t, col = "#2d9bff", mood = 0) {
 		oval(c, k * 5 + 0.8, -16.5, 1.8, 2.4, INK);
 		oval(c, k * 9, -11, 2, 1.3, "#ff9ec2");
 	}
+	if (mood >= 0) { box(c, -2.2, -9, 4.4, 4, 1, "#fff"); line(c, INK, 0.9); }
 	c.beginPath();
 	if (mood < 0) c.arc(0, -7, 3, 3.6, 5.8); else c.arc(0, -11.5, 3.4, 0.3, 2.8);
 	line(c, INK, 1.6);
@@ -324,6 +329,7 @@ function angryEyes(c, x, y, r, dx = 0) {
 
 function drawEnemy(c, e, t) {
 	const d = e.dir || 1;
+	if (FOES2[e.type]) { c.scale(d * (e.captain ? 1.25 : 1), e.captain ? 1.25 : 1); FOES2[e.type](c, e, t); return; }
 	switch (e.type) {
 		case "glut": {
 			const q = Math.sin(t * 10 + e.id) * 2;
@@ -385,6 +391,7 @@ const LOOKS = [
 	{ cols: ["#c0103a", "#ff4a2a", "#ffc94a"], horns: 3, claws: 1, crown: 1 }, { cols: ["#b50d24", "#f5401a", "#ffc531"], horns: 2, claws: 1, crown: 1, crust: 1, grudo: 1 },
 ];
 function drawMonster(c, look, t, o) {
+	if (look > 9) { drawDemon(c, look - 10, t, o); return; }
 	const k = LOOKS[look], d = o.dir || 1, open = o.open || 0, arm = o.arm || 0;
 	// Drawn about 74 wide and 78 high at size 1.
 	for (const s of [-1, 1]) {
@@ -456,6 +463,7 @@ function layers(w) {
 }
 function far(c, kind, col, v) {
 	c.fillStyle = col;
+	if (WORLDS.findIndex((w) => w.decor === kind) > 9) { far2(c, kind, col, v); return; }
 	const shade = "rgba(10,20,80,.13)";
 	switch (kind) {
 		case "flower": case "reed":
@@ -495,10 +503,10 @@ function drawBackdrop(c, w, camX, vw, vh, t, fire = 0) {
 	const sx = vw * 0.78 - camX * 0.02, r = Math.min(46, vh * 0.1);
 	oval(c, sx, vh * 0.2, r * 1.7, r * 1.7, "rgba(255,255,255,.12)");
 	oval(c, sx, vh * 0.2, r * 1.3, r * 1.3, "rgba(255,255,255,.16)");
-	oval(c, sx, vh * 0.2, r, r, w >= 8 ? "#ffd27a" : w === 7 ? "#dfe4ff" : "#fffbe6");
+	oval(c, sx, vh * 0.2, r, r, th.sun ? th.sun : w >= 8 ? "#ffd27a" : w === 7 ? "#dfe4ff" : "#fffbe6");
 	for (let i = 0; i < 5; i++) {
 		const x = ((i * 271 - camX * 0.06 - t * 5) % (vw + 220) + vw + 220) % (vw + 220) - 110, y = vh * (0.1 + ((i * 37) % 23) / 80);
-		c.fillStyle = w > 5 ? "rgba(255,220,210,.2)" : "rgba(255,255,255,.72)";
+		c.fillStyle = th.night || w === 6 || w === 7 || w === 8 || w === 9 ? "rgba(255,220,210,.2)" : "rgba(255,255,255,.72)";
 		c.beginPath(); c.ellipse(x, y, 42, 9, 0, 0, 7); c.ellipse(x - 12, y - 8, 17, 13, 0, 0, 7); c.ellipse(x + 12, y - 6, 21, 11, 0, 0, 7); c.fill();
 	}
 	const ls = layers(w), y = vh - LAYER_H + 14;
@@ -511,6 +519,7 @@ function drawBackdrop(c, w, camX, vw, vh, t, fire = 0) {
 }
 
 function drawDecor(c, kind, v, t) {
+	if (WORLDS.findIndex((w) => w.decor === kind) > 9) { decor2(c, kind, v, t); return; }
 	switch (kind) {
 		case "flower": {
 			const s = Math.sin(t * 1.6 + v * 9) * 2;

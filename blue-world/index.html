@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Blue World</title>
-<meta name="claude:search" content="Blue World is a German side-scrolling jump and fight game with 100 levels in ten worlds. The player runs, jumps over lava, collects coins, buys better weapons in a shop, beats guardians and bosses, and finally faces the fire monster Flamm Grudo to free the round Blue Blys. Bright blue cartoon look with orange fire monsters. A platformer, jump and run or arcade adventure for keyboard and touch.">
+<meta name="claude:search" content="Blue World is a German side-scrolling jump and fight game with 200 levels in twenty worlds. The hero Lars runs, jumps, collects coins, buys weapons, clothes and mounts in a shop and frees the Blue Blys, round blue rabbits. In part one he faces the fire monster Flamm Grudo, in part two caves, temples and castles full of traps and the demon king Zornak. Bright blue cartoon look. A platformer, jump and run or arcade adventure for keyboard and touch.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Titan+One&display=swap">
 <link rel="stylesheet" href="stil.css">
@@ -56,7 +56,7 @@
 		<section id="help" hidden>
 			<div class="card">
 				<h2>Hilfe und Ton</h2>
-				<p>Am Ende jedes Levels bewacht ein Monster einen Käfig. Besiege es und befreie den Blue Bly.</p>
+				<p>Am Ende jedes Levels bewacht ein Monster einen Käfig. Besiege es und befreie den Blue Bly. Ab Level 101 gibt es Blasen mit Power-ups, Truhen, Kleidung und Reittiere.</p>
 				<dl class="fingers">
 					<dt>Laufen</dt><dd>Pfeile links unten</dd>
 					<dt>Schlagen</dt><dd>rote Taste, halten geht auch</dd>
@@ -99,7 +99,7 @@
 				<div>
 					<h3><label for="codeIn">Code laden</label></h3>
 					<form id="loadForm">
-						<input id="codeIn" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="16 Zeichen eintippen">
+						<input id="codeIn" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Code eintippen">
 						<button id="codeLoad">Code prüfen</button>
 					</form>
 					<p id="loadMsg" role="status"></p>
@@ -141,11 +141,17 @@
 				<button data-go="map" class="main" data-first>Karte</button>
 			</header>
 			<ul id="extras"></ul>
-			<ul id="weapons"></ul>
+			<h2 class="two">Waffen</h2>
+			<ul id="weapons" class="goods"></ul>
+			<h2 class="two" hidden>Kleidung</h2>
+			<ul id="clothes" class="goods two" hidden></ul>
+			<h2 class="two" hidden>Reittiere</h2>
+			<ul id="mounts" class="goods two" hidden></ul>
 		</section>
 
 		<section id="world" hidden>
 			<div class="card">
+				<canvas id="worldPic" width="440" height="300" aria-hidden="true" hidden></canvas>
 				<h2 id="worldName"></h2>
 				<p id="worldText"></p>
 				<button id="start" class="main" data-first>Los geht's</button>
@@ -168,10 +174,10 @@
 
 		<section id="end" hidden>
 			<div class="lead">
-				<h1>Die Welt ist wieder blau</h1>
+				<h1 id="endTitle">Die Welt ist wieder blau</h1>
 				<p id="endText"></p>
 			</div>
-			<nav><button class="main" data-go="map" data-first>Weltkarte</button><div><button data-go="title">Zum Start</button></div></nav>
+			<nav><button id="endGo" class="main" data-first>Weltkarte</button><div><button data-go="title">Zum Start</button></div></nav>
 		</section>
 	</main>
 </div>
@@ -183,9 +189,13 @@
 </div>
 
 <script src="welt.js"></script>
+<script src="welt2.js"></script>
 <script src="figuren.js"></script>
+<script src="figuren2.js"></script>
 <script src="musik.js"></script>
+<script src="musik2.js"></script>
 <script src="ton.js"></script>
+<script src="regeln2.js"></script>
 <script src="spiel.js"></script>
 </body>
 </html>
