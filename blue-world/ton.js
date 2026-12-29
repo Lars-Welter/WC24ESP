@@ -1,5 +1,7 @@
 "use strict";
-// Blue World: sound. Every sound is a list of notes [from Hz, to Hz, seconds, wave, volume, start].
+// Blue World: sound. Every sound is a list of notes
+// [from Hz, to Hz, seconds, wave, volume, start, held]. A held note keeps its volume,
+// the others fade like a plucked string. The wave "noise" is for drums.
 // Way "a" plays them with Web Audio. Way "b" turns them into WAV files for ordinary
 // audio elements, for browsers in which Web Audio stays silent.
 
@@ -23,17 +25,6 @@ const SOUNDS = {
 	silent: [[440, 440, 0.05, "triangle", 0, 0]],
 };
 const sfx = Object.fromEntries(Object.keys(SOUNDS).map((k) => [k, () => playSound(k)]));
-
-const TUNE = [0, 4, 7, 9, 7, 4, 2, 4, 5, 9, 12, 9, 7, 4, 2, -1], BASS = [0, 0, -3, -3, -7, -7, -5, -5];
-const pace = (boss) => (boss ? 0.14 : 0.19);
-function musicNotes(i, w, boss) {
-	const step = pace(boss), root = 523 * Math.pow(2, ((w * 2) % 7) / 12);
-	const f = (k) => root * Math.pow(2, (k - (boss && (k === 4 || k === 9) ? 1 : 0)) / 12), notes = [];
-	const high = f(TUNE[(i + (i >> 4) * 3) % 16]), low = f(BASS[(i >> 2) % 8]) / 2;
-	if (i % 8 !== 5) notes.push([high, high, step * 0.95, "triangle", 0.24, 0]);
-	if (i % 2 === 0) notes.push([low / 2, low / 2, step * 1.6, "triangle", 0.18, 0], [low, low, step * 0.8, "square", 0.035, 0]);
-	return notes;
-}
 
 // Way a -------------------------------------------------------------------------
 
@@ -65,40 +56,81 @@ function wake() {
 	} catch { ac = null; }
 }
 wake.failed = 0;
-function schedule([f0, f1, len, type, vol, at], base) {
-	const o = ac.createOscillator(), g = ac.createGain(), t = base + at;
-	o.type = type;
-	o.frequency.setValueAtTime(f0, t);
-	o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + len);
-	g.gain.setValueAtTime(Math.max(0.0001, vol), t);
-	g.gain.exponentialRampToValueAtTime(0.0001, t + len);
-	o.connect(g); g.connect(out);
-	o.start(t); o.stop(t + len);
+let hiss = null;
+function schedule([f0, f1, len, type, vol, at, hold], base, loud = 1) {
+	const g = ac.createGain(), t = base + at;
+	let o;
+	vol *= loud;
+	if (type === "noise") {
+		if (!hiss || hiss.sampleRate !== ac.sampleRate) { hiss = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+		const cut = ac.createBiquadFilter();
+		o = ac.createBufferSource(); o.buffer = hiss; o.loop = true;
+		cut.type = "highpass"; cut.frequency.value = f0;
+		o.connect(cut); cut.connect(g);
+	} else {
+		o = ac.createOscillator(); o.type = type;
+		o.frequency.setValueAtTime(f0, t);
+		if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + len);
+		o.connect(g);
+	}
+	if (hold) {
+		g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.012);
+		g.gain.linearRampToValueAtTime(vol * 0.7, t + len * 0.75); g.gain.linearRampToValueAtTime(0, t + len);
+	} else {
+		g.gain.setValueAtTime(Math.max(0.0001, vol), t); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+	}
+	g.connect(out);
+	o.start(t); o.stop(t + len + 0.01);
 }
 
 // Way b -------------------------------------------------------------------------
 
-const RATE = 16000, files = {}, pool = [];
+const RATE = 16000, MUSIC = 0.55, EFFECTS = 1.4, files = {}, pool = [];
 let song = null, songKey = "", turn = 0;
-function wav(notes, seconds = 0) {
-	const n = Math.ceil(RATE * (seconds || Math.max(...notes.map((a) => a[5] + a[2])))), mix = new Float32Array(n);
-	for (const [f0, f1, len, type, vol, at] of notes) {
-		let ph = 0;
-		const from = Math.round(at * RATE), k = Math.round(len * RATE);
-		for (let i = 0; i < k; i++) {
-			const u = i / k, x = ph % 1;
-			ph += (f0 * Math.pow(f1 / f0, u)) / RATE;
-			const s = type === "square" ? (x < 0.5 ? 1 : -1) : type === "sawtooth" ? 2 * x - 1 : 1 - 4 * Math.abs(x - 0.5);
-			mix[(from + i) % n] += s * vol * Math.pow(0.0001 / Math.max(0.0001, vol), u);
+function mixNote(mix, [f0, f1, len, type, vol, at, hold]) {
+	const n = mix.length, from = Math.round(at * RATE), k = Math.round(len * RATE), slide = Math.pow(Math.max(20, f1) / f0, 1 / k);
+	const fade = Math.pow(0.0001 / Math.max(0.0001, vol), 1 / k), edge = Math.exp((-2 * Math.PI * Math.min(f0, RATE * 0.4)) / RATE);
+	let ph = 0, f = f0 / RATE, v = vol, low = 0;
+	for (let i = 0; i < k; i++) {
+		let s;
+		if (type === "noise") { const r = Math.random() * 2 - 1; low += (r - low) * (1 - edge); s = r - low; } else {
+			ph += f; if (ph >= 1) ph -= 1; f *= slide;
+			s = type === "square" ? (ph < 0.5 ? 1 : -1) : type === "sawtooth" ? 2 * ph - 1 : 1 - 4 * Math.abs(ph - 0.5);
 		}
+		if (hold) { const u = i / k; mix[(from + i) % n] += s * vol * Math.min(1, i / (0.012 * RATE)) * (u < 0.75 ? 1 - 0.4 * u : 2.8 * (1 - u)); } else { mix[(from + i) % n] += s * v; v *= fade; }
 	}
-	const b = new Uint8Array(44 + n * 2), v = new DataView(b.buffer), put = (o, s) => [...s].forEach((c, i) => (b[o + i] = c.charCodeAt(0)));
+}
+function wav(notes) {
+	const mix = new Float32Array(Math.ceil(RATE * Math.max(...notes.map((a) => a[5] + a[2]))));
+	for (const a of notes) mixNote(mix, a);
+	return pack(mix);
+}
+function pack(mix) {
+	const n = mix.length, b = new Uint8Array(44 + n * 2), v = new DataView(b.buffer), put = (o, s) => [...s].forEach((c, i) => (b[o + i] = c.charCodeAt(0)));
 	put(0, "RIFF"); put(8, "WAVEfmt "); put(36, "data");
 	v.setUint32(4, 36 + n * 2, true); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, RATE, true); v.setUint32(28, RATE * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); v.setUint32(40, n * 2, true);
-	for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.tanh(mix[i] * 1.5) * 32000, true);
+	for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.tanh(mix[i] * 1.3) * 32000, true);
 	let s = "";
-	for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192));
-	return "data:audio/wav;base64," + btoa(s);
+	for (let i = 0; i < b.length; i += 8190) s += btoa(String.fromCharCode.apply(null, b.subarray(i, i + 8190)));
+	return "data:audio/wav;base64," + s;
+}
+// A whole song takes a while, so it is mixed in small bites between the pictures.
+const songFiles = new Map();
+let mixing = "";
+function mixSong(id, piece) {
+	if (mixing === id) return;
+	mixing = id;
+	const mix = new Float32Array(Math.round(piece.seconds * RATE));
+	let i = 0;
+	const bite = () => {
+		if (mixing !== id) return;
+		const end = performance.now() + 5;
+		while (i < piece.steps.length && performance.now() < end) { for (const a of piece.steps[i]) mixNote(mix, [...a.slice(0, 4), a[4] * MUSIC, i * piece.s16 + a[5], a[6]]); i++; }
+		if (i < piece.steps.length) { setTimeout(bite, 12); return; }
+		if (songFiles.size > 1) songFiles.delete(songFiles.keys().next().value);
+		songFiles.set(id, pack(mix)); mixing = "";
+	};
+	bite();
 }
 const file = (key, make) => files[key] || (files[key] = make());
 // An element that has played once inside a tap may be started by the game later on.
@@ -114,29 +146,35 @@ function unlockPool() {
 
 function playSound(key) {
 	if (!save.sound) return;
-	if (way === "a") { if (ac && ac.state === "running") for (const a of SOUNDS[key]) schedule(a, ac.currentTime + 0.005); return; }
+	if (way === "a") { if (ac && ac.state === "running") for (const a of SOUNDS[key]) schedule(a, ac.currentTime + 0.005, EFFECTS); return; }
 	if (pool.length < 6) return;
 	const q = pool[1 + (turn++ % 5)]; // element 0 belongs to the music
-	q.e.src = file(key, () => wav(SOUNDS[key]));
+	q.e.src = file(key, () => wav(SOUNDS[key].map((a) => [...a.slice(0, 4), a[4] * EFFECTS, a[5]])));
 	q.e.play().catch(() => {});
 }
-// Called with every picture.
+// Called with every picture. Bosses have their own song; the guardians only speed things up.
+let piece = null, pieceId = "";
 function music() {
-	const on = save.sound && screen === "play" && !paused && G, boss = !!(on && G.boss && G.boss.awake && G.boss.hp > 0);
+	const on = save.sound && screen === "play" && !paused && G, b = on && G.boss, awake = !!(b && b.awake && b.hp > 0), rush = awake && !b.big ? 1.12 : 1;
+	if (on) {
+		const s = songFor(G.n, awake && b.big);
+		if (s.id !== pieceId) { pieceId = s.id; piece = compose(s.song, s.shift); beat = s.from * 16; nextNote = 0; }
+	}
 	if (way === "b") {
 		if (!on) { if (song && songKey) { song.pause(); songKey = ""; } return; }
-		const key = "song" + G.L.w + boss;
-		if (key === songKey || !pool.length || !pool[0].ok) return;
-		songKey = key; song = pool[0].e;
-		const step = pace(boss), all = [];
-		for (let i = 0; i < 64; i++) for (const a of musicNotes(i, G.L.w, boss)) all.push([...a.slice(0, 5), i * step]);
-		song.src = file(key, () => wav(all, 64 * step)); song.loop = true;
+		if (!pool.length || !pool[0].ok) return;
+		song = pool[0].e;
+		if (songKey === pieceId) { if (song.playbackRate !== rush) song.playbackRate = rush; return; }
+		if (!songFiles.has(pieceId)) { mixSong(pieceId, piece); return; }
+		songKey = pieceId;
+		if (song.dataset.id !== pieceId) { song.src = songFiles.get(pieceId); song.dataset.id = pieceId; }
+		song.loop = true;
 		song.play().catch(() => { songKey = ""; });
 		return;
 	}
 	if (!on || !ac || ac.state !== "running") { nextNote = 0; return; }
 	if (!nextNote || nextNote < ac.currentTime - 0.5) nextNote = ac.currentTime + 0.05;
-	while (nextNote < ac.currentTime + 0.15) { for (const a of musicNotes(beat, G.L.w, boss)) schedule(a, nextNote); beat++; nextNote += pace(boss); }
+	while (nextNote < ac.currentTime + 0.15) { for (const a of piece.steps[beat % piece.steps.length]) schedule(a, nextNote, MUSIC); beat++; nextNote += piece.s16 / rush; }
 }
 function setWay(w) {
 	way = w; songKey = ""; if (song) song.pause();
