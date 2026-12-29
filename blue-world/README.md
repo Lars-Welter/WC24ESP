@@ -2,12 +2,14 @@
 
 # Blue World
 
-Ein Spring- und Kampfspiel mit **200 Leveln in 20 Welten**, direkt im Browser. Ohne
+**Deutsch** · [English](README.en.md)
+
+Ein Spring- und Kampfspiel mit **300 Leveln in 30 Welten**, direkt im Browser. Ohne
 Installation, ohne Anmeldung, für Computer, Tablet und Handy.
 
 **[Jetzt spielen: lerex.org](https://lerex.org)**
 
-![Titelbild von Teil 2: Lars steht mit blauem Schwert vor dem Dämonenkönig Zornak](docs/bilder/titel-teil-2.png)
+![Titelbild von Teil 3: Lars steht mit der Sonnenklinge vor Rudis goldenem Riesenroboter](docs/bilder/titel-teil-3.png)
 
 ## Die Geschichte
 
@@ -19,21 +21,29 @@ Dämonenkönig ist in das Land gekommen: Zornak. Er hat Tempel, Höhlen und Burg
 seine Dämonenarmeen Wache halten. Das Land der Hasen ist in Gefahr. Lars der Retter ist bereit zu
 kämpfen. Schafft er es?
 
+**Teil 3, Level 201 bis 300:** Mitten in der Nacht macht es klick, und die Sonne ist weg. Rudi
+Raffzahn, der Waschbär, hat sie geklaut und ist damit ins All geflogen. Lars leiht sich Opa Hases
+Rakete und fliegt hinterher, über Käsemond, Schrottplanet und Schwarzes Loch. Aber warum hat Rudi die
+Sonne überhaupt genommen?
+
 ## Bilder
 
 | | |
 | --- | --- |
+| ![Lars schwebt mit einer Untertasse über einem Aufwind auf dem Mond](docs/bilder/ufo.png) Mit der Untertasse über den Mond | ![Laser und Leuchtreklame auf dem Neonplaneten](docs/bilder/laser.png) Laser auf dem Neonplaneten |
+| ![Kampf gegen einen goldenen Riesenroboter](docs/bilder/rudi.png) Rudi 3000, Level 300 | ![Kampf gegen Zornak](docs/bilder/zornak.png) Dämonenkönig Zornak, Level 200 |
+| ![Das Hasendorf mit Festwiese und Feengarten](docs/bilder/hasendorf.png) Das Hasendorf | ![Hasen und ein Skelett tanzen im Keller](docs/bilder/tanzkeller.png) Tanzkeller |
+| ![Lotte Langohr läuft neben Lars her](docs/bilder/zu-zweit.png) Lotte Langohr kommt mit | ![Karten mit Tieren und Feen](docs/bilder/album.png) Das Album |
+| ![Der Baukasten für eigene Level](docs/bilder/baukasten.png) Eigene Level bauen | ![Die Weltkarte](docs/bilder/weltkarte.png) Weltkarte |
 | ![Lars kämpft in einer Höhle gegen Wachen](docs/bilder/hoehle.png) Dämonenwache in der Höhle | ![Feuerbalken in einem Tempel](docs/bilder/tempel.png) Fallen im Sonnentempel |
 | ![Schwingende Äxte in einer Burg](docs/bilder/burg.png) Schwingende Äxte in der Drachenburg | ![Ritt auf dem Riesenhasen](docs/bilder/riesenhase.png) Ritt auf dem Riesenhasen |
-| ![Kampf gegen Flamm Grudo](docs/bilder/flamm-grudo.png) Flamm Grudo, Level 100 | ![Kampf gegen Zornak](docs/bilder/zornak.png) Dämonenkönig Zornak, Level 200 |
 | ![Hasen tanzen unter einer Discokugel](docs/bilder/hasenparty.png) Geheime Hasenparty | ![Ein Feuermonster sitzt in der Badewanne](docs/bilder/badezimmer.png) Besetzt! |
 | ![Lars bei Nacht mit Mond und Glühwürmchen](docs/bilder/nacht.png) Nachtwanderung, Level 4 | ![Lars fällt durch eine Falltür](docs/bilder/falltuer.png) Knack! Eine Falltür |
-| ![Kleidung im Laden](docs/bilder/kleidung.png) Kleidung mit Vorteilen | ![Die Weltkarte](docs/bilder/weltkarte.png) Weltkarte |
+| ![Kleidung im Laden](docs/bilder/kleidung.png) Kleidung mit Vorteilen | ![Kampf gegen Flamm Grudo](docs/bilder/flamm-grudo.png) Flamm Grudo, Level 100 |
 
 ## Die Waffen
 
-Angefangen hat alles mit einem Stuhlbein. 19 Waffen gibt es, vom Holzschwert bis zur Klinge des
-Himmels. Die Stärke ist der Schaden pro Sekunde.
+Angefangen hat alles mit einem Stuhlbein. 23 Waffen gibt es, vom Holzschwert bis zur Sonnenklinge. Die Stärke ist der Schaden pro Sekunde.
 
 **Teil 1: gegen Flamm Grudo**
 
@@ -72,6 +82,17 @@ Himmels. Die Stärke ist der Schaden pro Sekunde.
 </tr>
 </table>
 
+**Teil 3: gegen Rudi, im All**
+
+<table>
+<tr>
+<td align="center" width="20%"><img src="docs/bilder/waffen/kometenpeitsche.png" width="96" alt="Kometenpeitsche"><br><b>Kometenpeitsche</b><br>Stärke 1.296</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/lichtklinge.png" width="96" alt="Lichtklinge"><br><b>Lichtklinge</b><br>Stärke 1.706</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/planetenhammer.png" width="96" alt="Planetenhammer"><br><b>Planetenhammer</b><br>Stärke 2.396</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/sonnenklinge.png" width="96" alt="Sonnenklinge"><br><b>Sonnenklinge</b><br>Stärke 3.185</td>
+</tr>
+</table>
+
 | | |
 | --- | --- |
 | ![Drei Eissterne fliegen auf die Gegner zu](docs/bilder/kampf-sternenbogen.png) Sternenbogen: drei Schüsse auf einmal | ![Ein Beben läuft über den Boden](docs/bilder/kampf-donneraxt.png) Donneraxt: Rums, und alle wackeln |
@@ -81,17 +102,25 @@ Preise und Besonderheiten stehen in der [Spielanleitung](docs/ANLEITUNG.md#waffe
 
 ## Das steckt drin
 
-- 200 Level, 20 Bosse und ein Wächter am Ende jedes Levels
-- Geheimgänge in fast jedem Level und Falltüren, die in acht verschiedene Räume führen, vom
+- 300 Level, 30 Bosse und ein Wächter am Ende jedes Levels
+- Drei Schwierigkeiten: Gemütlich, Normal und Heldenhaft, jederzeit umschaltbar
+- **Hasendorf:** Jeder befreite Blue Bly zieht ein. Zwölf Häuser zum Bauen, vom Wunschbrunnen bis zur
+  Sternwarte, und Opa Hase hat immer eine Aufgabe
+- **Zu zweit:** Lotte Langohr hilft von allein oder wird von einer zweiten Person gesteuert
+- **Level des Tages:** jeden Tag ein neues, für alle gleich, mit dem eigenen besten Lauf als blassem Lars
+- **Baukasten:** eigene Level aus 32 Teilen bauen und als Link verschicken
+- **Album** mit 99 Karten und drei **Minispiele** auf der Festwiese
+- Geheimgänge in fast jedem Level und Falltüren, die in elf verschiedene Räume führen, vom
   Monsterkeller bis zur geheimen Hasenparty
-- 12 Tierarten, 8 Feen und 11 schräge Figuren mit fast 150 Sprüchen
-- 170 Leveltitel, und jeder befreite Blue Bly hat einen Namen und seine eigene Meinung
-- Diebische Waschbären, Goldhasen, Hinterhalte, Nachtwanderungen und die Rache der Hühner
-- 19 verschiedene Gegner, vom kleinen Feuerling bis zum Steingolem
-- 19 Waffen, 8 Kleidungen, 4 Reittiere, Rüstungen, Herzen und Tränke
-- 11 Power-ups in Blasen und Truhen
-- Höhlen, Tempel und Burgen mit Äxten, Stampfern, Feuerbalken, Pfeilen und Rollsteinen
-- 40 Lieder für die Welten, dazu eigene Musik für die Bosse, alles live im Browser erzeugt
+- 15 Tierarten, 8 Feen und 14 schräge Figuren mit über 160 Sprüchen
+- 260 Leveltitel, und jeder befreite Blue Bly hat einen Namen und seine eigene Meinung
+- 26 verschiedene Gegner, vom kleinen Feuerling bis zum Waschbärbanditen
+- 23 Waffen, 10 Kleidungen, 6 Reittiere, Rüstungen, Herzen und Tränke
+- 13 Power-ups in Blasen und Truhen
+- Höhlen, Tempel und Burgen mit Äxten, Stampfern und Rollsteinen, im All auch Laser, Laufbänder,
+  Aufwinde, Teleporter und wenig Schwerkraft
+- 60 Lieder für die Welten, dazu eigene Musik für die Bosse, alles live im Browser erzeugt
+- Deutsch und Englisch, umschaltbar auf der Startseite
 - Spielstand auf dem Gerät und als Code zum Mitnehmen
 
 Alles Weitere steht in der [Spielanleitung](docs/ANLEITUNG.md).
@@ -109,6 +138,9 @@ Online unter [lerex.org](https://lerex.org), oder `index.html` im Browser öffne
 | Blautrank trinken | E | runder Knopf |
 | Waffe wechseln | Q | runder Knopf |
 | Pause | P oder Esc | runder Knopf |
+
+Zu zweit an einer Tastatur läuft Lars mit A, D und W und schlägt mit F, Lotte mit den Pfeiltasten und
+schlägt mit Enter. Gamepads gehen auch.
 
 <img src="docs/bilder/handy.png" width="260" alt="Blue World auf dem Handy mit Tasten unter dem Bild">
 

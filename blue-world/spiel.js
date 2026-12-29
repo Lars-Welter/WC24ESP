@@ -867,7 +867,7 @@ function paint() {
 
 // Menus -------------------------------------------------------------------------
 
-const de = (v) => v.toLocaleString("de-DE");
+const de = (v) => v.toLocaleString(LANG === "en" ? "en-GB" : "de-DE");
 const starRow = (n) => `<span class="stars" aria-label="${n} von 3 Sternen">${[1, 2, 3].map((i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</span>`;
 const opened = () => (save.won2 ? 30 : save.won ? 20 : 10); // how many worlds are on the map
 const starMax = () => opened() * 30;
@@ -952,9 +952,9 @@ function buildMap() {
 	const known = Object.keys(save.found).length;
 	$("starSum").textContent = `${de(starSum())} von ${starMax()} Sternen` + (known ? `, ${known} ${known > 1 ? "Geheimgänge" : "Geheimgang"}` : "");
 	$("worlds").innerHTML = WORLDS.slice(0, opened()).map((w, i) => {
-		const white = [7, 8, 9, 11, 12, 13, 14, 15, 18, 19, 20, 22, 23, 25, 26, 27, 28, 29].includes(i), two = i > 9 && white;
+		const white = [7, 8, 9, 11, 12, 13, 14, 15, 18, 19, 20, 22, 23, 25, 26, 27, 28, 29].includes(i), two = i > 9 && white, pale = [1, 6, 21, 24].includes(i);
 		const lock = i * 10 + 1 > save.top;
-		return `<article style="--a:${two ? w.hills[2] : w.sky[0]};--b:${two ? w.dark : w.hills[2]};--on:${white ? "#fff" : "#0b1b52"}" class="${lock ? "lock" : ""}"><header><h3>Welt ${i + 1}: ${w.name}</h3><p>Boss: ${w.boss}</p></header><canvas width="180" height="180" data-boss="${i}" aria-hidden="true"></canvas><ol>${Array.from({ length: 10 }, (_, k) => {
+		return `<article style="--a:${i === 27 ? w.dark : two ? w.hills[2] : pale ? w.hills[0] : w.sky[0]};--b:${two ? w.dark : pale ? w.hills[1] : w.hills[2]};--on:${white ? "#fff" : "#0b1b52"}" class="${lock ? "lock" : ""}"><header><h3>Welt ${i + 1}: ${w.name}</h3><p>Boss: ${w.boss}</p></header><canvas width="180" height="180" data-boss="${i}" aria-hidden="true"></canvas><ol>${Array.from({ length: 10 }, (_, k) => {
 			const n = i * 10 + k + 1, open = n <= save.top;
 			return `<li><button id="level-${n}" data-n="${n}" ${open ? "" : "disabled"} class="${n === save.top && !save.stars[n] ? "now" : ""} ${k === 9 ? "boss" : ""}${save.found[n] ? " found" : ""}${save.hero[n] ? " hero" : ""}" aria-label="${levelText(n)}${save.found[n] ? ", Geheimgang gefunden" : ""}${save.hero[n] ? ", heldenhaft geschafft" : ""}${open ? "" : ", noch gesperrt"}">${n}</button>${save.stars[n] ? starRow(save.stars[n]) : ""}</li>`;
 		}).join("")}</ol></article>`;
@@ -1227,6 +1227,7 @@ $("bWorld").onchange = () => { work.w = +$("bWorld").value; buildBench(); };
 $("bForm").onsubmit = (e) => { e.preventDefault(); askLevel($("bIn").value); };
 addEventListener("hashchange", linkLevel);
 $("go").onclick = () => (save.ts ? enter(save.top) : show("mode"));
+for (const b of document.querySelectorAll(".lang")) { b.textContent = LANG === "en" ? "DE" : "EN"; b.setAttribute("aria-label", LANG === "en" ? "Deutsch" : "English"); b.onclick = () => { store(); setLang(LANG === "en" ? "de" : "en"); }; }
 $("modeBtn").onclick = () => { setMode((save.mode + 1) % MODES.length); $("modeBtn").textContent = `Schwierigkeit: ${MODES[save.mode].name}`; };
 $("endGo").onclick = () => (G && G.n < LEVELS ? enter(G.n + 1) : show("map"));
 $("start").onclick = () => play(picked);

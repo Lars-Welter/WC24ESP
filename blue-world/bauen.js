@@ -12,7 +12,7 @@ function kitFor(w) {
 
 const GHOST_KEY = "blue-world-ghost";
 let ghost = null; // the best run of today: [tenth of a second] -> x, y
-const dateText = (d) => `${d % 100}.${Math.floor(d / 100) % 100}.${Math.floor(d / 10000)}`;
+const dateText = (d) => LANG === "en" ? new Date(Math.floor(d / 10000), (Math.floor(d / 100) % 100) - 1, d % 100).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : `${d % 100}.${Math.floor(d / 100) % 100}.${Math.floor(d / 10000)}`;
 function dayPlan(d = today()) {
 	const r = rng(d * 31 + 5), w = Math.floor(r() * WORLDS.length), n = w * 10 + 1 + Math.floor(r() * 9);
 	return { d, w, n, seed: Math.floor(r() * 2e9) + 1 };
@@ -48,6 +48,7 @@ function buildDay() {
 }
 const homeLink = () => (/^https?:$/.test(location.protocol) && !/claude/.test(location.hostname) ? location.origin + location.pathname : "https://lerex.org/");
 async function pass(text, msg) {
+	text = tr(text);
 	if (navigator.share && document.body.classList.contains("touch")) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
 	msg.textContent = (await copyText(text)) ? "Kopiert. Jetzt kannst du es verschicken." : "Kopieren klappt hier nicht. Mach ein Bildschirmfoto.";
 }

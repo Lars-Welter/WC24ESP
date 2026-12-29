@@ -427,7 +427,7 @@ const FOLK_FLIP = { v: 1 };
 
 function bubble(c, x, y, s, X, name = "") {
 	c.font = "700 14px Nunito, 'Trebuchet MS', sans-serif"; c.textAlign = "left";
-	const lines = []; let cur = "";
+	const lines = []; let cur = ""; s = tr(s); name = tr(name);
 	for (const w of s.split(" ")) { if (c.measureText(cur + " " + w).width > 176 && cur) { lines.push(cur); cur = w; } else cur = cur ? cur + " " + w : w; }
 	lines.push(cur);
 	const wd = Math.max(...lines.map((l) => c.measureText(l).width)) + 20, top = name ? 14 : 0, h = lines.length * 17 + 12 + top, bx = clamp(x - wd / 2, X + 8, X + VW - wd - 8), by = y - h - 10;

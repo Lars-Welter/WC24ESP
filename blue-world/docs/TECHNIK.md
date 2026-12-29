@@ -1,18 +1,24 @@
 # Aufbau und Erweiterung
 
+**Deutsch** · [English](TECHNICAL.en.md)
+
 Blue World läuft ohne Bibliotheken und ohne Bauschritt. `index.html` lädt die Skripte in dieser
 Reihenfolge als einfache Skripte, sie teilen sich einen Namensraum.
 
 | Datei | Inhalt |
 | --- | --- |
-| `welt.js` | Welten 1 bis 10, Waffen, Preise und der Baukasten für Level 1 bis 100 |
-| `welt2.js` | Welten 11 bis 20, neue Waffen, Kleidung, Reittiere, Power-ups und der Baukasten für Level 101 bis 200 |
-| `figuren.js` | Zeichnungen: Lars, Blue Blys, Monster, Waffen, Landschaften |
-| `figuren2.js` | Zeichnungen für Teil 2: Kleidung, Reittiere, Dämonen, Gebäude, Fallen |
-| `musik.js`, `musik2.js` | Lieder als Notentext und die Übersetzung in Töne |
+| `english.js` | alle Texte auf Englisch und die Umschaltung der Sprache |
+| `welt.js`, `welt2.js`, `welt3.js` | Welten, Waffen, Preise und der Baukasten für Teil 1, 2 und 3, dazu Kleidung, Reittiere und Power-ups |
+| `figuren.js`, `figuren2.js`, `figuren3.js` | Zeichnungen: Lars, Blue Blys, Monster, Waffen, Landschaften, Fallen |
+| `musik.js`, `musik2.js`, `musik3.js` | Lieder als Notentext und die Übersetzung in Töne |
 | `ton.js` | Abspielen von Musik und Geräuschen, Tontest |
-| `regeln2.js` | Regeln für Teil 2: Decken, Tore, Fallen, Power-ups, Reiten, neue Gegner und Bossangriffe |
+| `regeln2.js`, `regeln3.js` | Regeln für Teil 2 und 3: Tore, Fallen, Power-ups, Reiten, Gegner, Bossangriffe, Laser, Aufwinde |
 | `leben.js` | Falltüren, Geheimgänge, Räume, Tiere, Feen, Figuren, Diebe und Hinterhalte in allen Leveln |
+| `album.js` | Karten, Schwierigkeit |
+| `dorf.js` | Hasendorf, Häuser, Aufgaben, die Seite „Mehr“ |
+| `minispiele.js` | Hühner fangen, Tanzen, Wettrennen |
+| `zuzweit.js` | Lotte Langohr, zweite Tastatur und Gamepads |
+| `bauen.js` | Level des Tages, Baukasten, Codes und Links für eigene Level |
 | `spiel.js` | Spielregeln, Eingabe, Menüs, Spielstand |
 | `stil.css` | Aussehen der Menüs |
 
@@ -56,13 +62,22 @@ einmal dran war.
 **Eine Figur:** Name, Ort und Sprüche in `FOLK`, Zeichnung in `FOLK_ART`. Tiere stehen in `PETS`,
 `PET_TALK` und `PET_ART`, Feen in `FAIRIES`.
 
+**Ein Haus:** Eintrag am Ende von `HOUSES`, Zeichnung in `HOUSE_ART`.
+
+**Ein Teil für den Baukasten:** Eintrag am Ende von `BLOCKS`. Die Position ist Teil der Levelcodes.
+
+**Ein Text:** Er steht auf Deutsch dort, wo er gebraucht wird. Die englische Fassung kommt in
+`english.js` in die Liste `ENGLISH`, links Deutsch, rechts Englisch. Steht etwas Veränderliches darin,
+bekommt es eine Klammer: `{n}`, `{m}` und `{k}` sind Zahlen, alle anderen sind Texte, die selbst
+übersetzt werden. Fehlt ein Eintrag, erscheint der deutsche Text.
+
 **Ein Lied:** Der Notentext ist oben in `musik.js` erklärt. Jede Welt hat zwei Lieder, die sich von
 Level zu Level abwechseln.
 
 ## Online stellen
 
-Alle Dateien in einen Ordner auf dem Webspace laden, `docs` und `README.md` werden dort nicht
-gebraucht. Die Datei `.htaccess` gilt nur für Apache. Sie leitet `www` und die frühere Adresse
+Alle Dateien in einen Ordner auf dem Webspace laden, `docs` und die beiden `README` werden dort
+nicht gebraucht. Die Datei `.htaccess` gilt nur für Apache. Sie leitet `www` und die frühere Adresse
 `/blue-world/` auf die Hauptadresse, denn der Browser merkt sich den Spielstand je Adresse.
 
 Bei jeder neuen Fassung in `index.html` die Zahl hinter `?v=` erhöhen. Sonst mischt ein Browser alte
@@ -72,8 +87,12 @@ und neue Dateien aus seinem Zwischenspeicher.
 
 Er liegt im `localStorage` unter `blue-world-save`. Beim Laden prüft `cleanSave` jeden Wert.
 
-Der Code enthält Level, Münzen, Ausrüstung und die Zahl der Sterne. Er hat 16 Zeichen in Teil 1 und
-24 Zeichen in Teil 2. Eine Prüfsumme erkennt Tippfehler. Buchstaben, die wie Ziffern aussehen, kommen
+Der Code enthält Level, Münzen, Ausrüstung, Schwierigkeit, Hasendorf und die Zahl der Sterne. Er hat
+16 Zeichen in Teil 1, 24 in Teil 2 und 28, sobald Teil 3, Häuser oder eine andere Schwierigkeit dazukommen.
+Eine Prüfsumme erkennt Tippfehler. Buchstaben, die wie Ziffern aussehen, kommen
 nicht vor.
+
+Album, Geheimgänge und eigene Level stehen nicht im Code. Eigene Level liegen unter `blue-world-levels`,
+die Sprache unter `blue-world-lang`.
 
 Der Aufruf `window.claude` betrifft nur die Fassung auf claude.ai. Überall sonst wird er übersprungen.

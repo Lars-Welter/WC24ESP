@@ -38,7 +38,7 @@ function guarded(from) {
 function airJump() {
 	const p = G.p;
 	if (inp.jumpBuf <= 0 || p.ground || p.coyote > 0) return;
-	if (G.pow.wings > 0) p.vy = -430;
+	if (G.pow.wings > 0) p.vy = p.y > -4 * T ? -430 : 60;
 	else if (wears(6) && p.air > 0) { p.air--; p.vy = -JUMP * 0.92; }
 	else return;
 	p.cut = false; inp.jumpBuf = 0; sfx.jump(); puff(p.x, p.y, "#e8f8ff", 6, 80);

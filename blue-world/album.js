@@ -83,5 +83,5 @@ function buildAlbum() {
 }
 
 function buildMode() {
-	$("modes").innerHTML = MODES.map((m, i) => `<button data-mode="${i}" class="${i === save.mode ? "main" : ""}" aria-pressed="${i === save.mode}"><b>${m.name}</b><span>${m.text}</span></button>`).join("");
+	$("modes").innerHTML = MODES.map((m, i) => `<button data-mode="${i}" class="${i === save.mode ? "main" : ""}" aria-pressed="${i === save.mode}" ${i === save.mode ? "data-first" : ""}><b>${m.name}</b><span>${m.text}</span></button>`).join("");
 }

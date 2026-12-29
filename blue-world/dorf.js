@@ -179,4 +179,4 @@ function buildMore() {
 	$("moreList").innerHTML = items.map(([id, a, b], i) => `<button data-go="${id}" ${i ? "" : "data-first"}><canvas width="140" height="110" data-more="${i}" aria-hidden="true"></canvas><b>${a}</b><span>${b}</span></button>`).join("");
 	for (const e of document.querySelectorAll("[data-more]")) { const c = e.getContext("2d"); c.translate(70, 100); c.scale(2, 2); items[+e.dataset.more][3](c); }
 }
-const clockText = (ms) => { const s = ms / 1000, m = Math.floor(s / 60); return `${m}:${(s - m * 60).toFixed(1).padStart(4, "0").replace(".", ",")} min`; };
+const clockText = (ms) => { const s = ms / 1000, m = Math.floor(s / 60); return `${m}:${(s - m * 60).toFixed(1).padStart(4, "0").replace(".", LANG === "en" ? "." : ",")} min`; };

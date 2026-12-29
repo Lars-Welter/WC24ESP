@@ -1,5 +1,7 @@
 # Spielanleitung
 
+**Deutsch** · [English](GUIDE.en.md)
+
 ## Ziel
 
 Laufe nach rechts, sammle Münzen und besiege Monster. Am Ende jedes Levels bewacht ein Wächter einen
@@ -13,6 +15,16 @@ Für jedes Level gibt es bis zu drei Sterne:
 
 Die Fahnen sind Rettungspunkte. Dort geht es nach einer Niederlage weiter, und Lars bekommt ein Herz
 zurück.
+
+## Schwierigkeit
+
+| Stufe | Was sich ändert |
+| --- | --- |
+| Gemütlich | Treffer tun nur halb so weh, und Lars schlägt fester zu |
+| Normal | so, wie das Spiel gedacht ist |
+| Heldenhaft | Monster halten mehr aus und schlagen fester zu, dafür gibt es mehr Münzen und eine Krone auf der Karte |
+
+Umschalten geht jederzeit unter „Mehr“ oder in der Pause.
 
 ## Die Welten
 
@@ -50,6 +62,25 @@ Teil 2 öffnet sich, sobald Flamm Grudo in Level 100 besiegt ist.
 
 ![Drachenlord Skorr in seiner Burg](bilder/drachenlord.png)
 
+### Teil 3: Rudi und die Sonne
+
+Teil 3 öffnet sich, sobald Zornak in Level 200 besiegt ist.
+
+| Welt | Level | Boss |
+| --- | --- | --- |
+| Mondwiesen | 201 bis 210 | Kraterkönig Plopp |
+| Käsemond | 211 bis 220 | Baron von Löcherig |
+| Rostplanet | 221 bis 230 | Schrottkapitän Nieten |
+| Ringstadt | 231 bis 240 | Wachtmeister Blech |
+| Eiskomet | 241 bis 250 | Zitterzahn der Kalte |
+| Neonplanet | 251 bis 260 | DJ Donnerbass |
+| Gewitterriese | 261 bis 270 | Blitzgräfin Zack |
+| Traumnebel | 271 bis 280 | Der große Gähner |
+| Schwarzes Loch | 281 bis 290 | Nimmersatt |
+| Rudis Sonnenpalast | 291 bis 300 | Rudi 3000 |
+
+![Der Kampf gegen Rudi 3000](bilder/rudi.png)
+
 ## Gegner in Teil 2
 
 | Gegner | Was er tut | Tipp |
@@ -71,6 +102,18 @@ Teil 2 öffnet sich, sobald Flamm Grudo in Level 100 besiegt ist.
 In den Hallen mit einem Tor musst du alle Wachen besiegen, dann geht es auf. Der Hauptmann mit dem
 goldenen Schild oder in der goldenen Rüstung hält besonders viel aus.
 
+## Gegner in Teil 3
+
+| Gegner | Was er tut | Tipp |
+| --- | --- | --- |
+| Blechsoldat | schießt geradeaus | Schüsse abwehren oder darüberspringen |
+| Untertasse | parkt über dir und schießt nach unten | in Bewegung bleiben |
+| Blob | teilt sich, wenn du ihn triffst | Platz lassen, dann sind es zwei |
+| Raketentonne | schickt Raketen, die dich verfolgen | Raketen zerschlagen |
+| Roller | rollt los und bremst nicht | rechtzeitig springen |
+| Stachelstern | schwebt und sticht | nicht hineinspringen |
+| Waschbärbandit | einer von Rudis Cousins, flink | zuerst zuschlagen |
+
 ## Fallen
 
 - **Äxte** schwingen hin und her. Laufe los, wenn sie wegschwingen.
@@ -78,6 +121,11 @@ goldenen Schild oder in der goldenen Rüstung hält besonders viel aus.
 - **Tropfsteine** lösen sich, wenn du darunter bist.
 - **Feuerbalken** drehen sich im Kreis.
 - **Pfeile und Rollsteine** kommen von rechts. Springe darüber.
+- **Laser** gehen an und aus. Laufe los, wenn sie aus sind.
+- **Laufbänder** schieben dich, manchmal in die falsche Richtung.
+- **Aufwinde** tragen dich nach oben, **Teleporter** an eine andere Stelle.
+
+Im All ist die Schwerkraft kleiner: Sprünge gehen höher und weiter.
 
 In jedem siebten Level einer Welt ist es drinnen dunkel. Die Lampe des Höhlenforschers hilft.
 
@@ -102,6 +150,7 @@ hineinfällt, verliert nichts und landet in einem Raum. Die Leiter rechts führt
 | Schlafendes Monster | wer es nicht weckt, wird belohnt |
 | Badezimmer | besetzt |
 | Mannis Werkstatt | ein Blautrank |
+| Hühnerspiel, Tanzkeller, Hasenrennbahn | ein Minispiel |
 
 **Feen** schweben in Sprunghöhe. Berühre sie:
 
@@ -170,8 +219,12 @@ Wechseln geht im Level durch deine fünf stärksten.
 | <img src="bilder/waffen/frostkanone.png" width="56" alt=""> | **Frostkanone** | Fernkampf | 464 | 33.000 | Die größte Schneeballschlacht der Welt: Die Eiskugel explodiert |
 | <img src="bilder/waffen/phoenixlanze.png" width="56" alt=""> | **Phönixlanze** | Nah und fern | 522 | 40.000 | Riesige Reichweite, und eine blaue Feder fliegt voraus |
 | <img src="bilder/waffen/klinge-des-himmels.png" width="56" alt=""> | **Klinge des Himmels** | Nah und fern | 926 | 50.000 | In den Wolken geschmiedet. Vor ihr hat sogar Zornak Angst |
+| <img src="bilder/waffen/kometenpeitsche.png" width="56" alt=""> | **Kometenpeitsche** | Nahkampf | 1.296 | 70.000 | Lang wie ein Kometenschweif. Trifft alles, was sich weit weg sicher fühlt |
+| <img src="bilder/waffen/lichtklinge.png" width="56" alt=""> | **Lichtklinge** | Nahkampf | 1.706 | 110.000 | Macht wusch und wumm. So schnell, dass man sie kaum sieht |
+| <img src="bilder/waffen/planetenhammer.png" width="56" alt=""> | **Planetenhammer** | Nah und fern | 2.396 | 160.000 | Klopft an, und der ganze Planet macht auf. Mit Beben in beide Richtungen |
+| <img src="bilder/waffen/sonnenklinge.png" width="56" alt=""> | **Sonnenklinge** | Nah und fern | 3.185 | 230.000 | Ein echter Sonnenstrahl mit Griff. Bitte nicht hineinsehen |
 
-Die Waffen ab Drachenzahn gibt es in Teil 2.
+Die Waffen ab Drachenzahn gibt es in Teil 2, die ab Kometenpeitsche in Teil 3.
 
 ### Kleidung
 
@@ -184,6 +237,9 @@ Die Waffen ab Drachenzahn gibt es in Teil 2.
 | Magier | 11.000 | Ein Hut voller Tricks: Power-ups halten doppelt so lange |
 | Ninja | 14.000 | Man sieht ihn kaum: Lars springt in der Luft noch einmal |
 | Ritter | 18.000 | Schwer, laut, sicher: Jeder Treffer tut ein halbes Herz weniger weh |
+| Raumanzug | 45.000 | Halte Sprung gedrückt, dann sinkt Lars so langsam wie eine Feder |
+| Discostar | 80.000 | Glitzer im Blut: Jeder fünfte Schlag trifft dreimal so hart |
+| Sonnenritter | 130.000 | Von innen warm: Alle zehn Sekunden heilt ein halbes Herz |
 
 ### Reittiere
 
@@ -193,12 +249,90 @@ Die Waffen ab Drachenzahn gibt es in Teil 2.
 | Eisbär | 10.000 | Will nur spielen, rennt kleine Gegner aber einfach um |
 | Blitzpferd | 16.000 | Schneller als alle anderen. Festhalten! |
 | Blauer Drache | 26.000 | Gleitet durch die Luft, wenn du Sprung hältst. Fensterplatz garantiert |
+| Mondkuh | 60.000 | Springt über den Mond und auch über alles andere. Kleine Gegner rennt sie um |
+| Untertasse | 100.000 | Schwebt, wenn du Sprung hältst, und ist flott unterwegs. Parkt immer im Halteverbot |
 
 Ein Reittier fängt einen Treffer ab und läuft dann weg. Ein gekauftes Reittier kommt nach 20 Sekunden
 oder am nächsten Rettungspunkt zurück.
+
+## Hasendorf
+
+Jeder Blue Bly, den du befreist, zieht ins Hasendorf. Für Münzen baust du dort Häuser. Manche Plätze
+werden erst frei, wenn genug Blue Blys da sind.
+
+| Haus | ab Blue Blys | Preis | Wozu |
+| --- | ---: | ---: | --- |
+| Wunschbrunnen | 2 | 80 | Wirf einmal am Tag eine Münze hinein und warte ab. |
+| Möhrenfeld | 5 | 200 | Nach jedem Level wachsen Möhren. Du erntest sie als Münzen. |
+| Bäckerei | 10 | 600 | Möhrenkuchen macht stark: Lars hat ein Herz mehr. |
+| Hühnerstall | 15 | 900 | Nach jedem Boss schenken dir die Hühner einen Blautrank. Frag nicht, wie. |
+| Schmiede | 25 | 1.800 | Der Schmied kennt den Händler: Im Laden ist alles um ein Zehntel billiger. |
+| Bibliothek | 35 | 2.500 | Hier steht, wo die Karten für dein Album stecken. |
+| Festwiese | 45 | 3.500 | Minispiele, sooft du willst. |
+| Feengarten | 60 | 5.000 | Die Feen geben Lars vor jedem Boss einen Schild mit. |
+| Baumhaus | 75 | 7.000 | Bringt gar nichts. Ist aber ein Baumhaus! |
+| Karussell | 90 | 10.000 | Die Blue Blys fahren im Kreis und jubeln. Mehr ist es nicht, weniger auch nicht. |
+| Rathaus | 110 | 16.000 | Bürgermeister Lars! Opa Hase zahlt für Aufgaben das Doppelte. |
+| Sternwarte | 140 | 26.000 | Lars kennt jetzt die Sterne und sieht im Dunkeln weiter. |
+
+Opa Hase steht am Eingang und hat immer eine Aufgabe, zum Beispiel drei Geheimgänge finden. Dafür gibt
+es Münzen.
+
+![Das Hasendorf mit Festwiese](bilder/hasendorf.png)
+
+## Minispiele
+
+| Spiel | Worum es geht |
+| --- | --- |
+| Hühner fangen | in zwanzig Sekunden so viele Hühner wie möglich |
+| Tanzen im Takt | die richtige Taste drücken, wenn das Zeichen im Ring ist |
+| Wettrennen | vor dem goldenen Hasen an der Fahne sein |
+
+Sie stecken hinter Falltüren und Geheimgängen. Mit der Festwiese im Hasendorf spielst du sie, sooft du
+willst.
+
+## Zu zweit
+
+Unter „Mehr“ kannst du **Lotte Langohr** mitnehmen. Sie läuft allein mit und haut mit ihrer Möhre zu,
+oder eine zweite Person steuert sie.
+
+| | Lars | Lotte |
+| --- | --- | --- |
+| Laufen | A und D | Pfeiltasten |
+| Springen | W oder Leertaste | Pfeil hoch |
+| Schlagen | F | Enter |
+
+Mit Gamepads geht es auch. Gibt es nur eines, gehört es Lotte.
+
+![Lars und Lotte an der Perlenküste](bilder/zu-zweit.png)
+
+## Level des Tages
+
+Jeden Tag gibt es ein neues Level, für alle gleich und mit derselben Ausrüstung. Dein bester Lauf läuft
+als blasser Lars mit. Die Zeit kannst du verschicken.
+
+## Baukasten
+
+Bau eigene Level aus bis zu 24 Teilen, such Welt und Boss aus und probier sie aus. Verschickt wird ein
+Link oder ein Code. Wer ihn öffnet, kann dein Level sofort spielen.
+
+![Der Baukasten](bilder/baukasten.png)
+
+## Album
+
+Für jedes Tier, jede Fee, jede Figur und jeden Gegner gibt es eine Karte, zusammen 99. Für jede volle
+Sammlung gibt es Münzen. Die Bibliothek im Hasendorf verrät, wo die fehlenden stecken.
+
+## Sprache
+
+Der runde Knopf oben rechts auf der Startseite wechselt zwischen Deutsch und Englisch. Beim ersten Mal
+richtet sich das Spiel nach dem Browser.
 
 ## Spielstand mitnehmen
 
 Der Spielstand bleibt auf dem Gerät. Unter „Spielstand“ steht er auch als Code. Schreib ihn auf oder
 kopiere ihn, und gib ihn auf einem anderen Gerät ein. Vor dem Laden siehst du beide Stände im
 Vergleich, und der ersetzte Stand lässt sich zurückholen.
+
+Im Code stecken Level, Sterne, Münzen, Ausrüstung, Schwierigkeit und das Hasendorf. Das Album, die
+gefundenen Geheimgänge und eigene Level bleiben auf dem Gerät.

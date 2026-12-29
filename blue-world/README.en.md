@@ -1,0 +1,167 @@
+<img src="icon.png" width="96" align="right" alt="A Blue Bly, a round blue rabbit">
+
+# Blue World
+
+[Deutsch](README.md) · **English**
+
+A jump and fight game with **300 levels in 30 worlds**, right in your browser. Nothing to install,
+no sign-in, for computers, tablets and phones. In English and German.
+
+**[Play now: lerex.org](https://lerex.org)**
+
+![Title screen of part 3: Lars with the Sun Blade in front of Rudi's golden giant robot](docs/pictures/title-part-3.png)
+
+## The story
+
+**Part 1, levels 1 to 100:** The great fire monster Flamm Grudo wants to conquer the world of the Blue
+Blys. Lars the fighter collects coins, buys better weapons and stands up to him.
+
+**Part 2, levels 101 to 200:** Flamm Grudo is beaten. But a new and even greater demon king has come to
+the land: Zornak. He has built temples, caves and castles, and his demon armies stand guard there. The
+land of the rabbits is in danger. Lars the Rescuer is ready to fight. Will he make it?
+
+**Part 3, levels 201 to 300:** In the middle of the night there is a click, and the sun is gone. Rudi
+Grabclaw the raccoon has stolen it and flown into space. Lars borrows Grandpa Rabbit's rocket and flies
+after him, past the Cheese Moon, the Rust Planet and the Black Hole. But why did Rudi take the sun in
+the first place?
+
+## Pictures
+
+| | |
+| --- | --- |
+| ![Lars floats on a flying saucer above an updraught on the moon](docs/pictures/ufo.png) Over the moon by flying saucer | ![Lasers and neon signs on the Neon Planet](docs/pictures/laser.png) Lasers on the Neon Planet |
+| ![Fight against a golden giant robot](docs/pictures/rudi.png) Rudi 3000, level 300 | ![Fight against Zornak](docs/pictures/zornak.png) Zornak, King of Demons, level 200 |
+| ![Rabbit Village with fairground and fairy garden](docs/pictures/rabbit-village.png) Rabbit Village | ![Rabbits and a skeleton dance in the cellar](docs/pictures/dance-cellar.png) Dance Cellar |
+| ![Lotte Longear runs beside Lars](docs/pictures/two-players.png) Lotte Longear comes along | ![Cards with animals and fairies](docs/pictures/album.png) The album |
+| ![The builder for your own levels](docs/pictures/level-builder.png) Build your own levels | ![The world map](docs/pictures/world-map.png) World map |
+| ![Lars fights guards in a cave](docs/pictures/cave.png) Demon guard in the cave | ![A bar of fire in a temple](docs/pictures/temple.png) Traps in the Sun Temple |
+| ![Swinging axes in a castle](docs/pictures/castle.png) Swinging axes in the Dragon Castle | ![Riding the giant rabbit](docs/pictures/giant-rabbit.png) Riding the giant rabbit |
+| ![Rabbits dance under a disco ball](docs/pictures/bunny-party.png) Secret bunny party | ![A fire monster sits in the bathtub](docs/pictures/bathroom.png) Occupied! |
+| ![Lars at night with moon and fireflies](docs/pictures/night.png) Night walk, level 4 | ![Lars falls through a trapdoor](docs/pictures/trapdoor.png) Crack! A trapdoor |
+| ![Clothes in the shop](docs/pictures/clothes.png) Clothes with benefits | ![Fight against Flamm Grudo](docs/pictures/flamm-grudo.png) Flamm Grudo, level 100 |
+
+## The weapons
+
+It all began with a chair leg. There are 23 weapons, from the Wooden Sword to the Sun Blade. Strength is
+the damage per second.
+
+**Part 1: against Flamm Grudo**
+
+<table>
+<tr>
+<td align="center" width="20%"><img src="docs/bilder/waffen/holzschwert.png" width="96" alt="Wooden Sword"><br><b>Wooden Sword</b><br>Strength 3</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/kupferklinge.png" width="96" alt="Copper Blade"><br><b>Copper Blade</b><br>Strength 5</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/wasserschleuder.png" width="96" alt="Water Sling"><br><b>Water Sling</b><br>Strength 6</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/eisschwert.png" width="96" alt="Ice Sword"><br><b>Ice Sword</b><br>Strength 10</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/frostspeer.png" width="96" alt="Frost Spear"><br><b>Frost Spear</b><br>Strength 14</td>
+</tr>
+<tr>
+<td align="center" width="20%"><img src="docs/bilder/waffen/wellenstab.png" width="96" alt="Wave Staff"><br><b>Wave Staff</b><br>Strength 17</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/sturmhammer.png" width="96" alt="Storm Hammer"><br><b>Storm Hammer</b><br>Strength 25</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/sternenbogen.png" width="96" alt="Star Bow"><br><b>Star Bow</b><br>Strength 40</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/gletscherklinge.png" width="96" alt="Glacier Blade"><br><b>Glacier Blade</b><br>Strength 73</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/blaue-sturmflut.png" width="96" alt="Blue Storm Surge"><br><b>Blue Storm Surge</b><br>Strength 125</td>
+</tr>
+</table>
+
+**Part 2: against the demon king**
+
+<table>
+<tr>
+<td align="center" width="20%"><img src="docs/bilder/waffen/drachenzahn.png" width="96" alt="Dragon Tooth"><br><b>Dragon Tooth</b><br>Strength 148</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/donneraxt.png" width="96" alt="Thunder Axe"><br><b>Thunder Axe</b><br>Strength 180</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/mondbumerang.png" width="96" alt="Moon Boomerang"><br><b>Moon Boomerang</b><br>Strength 192</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/blitzstab.png" width="96" alt="Lightning Staff"><br><b>Lightning Staff</b><br>Strength 224</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/doppelklingen.png" width="96" alt="Twin Blades"><br><b>Twin Blades</b><br>Strength 311</td>
+</tr>
+<tr>
+<td align="center" width="20%"><img src="docs/bilder/waffen/kometenbogen.png" width="96" alt="Comet Bow"><br><b>Comet Bow</b><br>Strength 400</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/frostkanone.png" width="96" alt="Frost Cannon"><br><b>Frost Cannon</b><br>Strength 464</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/phoenixlanze.png" width="96" alt="Phoenix Lance"><br><b>Phoenix Lance</b><br>Strength 522</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/klinge-des-himmels.png" width="96" alt="Blade of the Sky"><br><b>Blade of the Sky</b><br>Strength 926</td>
+</tr>
+</table>
+
+**Part 3: against Rudi, in space**
+
+<table>
+<tr>
+<td align="center" width="20%"><img src="docs/bilder/waffen/kometenpeitsche.png" width="96" alt="Comet Whip"><br><b>Comet Whip</b><br>Strength 1,296</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/lichtklinge.png" width="96" alt="Light Blade"><br><b>Light Blade</b><br>Strength 1,706</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/planetenhammer.png" width="96" alt="Planet Hammer"><br><b>Planet Hammer</b><br>Strength 2,396</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/sonnenklinge.png" width="96" alt="Sun Blade"><br><b>Sun Blade</b><br>Strength 3,185</td>
+</tr>
+</table>
+
+| | |
+| --- | --- |
+| ![Three ice stars fly at the enemies](docs/pictures/fight-star-bow.png) Star Bow: three shots at once | ![A quake runs across the ground](docs/pictures/fight-thunder-axe.png) Thunder Axe: boom, and everybody wobbles |
+| ![A bolt goes through the enemies](docs/pictures/fight-lightning-staff.png) Lightning Staff: a thunderstorm for your pocket | ![Lars swings the Blade of the Sky](docs/pictures/fight-blade-of-the-sky.png) Blade of the Sky: Zornak is getting nervous |
+
+Prices and special features are in the [player's guide](docs/GUIDE.en.md#weapons).
+
+## What is in it
+
+- 300 levels, 30 bosses and a guard at the end of every level
+- Three difficulties: Cosy, Normal and Heroic, to be changed at any time
+- **Rabbit Village:** every Blue Bly you free moves in. Twelve houses to build, from the wishing well to
+  the observatory, and Grandpa Rabbit always has a task for you
+- **Two players:** Lotte Longear helps by herself or is steered by a second person
+- **Daily level:** a new one every day, the same for everyone, with your own best run as a pale Lars
+- **Level builder:** build your own levels from 32 parts and send them as a link
+- **Album** with 99 cards and three **mini games** at the fairground
+- Secret passages in almost every level and trapdoors that lead into eleven different rooms, from the
+  monster cellar to the secret bunny party
+- 15 kinds of animals, 8 fairies and 14 odd characters with more than 160 sayings
+- 260 level titles, and every rescued Blue Bly has a name and an opinion
+- 26 different enemies, from the little ember to the raccoon bandit
+- 23 weapons, 10 sets of clothes, 6 mounts, armour, hearts and potions
+- 13 power-ups in bubbles and chests
+- Caves, temples and castles with axes, stampers and boulders, and in space lasers, conveyor belts,
+  updraughts, teleporters and low gravity
+- 60 songs for the worlds and separate music for the bosses, all made live in the browser
+- English and German, to be changed on the title screen
+- Saved on your device, and as a code to take along
+
+Everything else is in the [player's guide](docs/GUIDE.en.md).
+
+## Playing
+
+Online at [lerex.org](https://lerex.org), or just open `index.html` in a browser. There is nothing to
+build and nothing to install. The round button at the top right of the title screen changes the language.
+
+| Action | Key | Phone and tablet |
+| --- | --- | --- |
+| Run | Arrow keys, or A and D | arrows at the bottom left |
+| Jump | Space bar, up arrow or W | yellow button |
+| Hit | X or J, you can hold it | red button |
+| Drop down from a platform | Down arrow or S | |
+| Drink a blue potion | E | round button |
+| Change weapon | Q | round button |
+| Pause | P or Esc | round button |
+
+With two players on one keyboard, Lars runs with A, D and W and hits with F, Lotte uses the arrow keys and
+hits with Enter. Gamepads work too.
+
+<img src="docs/pictures/phone.png" width="260" alt="Blue World on a phone with buttons below the picture">
+
+**Like an app on the iPhone:** open the page in Safari, tap “Share” and choose “Add to Home Screen”.
+Safari and the icon keep separate saves. Take yours along with the code under “Saved Game”.
+
+## Technology
+
+Plain HTML, CSS and JavaScript, drawn on a canvas. No libraries, no image files in the game and no
+requests to other servers. How it all fits together and how to build your own worlds is described in
+[How it works and how to extend it](docs/TECHNICAL.en.md).
+
+## Licence
+
+© 2026 Lars Welter. Blue World is licensed under
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en), the full text is in
+[LICENSE](LICENSE). You may share and change the game if you give the name, earn no money with it and
+pass on your version under the same licence.
+
+## Fonts
+
+Titan One and Nunito are in the folder `fonts`. They are under the SIL Open Font License, not under the
+licence of the game. The licence texts are next to them.
