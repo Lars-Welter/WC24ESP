@@ -75,7 +75,7 @@ function buildAlbum() {
 		const l = all.filter((k) => k.set === i), n = l.filter((k) => save.met[k.id]).length;
 		return `<h2>${name} <small>${n} von ${l.length}</small></h2><ul>${l.map((k) => {
 			const on = !!save.met[k.id], where = k.set === 4 ? (k.w * 10 + 10 > save.top ? "Wartet in Level " + (k.w * 10 + 10) : "Noch nicht besiegt") : k.w >= 0 ? `Ab Welt ${k.w + 1}` : "Gibt es überall";
-			return `<li class="${on ? "" : "un"}"><canvas width="168" height="150" data-card="${k.id}" aria-hidden="true"></canvas><h3>${on ? k.name : "?"}</h3><p>${on ? k.text : hint ? where : "Noch nicht getroffen"}</p></li>`;
+			return `<li class="${on ? "" : "un"}"><canvas width="168" height="150" data-card="${k.id}" aria-hidden="true"></canvas><h3${on && tr(k.name).split(" ").some((q) => q.length > 11) ? ' class="long"' : ""}>${on ? k.name : "?"}</h3><p>${on ? k.text : hint ? where : "Noch nicht getroffen"}</p></li>`;
 		}).join("")}</ul>`;
 	}).join("");
 	const by = Object.fromEntries(all.map((k) => [k.id, k]));

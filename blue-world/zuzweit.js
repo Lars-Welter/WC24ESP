@@ -86,8 +86,8 @@ function drawLotte(c, o) {
 	const run = o.run || 0, t = o.t || 0, q = o.swing >= 0 ? o.swing : -1, hop = o.air ? 0 : run ? -Math.abs(Math.sin(run * 0.9)) * 5 : 0;
 	c.save(); c.translate(0, hop); if (run || o.air) c.rotate(o.air ? 0.02 : 0.09);
 	// the carrot behind or in front
-	const carrot = () => { c.save(); c.translate(11, -13); c.rotate(q >= 0 ? -1.1 + q * 2.6 : 0.35 + Math.sin(t * 2.6) * 0.04); path(c, [-5, -9, 5, -9, 6, -20, 1, -38, -1, -38, -6, -20]); c.fillStyle = "#ff9a3a"; c.fill(); line(c, INK, 1.7); for (const y of [-16, -23, -29]) { path(c, [-4, y, 0, y + 1], false); line(c, "#d9701a", 1.6); } for (const k of [-1, 0, 1]) { path(c, [0, -8, k * 5, 3 - Math.abs(k)], false); line(c, INK, 4.4); path(c, [0, -8, k * 5, 3 - Math.abs(k)], false); line(c, "#3fae6e", 2.4); } oval(c, 0, -8, 4.2, 4.2, "#ff9ec2"); line(c, INK, 1.4); c.restore(); };
-	c.save(); c.scale(0.92, 0.92); drawBly(c, t * 1.3 + run * 0.2, "#ff9ec2", 1); for (const k of [-1, 1]) { path(c, [0, -30, k * 8, -35, k * 8, -25]); c.fillStyle = "#ffe45c"; c.fill(); line(c, INK, 1.2); } oval(c, 0, -30, 2.4, 2.4, "#fff"); line(c, INK, 1); c.restore();
+	const carrot = () => { c.save(); c.translate(11, -13); c.rotate(q >= 0 ? -1.1 + q * 2.6 : 0.35 + Math.sin(t * 2.6) * 0.04); part(c, "keule", -10, -42, 10, 8, (p) => { for (const k of [-1, 0, 1]) form(p, [0, -9, k * 4 - 2, -2, k * 6, 5 - Math.abs(k), k * 5 + 3, -2, 0, -9], k ? "#3fae6e" : "#6fd08a", INK, 1.2); form(p, [-6, -9, 0, -12, 6, -9, 6.6, -20, 0, -40, -6.6, -20, -6, -9], "#ff9a3a", INK, 1.7); for (const [y, a, b] of [[-14, -4, 1], [-20, -1, 4.6], [-26, -3.4, 1], [-32, -0.6, 2]]) cur(p, [a, y, (a + b) / 2, y + 1.4, b, y], "#d9701a", 1.3); path(p, [-3.4, -14, -1.6, -29], false); line(p, "#ffd09a", 1.5); }, 1.8); ball(c, 0, -8, 4.4, 4, "#ff9ec2", INK, 1.4); oval(c, -1.2, -9.2, 1.4, 1, "#ffd8e8"); c.restore(); };
+	c.save(); c.scale(0.92, 0.92); drawBly(c, t * 1.3 + run * 0.2, "#ff9ec2", 1); lotteBow(c); c.restore();
 	carrot();
 	if (q >= 0) { c.globalAlpha *= 0.7 * (1 - q); c.beginPath(); c.arc(8, -14, 36, -1.5 + q, -0.6 + q * 1.7); line(c, "#ffe0b8", 8 * (1 - q) + 1); }
 	c.restore();

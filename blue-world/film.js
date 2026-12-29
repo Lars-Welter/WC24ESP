@@ -4,7 +4,7 @@
 // A scene: say (the line below the picture), min (seconds), snd ([second, sound]), draw(c, t).
 
 let FILM = null; // { scenes, i, t, done, song, id, bar, stop }
-let FX = { W: 700, H: 400, g: 280, k: 1 }; // picture: width, height, ground, size of the figures
+let FX = { W: 700, H: 400, g: 280, k: 1, top: 8 }; // picture: width, height, ground, size of the figures, upper edge
 
 const ease = (t, a, b) => { const k = clamp((t - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
 const mix = (a, b, k) => a + (b - a) * k;
@@ -15,62 +15,72 @@ const fhill = (x, cam = 0) => FX.g + Math.sin((x + cam) / 95) * 6;
 
 const fsky = (c, w, cam, t, fire = 0) => drawBackdrop(c, w, cam, FX.W, FX.g + 70, t, fire);
 function fland(c, w, cam = 0) {
-	const th = WORLDS[w], { W, H, g } = FX;
-	c.beginPath(); c.moveTo(-20, H + 20); for (let x = -20; x <= W + 20; x += 10) c.lineTo(x, fhill(x, cam)); c.lineTo(W + 20, H + 20); c.closePath();
-	const q = c.createLinearGradient(0, g, 0, H); q.addColorStop(0, th.body); q.addColorStop(1, th.dark); c.fillStyle = q; c.fill();
-	c.beginPath(); for (let x = -20; x <= W + 20; x += 10) c.lineTo(x, fhill(x, cam) + 3); line(c, th.top, 12);
+	const { W, H } = FX;
+	meadow(c, w, -20, W + 20, (x) => fhill(x, cam), H + 20, cam);
 }
 const fdark = (c, a, col = "6,8,40") => { if (a > 0) { c.fillStyle = `rgba(${col},${a})`; c.fillRect(-30, -30, FX.W + 60, FX.H + 60); } };
 // x from 0 to 1, y above the ground
 const put = (c, x, y, fn, flip = 1, s = 1) => at(c, x * FX.W, fhill(x * FX.W) + 2 - y * FX.k, fn, flip, s * FX.k);
 const bly = (c, x, t, i = 0, mood = 1, hop = 0, s = 1) => put(c, x, hop ? Math.abs(Math.sin(t * 5 + i * 1.4)) * hop : 0, () => drawBly(c, t + i, FCOLS[i % 4], mood), 1, s);
 const hero = (c, x, y, o, flip = 1, s = 1.9) => put(c, x, y, () => drawLars(c, { t: 0, run: 0, weapon: 0, armor: 0, fit: 0, swing: -1, ...o }), flip, s);
-const says = (c, x, y, s, name = "") => bubble(c, x * FX.W, Math.max(FX.H * 0.06 + (name ? 88 : 74), fhill(x * FX.W) - y * FX.k), s, 0, name);
+// Somebody talks. ax, ay: top of the head. The balloon stands above it, or beside it if there is
+// no room above or if side says so (-1 left, 1 right). w: half as wide as the head
+function sayAt(c, ax, ay, s, name = "", side = 0, w = 30) {
+	const q = FX.still ? 1.5 : clamp(FX.k, 0.86, 1.25), k = FX.k, b = balloon(c, s, name), h = b.h * q, wd = b.wd * q, top = FX.top + 4; let bx, by, tx = ax, ty = ay;
+	if (!side && ay - h - 12 * q < top) side = ax > FX.W / 2 ? -1 : 1;
+	if (side) { tx = ax + side * w * k; ty = ay + w * 0.8 * k; bx = side < 0 ? tx - 15 * q - wd : tx + 15 * q; by = Math.max(top, ty - h * 0.75); } else { bx = ax - wd / 2; by = ay - h - 12 * q; }
+	bx = clamp(bx, 8, FX.W - wd - 8); c.save(); c.scale(q, q); drawBalloon(c, b, bx / q, by / q, tx / q, ty / q); c.restore();
+}
+const says = (c, x, y, s, name = "", side = 0, w = 30) => sayAt(c, x * FX.W, fhill(x * FX.W) - y * FX.k, s, name, side, w);
+// Big ones talk to the side, on upright pictures there is more room above them
+const roars = (c, x, y, top, s, name, w) => (FX.H > FX.W ? says(c, x, top, s, name) : says(c, x, y, s, name, -1, w));
 const noSun = (fn) => { drawBackdrop.noSun = true; fn(); drawBackdrop.noSun = false; };
 const fshake = (c, a) => { if (!calm.matches && a > 0) { const { W, H } = FX; c.translate(W / 2 + (Math.random() - 0.5) * a, H / 2 + (Math.random() - 0.5) * a); c.scale(1.04, 1.04); c.translate(-W / 2, -H / 2); } };
 const thief = (c, x, y, o, t, flip = 1, s = 1.7) => put(c, x, y, () => drawRunner(c, { kind: "thief", ...o }, t), flip, s);
 function sunAt(c, x, y, r, t) {
-	oval(c, x, y, r * 1.8, r * 1.8, "rgba(255,240,150,.18)"); oval(c, x, y, r * 1.35, r * 1.35, "rgba(255,240,150,.28)");
-	c.save(); c.translate(x, y); c.rotate(t * 0.4); for (let i = 0; i < 10; i++) { c.rotate(0.6283); path(c, [-r * 0.16, -r * 0.95, 0, -r * 1.35, r * 0.16, -r * 0.95]); c.fillStyle = "#ffc933"; c.fill(); } c.restore();
-	oval(c, x, y, r, r, "#ffe45c"); line(c, "#e59a10", Math.max(1.6, r * 0.07));
+	c.save(); c.translate(x, y); c.scale(r / 40, r / 40); halo(c, "filmsonne", 0, 0, 84, "255,240,150");
+	c.save(); c.rotate(t * 0.4); part(c, "strahlenkranz", -58, -58, 58, 58, (p) => { for (let i = 0; i < 12; i++) { p.rotate(TAU / 12); form(p, [-8, -38, -5, -50, 0, i % 2 ? -50 : -56, 5, -50, 8, -38, 0, -36, -8, -38], i % 2 ? "#ffb52a" : "#ffc933", "#e59a10", 1.4); } }, 0); c.restore();
+	part(c, "sonnenball", -43, -43, 43, 43, (p) => { oval(p, 0, 0, 40, 40, rad(p, -12, -14, 58, "#fff6b0", "#ffe45c", "#ffbe3a")); line(p, "#e59a10", 2.8); for (const k of [-1, 1]) oval(p, k * 23, 9, 7, 5, "rgba(255,130,90,.45)"); cur(p, [-28, -16, -20, -30, -6, -32], "rgba(255,255,255,.8)", 4); }, 0); c.restore();
 }
 function sunFace(c, x, y, r, sad) {
-	for (const k of [-1, 1]) oval(c, x + k * r * 0.35, y - r * 0.1, r * 0.09, r * 0.14, INK);
-	c.beginPath(); if (sad) c.arc(x, y + r * 0.5, r * 0.22, 3.5, 5.9); else c.arc(x, y + r * 0.15, r * 0.3, 0.3, 2.8); line(c, INK, Math.max(1.4, r * 0.06));
+	for (const k of [-1, 1]) { oval(c, x + k * r * 0.35, y - r * 0.1, r * 0.11, r * 0.17, INK); oval(c, x + k * r * 0.35 - r * 0.03, y - r * 0.17, r * 0.045, r * 0.055, "#fff"); if (sad) cur(c, [x + k * r * 0.22, y - r * 0.38, x + k * r * 0.36, y - r * 0.4, x + k * r * 0.5, y - r * 0.28], INK, r * 0.05); }
+	c.beginPath(); if (sad) c.arc(x, y + r * 0.5, r * 0.22, 3.5, 5.9); else c.arc(x, y + r * 0.15, r * 0.3, 0.3, 2.8); line(c, INK, Math.max(1.4, r * 0.06)); if (sad) form(c, [x + r * 0.42, y + r * 0.1, x + r * 0.32, y + r * 0.3, x + r * 0.42, y + r * 0.34, x + r * 0.52, y + r * 0.3, x + r * 0.42, y + r * 0.1], "#8fd2ff", INK, 1);
 }
 function cake(c, t, wob = 0) {
-	c.save(); c.rotate(Math.sin(t * 30) * 0.05 * wob);
-	box(c, -34, -20, 68, 20, 5, "#e8954a"); line(c, INK, 1.8); box(c, -34, -24, 68, 9, 4, "#fff6e6"); line(c, INK, 1.6);
-	box(c, -22, -40, 44, 17, 5, "#e8954a"); line(c, INK, 1.8); box(c, -22, -44, 44, 8, 4, "#fff6e6"); line(c, INK, 1.6);
-	for (const x of [-12, 0, 12]) { path(c, [x - 4, -56, x + 4, -56, x, -42]); c.fillStyle = "#ff8a2a"; c.fill(); line(c, INK, 1.3); path(c, [x, -56, x - 3, -63], false); line(c, "#3fae52", 2.2); path(c, [x, -56, x + 3, -63], false); line(c, "#3fae52", 2.2); }
-	c.restore();
+	c.save(); c.rotate(Math.sin(t * 30) * 0.05 * wob); part(c, "torte", -44, -70, 44, 5, (p) => {
+		form(p, [-40, 1, -40, -4, 0, -4, 40, -4, 40, 1, 0, 6, -40, 1], "#dfe8ff", INK, 1.6);
+		for (const [w, y, h] of [[34, -2, 20], [22, -22, 18]]) { box(p, -w, y - h, w * 2, h, 5, "#e8954a"); line(p, INK, 1.8); for (let x = -w + 6; x < w - 3; x += 7) oval(p, x, y - 5 - (x % 3), 1.1, 0.9, "#b96a28"); path(p, [-w + 2, y - h / 2 + 1, w - 2, y - h / 2 + 1], false); line(p, "#fff6e6", 2.6); p.beginPath(); p.moveTo(-w - 1, y - h - 3); p.lineTo(w + 1, y - h - 3); const n = Math.round(w / 5.6), s = (w * 2 + 2) / n; for (let i = 0; i < n; i++) p.quadraticCurveTo(w + 1 - (i + 0.5) * s, y - h + 13 - (i % 2) * 4, w + 1 - (i + 1) * s, y - h + 3); p.closePath(); p.fillStyle = "#fff6e6"; p.fill(); line(p, INK, 1.5); for (let i = 0; i < n * 2; i++) box(p, -w + 3 + i * s * 0.5, y - h - 1 + (i % 2) * 2, 3, 1.4, 0.6, ["#ff7aa8", "#4fc4ff", "#7de08a", "#ffd84a"][i % 4]); }
+		for (const x of [-12, 0, 12]) { for (const k of [-3, 0, 3]) { path(p, [x, -57, x + k * 1.3, -66 + Math.abs(k)], false); line(p, "#3fae52", 2); } form(p, [x - 4.4, -57, x, -60, x + 4.4, -57, x + 3, -48, x, -42, x - 3, -48, x - 4.4, -57], "#ff8a2a", INK, 1.3); path(p, [x - 2.6, -54, x + 1, -53.4], false); line(p, "#d9661a", 1); }
+	}, 2.4); c.restore();
 }
-function bush(c) { for (const [x, y, r] of [[-22, -12, 17], [20, -12, 18], [0, -22, 22]]) { oval(c, x, y, r, r * 0.92, "#2f9e6a"); line(c, INK, 2); } oval(c, 0, -10, 32, 12, "#2f9e6a"); oval(c, -6, -26, 7, 4, "#57c98c"); }
+function bush(c) { part(c, "filmbusch", -48, -50, 48, 6, (p) => { leaves(p, [[-22, -12, 17], [20, -12, 18], [0, -22, 22], [0, -8, 18]], "#2f9e6a", 5); for (const [x, y] of [[-20, -20], [14, -28], [26, -9], [-4, -10]]) ball(p, x, y, 2.8, 2.8, "#ff5a6a", INK, 0.9); }); }
 // Grandpa's kitchen chair. Its fourth leg is now a sword.
 function chair(c, legs) {
-	for (const [i, x] of [-13, 11, -7].entries()) if (i < legs) { box(c, x - 2, -20, 5, 20, 1, "#a86a34"); line(c, INK, 1.5); }
-	box(c, -17, -25, 34, 7, 3, "#c98a4b"); line(c, INK, 1.7); box(c, -18, -56, 6, 33, 2, "#c98a4b"); line(c, INK, 1.6); box(c, -20, -57, 10, 9, 3, "#a86a34"); line(c, INK, 1.5);
+	part(c, "stuhl" + legs, -24, -61, 22, 3, (p) => { for (const [i, x] of [-13, 11, -7].entries()) if (i < legs) { box(p, x - 2, -20, 5, 20, 1, "#a86a34"); line(p, INK, 1.5); box(p, x - 2.6, -11, 6.2, 3, 1, "#c98a4b"); line(p, INK, 0.9); } box(p, -17, -25, 34, 7, 3, "#c98a4b"); line(p, INK, 1.7); cur(p, [-12, -22, 0, -20.6, 13, -22], "#8f5a2a", 1.1); box(p, -18, -56, 6, 33, 2, "#c98a4b"); line(p, INK, 1.6); for (const y of [-48, -38, -30]) cur(p, [-16.4, y, -14.6, y + 3, -16.2, y + 6], "#8f5a2a", 1); box(p, -20, -57, 10, 9, 3, "#a86a34"); line(p, INK, 1.5); heart(p, -15, -53, 2.4); box(p, -14, -29, 29, 5, 2.4, "#ff8aa8"); line(p, INK, 1.3); }, 2);
 }
-function lamp(c, t) { const r = 24 + Math.sin(t * 2) * 2; oval(c, 0, -14, r, r, "rgba(255,240,150,.4)"); box(c, -7, -3, 14, 4, 2, "#8f5a2a"); line(c, INK, 1.4); star(c, 0, -14, 11, "#ffe45c"); line(c, INK, 1.6); }
+function lamp(c, t) { const k = 1 + Math.sin(t * 2) * 0.07; c.save(); c.translate(0, -14); c.scale(k, k); halo(c, "nachtlicht", 0, 0, 40, "255,240,150"); c.restore(); part(c, "nachtlicht", -15, -29, 15, 4, (p) => { box(p, -7, -3, 14, 4, 2, "#8f5a2a"); line(p, INK, 1.4); star(p, 0, -14, 11.4, "#ffe45c"); line(p, INK, 1.6); for (const x of [-2.6, 2.6]) oval(p, x, -14.6, 1, 1.4, INK); cur(p, [-2, -11.4, 0, -9.8, 2, -11.4], INK, 1.1); for (const x of [-4.8, 4.8]) oval(p, x, -12, 1.2, 0.9, "#ff9a6a"); }, 1.6); }
 // Stands on 0, points up. who: "lars", "rudi" or none
 function rocket(c, t, fire, who, col = "#ff5a4a") {
 	if (fire) at(c, 0, -8, () => { c.rotate(Math.PI); flameBody(c, 26 + Math.sin(t * 40) * 3, 44 * fire + Math.sin(t * 31) * 5, t * 2.4, FIRE); });
-	for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 18, -42); c.quadraticCurveTo(s * 40, -28, s * 34, 0); c.lineTo(s * 16, -12); c.closePath(); c.fillStyle = col; c.fill(); line(c, INK, 2.2); }
-	box(c, -13, -12, 26, 9, 3, "#5d6ea8"); line(c, INK, 2);
-	c.beginPath(); c.moveTo(-20, -10); c.quadraticCurveTo(-32, -68, 0, -112); c.quadraticCurveTo(32, -68, 20, -10); c.closePath(); c.fillStyle = "#f4f7ff"; c.fill();
-	c.save(); c.clip(); c.fillStyle = col; c.fillRect(-30, -120, 60, 34); c.fillStyle = "rgba(20,40,110,.13)"; c.fillRect(8, -120, 30, 120); c.restore(); line(c, INK, 2.4);
+	part(c, "rakete" + col, -44, -118, 44, 6, (p) => {
+		for (const s of [-1, 1]) { form(p, [s * 17, -44, s * 40, -30, s * 35, 1, s * 26, -8, s * 15, -11, s * 14, -30, s * 17, -44], col, INK, 2.2); cur(p, [s * 22, -36, s * 32, -24, s * 32, -8], lt(col, 0.4), 1.8); } box(p, -13, -12, 26, 9, 3, "#5d6ea8"); line(p, INK, 2); for (const x of [-7, 0, 7]) { path(p, [x, -10, x, -5], false); line(p, "#2a3358", 1.5); }
+		const o = () => { p.beginPath(); p.moveTo(-20, -10); p.quadraticCurveTo(-32, -68, 0, -112); p.quadraticCurveTo(32, -68, 20, -10); p.closePath(); }; o(); p.fillStyle = "#f4f7ff"; p.fill();
+		clipTo(p, o, () => { p.fillStyle = col; p.fillRect(-30, -120, 60, 34); p.fillRect(-30, -20, 60, 5); p.fillStyle = dk(col, 0.3); p.fillRect(-30, -87, 60, 2); for (const y of [-36, -76]) cur(p, [-28, y, 0, y + 5, 28, y], "#b9c5de", 1.4); for (let i = -2; i < 3; i++) { oval(p, i * 9, -31 + Math.abs(i) * -0.8, 1.2, 1.2, "#8f9ec4"); oval(p, i * 9, -81 + Math.abs(i) * -0.8, 1.1, 1.1, "#8f9ec4"); } }); o(); line(p, INK, 2.4); ball(p, 0, -26, 3.2, 3.2, "#ffc933", INK, 1.4); ball(p, 0, -112, 3, 3, "#ffc933", INK, 1.4);
+	}, 3);
 	c.save(); c.beginPath(); c.arc(0, -56, 14.5, 0, 7); c.fillStyle = "#8fd2ff"; c.fill(); c.clip();
-	if (who === "lars") at(c, -1, -14, () => drawLars(c, { t, run: 0, weapon: -1, armor: 0, fit: 0, swing: -1 }), 1, 1.02); else if (who === "rudi") at(c, -4, -31, () => drawRunner(c, { kind: "thief" }, t), 1, 0.95);
-	c.restore(); c.beginPath(); c.arc(0, -56, 14.5, 0, 7); line(c, INK, 4.6); c.beginPath(); c.arc(0, -56, 14.5, 0, 7); line(c, "#ffc933", 2);
-	oval(c, 0, -26, 3, 3, "#ffc933"); line(c, INK, 1.4);
+	if (who === "lars") at(c, -1, -14, () => drawLars(c, { t, run: 0, weapon: -1, armor: 0, fit: 0, swing: -1, face: fire ? "joy" : "" }), 1, 1.02); else if (who === "rudi") at(c, -4, -31, () => drawRunner(c, { kind: "thief" }, t), 1, 0.95);
+	c.restore(); c.beginPath(); c.arc(0, -56, 14.5, 0, 7); line(c, INK, 5.4); c.beginPath(); c.arc(0, -56, 14.5, 0, 7); line(c, "#ffc933", 2.8); c.beginPath(); c.arc(0, -56, 10, 3.5, 4.6); line(c, "rgba(255,255,255,.8)", 2.4);
 }
-function smoke(c, x, y, t, n = 7, r = 20, col = "255,255,255") { for (let i = 0; i < n; i++) { const k = (t * 0.7 + i / n) % 1; oval(c, x + Math.sin(i * 2.4) * (r * 0.6 + k * r * 2.4), y - k * r * 0.9, r * (0.35 + k * 0.7), r * (0.35 + k * 0.7), `rgba(${col},${0.75 * (1 - k)})`); } }
+function smoke(c, x, y, t, n = 7, r = 20, col = "255,255,255") { for (let i = 0; i < n; i++) { const k = (t * 0.7 + i / n) % 1, q = r * (0.35 + k * 0.7), a = x + Math.sin(i * 2.4) * (r * 0.6 + k * r * 2.4), b = y - k * r * 0.9; oval(c, a, b, q, q, `rgba(${col},${0.75 * (1 - k)})`); if (FINE) oval(c, a - q * 0.28, b - q * 0.3, q * 0.5, q * 0.42, `rgba(255,255,255,${0.4 * (1 - k)})`); } }
 function keepUp(c, kind, h) { // three buildings of the demon king
-	const stone = ["#5a3a78", "#6d4a55", "#3f3a6e"][kind], dark = "#22143a";
-	if (kind === 1) { for (let i = 0; i < 4; i++) { box(c, -60 + i * 13, -26 - i * 24, 120 - i * 26, 27, 3, i % 2 ? "#7d5660" : stone); line(c, dark, 2.2); } path(c, [-11, 0, -11, -20, 0, -28, 11, -20, 11, 0]); c.fillStyle = "#1a0d26"; c.fill(); return; }
-	if (kind === 2) { c.beginPath(); c.moveTo(-70, 0); c.quadraticCurveTo(-62, -70, -10, -84); c.quadraticCurveTo(50, -78, 70, 0); c.closePath(); c.fillStyle = stone; c.fill(); line(c, dark, 2.4); c.beginPath(); c.moveTo(-26, 0); c.quadraticCurveTo(-24, -48, 0, -48); c.quadraticCurveTo(24, -48, 26, 0); c.closePath(); c.fillStyle = "#150a24"; c.fill(); for (const s of [-1, 1]) oval(c, s * 8, -26, 3.4, 4.4, "#ffd84a"); return; }
-	for (const [x, w, y] of [[-52, 28, 96], [24, 28, 84], [-24, 48, 124]]) { box(c, x, -y, w, y, 2, stone); line(c, dark, 2.2); for (let i = 0; i < 3; i++) { box(c, x - 2 + (i * (w - 5)) / 2, -y - 9, 9, 10, 1, stone); line(c, dark, 1.8); } path(c, [x + w / 2 - 4, -y + 34, x + w / 2 - 4, -y + 20, x + w / 2, -y + 14, x + w / 2 + 4, -y + 20, x + w / 2 + 4, -y + 34]); c.fillStyle = "#ffb03a"; c.fill(); }
-	path(c, [-12, 0, -12, -26, 0, -36, 12, -26, 12, 0]); c.fillStyle = "#1a0d26"; c.fill();
+	const st = ["#5a3a78", "#6d4a55", "#3f3a6e"][kind], dark = "#22143a", win = (p, x, y) => { oval(p, x, y - 5, 8, 10, "rgba(255,170,60,.25)"); farWin(p, x, y, 8, 14, "#ffb03a"); path(p, [x, y - 13, x, y], false); line(p, dark, 1.2); }, bricks = (p, x, y, w, k) => { for (let i = 0; i < k; i++) { const a = x + 4 + rnd(i + x) * (w - 14), b = y + 6 + rnd(i * 3 + x) * -y * 0.9; box(p, a, b, 9, 5, 1, i % 2 ? lt(st, 0.13) : dk(st, 0.2)); } };
+	part(c, "burg" + kind, -76, -150, 76, 6, (p) => {
+		const gate = (w, y) => { form(p, [-w - 4, 1, -w - 4, -y * 0.7, 0, -y - 6, w + 4, -y * 0.7, w + 4, 1], "#8a6aa0", dark, 1.8); form(p, [-w, 1, -w, -y * 0.7, 0, -y, w, -y * 0.7, w, 1], "#1a0d26"); for (const x of [-w / 2, 0, w / 2]) { path(p, [x, 0, x, -y * 0.8], false); line(p, "#5a4a78", 1.6); } };
+		if (kind === 1) { for (let i = 0; i < 4; i++) { const col = i % 2 ? "#7d5660" : st, x = -60 + i * 13, y = -26 - i * 24, w = 120 - i * 26; box(p, x, y, w, 27, 3, col); line(p, dark, 2.2); for (let k = 0; k < w / 15 - 1; k++) { box(p, x + 5 + k * 15, y + 7, 9, 6, 1, dk(col, 0.2)); oval(p, x + 9 + k * 15, y + 18, 2, 2, "#ffb03a"); } } gate(11, 28); for (const k of [-1, 1]) campfire(p, k * 34); return; }
+		if (kind === 2) { form(p, [-70, 1, -66, -44, -40, -68, -22, -86, -8, -84, 20, -88, 38, -66, 62, -44, 70, 1], st, dark, 2.4); for (let i = 0; i < 9; i++) stone(p, -46 + rnd(i) * 92, -12 - rnd(i + 5) * 46, 5 + rnd(i + 9) * 5, i % 2 ? lt(st, 0.13) : dk(st, 0.16), i, null); form(p, [-26, 1, -25, -34, 0, -50, 25, -34, 26, 1], "#150a24", dark, 2); fangs(p, [-12, -38, -4, -42, 5, -42, 13, -38], 2.2, dark); for (const s of [-1, 1]) { oval(p, s * 8, -24, 5.4, 6.4, "rgba(255,216,74,.3)"); oval(p, s * 8, -24, 3.4, 4.4, "#ffd84a"); oval(p, s * 7.4, -23.4, 1.2, 2.6, dark); } return; }
+		for (const [x, w, y] of [[-52, 28, 96], [24, 28, 84], [-24, 48, 124]]) { box(p, x, -y, w, y + 1, 2, st); line(p, dark, 2.2); bricks(p, x, -y, w, 7); for (let i = 0; i < 3; i++) { box(p, x - 2 + (i * (w - 5)) / 2, -y - 9, 9, 11, 1, lt(st, 0.1)); line(p, dark, 1.8); } win(p, x + w / 2, -y + 36); }
+		farFlag(p, 0, -130, "#d92a4a"); gate(12, 34);
+	}, 3);
 }
 // Big letters that always fit
 function bigText(c, s, y, size, col = "#fff") {
@@ -113,12 +123,12 @@ const FILMS = [
 			fland(c, 0);
 			const away = ease(t, 2.6, 5) * 0.4; for (let i = 0; i < 3; i++) bly(c, 0.3 - i * 0.09 - away, t * 2, i, -1, 30, 1.4);
 			const lift = ease(t, 4, 5.4); put(c, mix(0.44, 0.62, lift), lift * 112, () => cake(c, t, 1 - lift), 1, 1.2);
-			if (t > 3.2 && t < 6.6) says(c, 0.4, 172, "MEINS! Sogar die Krümel!", "Flamm Grudo");
+			if (t > 3.2 && t < 6.6) roars(c, 0.68, 170, 190, "MEINS! Sogar die Krümel!", "Flamm Grudo", 92);
 		} },
 		{ say: "Seine Monster sperrten die Blue Blys in Käfige. Einen nach dem anderen.", min: 6, snd: [[0.6, "lid"], [1.9, "lid"], [3.2, "lid"], [4.5, "lid"]], draw(c, t) {
 			fsky(c, 0, 120 + t * 30, t, 0.32); fland(c, 0);
 			for (let i = 0; i < 4; i++) { const x = -0.2 + t * 0.19 - i * 0.3 + 0.35; put(c, x, 27 + Math.abs(Math.sin(t * 8 + i)) * 4, () => drawCage(c, false, t + i), 1, 1.15); foe(c, i % 2 ? "frog" : "glut", x - 0.03, 0, t, 1, 1.3, i); foe(c, "glut", x + 0.05, 0, t + 0.4, 1, 1.3, i + 7); }
-			if (t > 2 && t < 5.4) says(c, clamp(0.15 + t * 0.19, 0.2, 0.8), 122, "Gibt es hier wenigstens WLAN?");
+			if (t > 2 && t < 5.4) says(c, t * 0.19 - 0.15, 124, "Gibt es hier wenigstens WLAN?");
 		} },
 		{ say: "Nur einer hatte alles verschlafen: Lars. Opa Hase drückte ihm ein Schwert in die Hand. Es war vorher ein Stuhlbein.", min: 8, song: () => songFor(3), snd: [[1.4, "pet"], [3.2, "chest"], [5.4, "lid"]], draw(c, t) {
 			fsky(c, 0, 200, t, 0.12); fland(c, 0); put(c, 0.14, 0, () => cottage(c, 0, t), 1, 1.7);
@@ -144,7 +154,7 @@ const FILMS = [
 			else { put(c, 0.6, -2, () => { oval(c, 0, -2, 34, 9, "#6d6a80"); line(c, INK, 1.8); oval(c, -4, -9, 20, 8, "#8a879c"); line(c, INK, 1.6); path(c, [-12, -14, -15, -28, -7, -21, 0, -32, 7, -21, 15, -28, 12, -14]); c.fillStyle = "#ffc933"; c.fill(); line(c, "#5a2a0a", 1.8); }, 1, 1.4); }
 			smoke(c, FX.W * 0.6, FX.g - 14, t, 9, 20 + k * 20);
 			hero(c, 0.26, 0, { t, weapon: 9, armor: 2 });
-			if (t > 4.2) says(c, 0.6, 62, "Pfffft.", "Flamm Grudo");
+			if (t > 4.2) says(c, 0.6, 50, "Pfffft.", "Flamm Grudo");
 		} },
 		{ say: "Die Blue Blys feierten drei Tage lang. Es gab Möhrenkuchen für alle und zum Frühstück noch einmal.", min: 6.4, song: () => songFor(9), snd: [[0.4, "win"], [3.4, "boing"]], draw(c, t) {
 			fsky(c, 0, 30, t); fland(c, 0); for (const [i, x] of [0.06, 0.93].entries()) put(c, x, 0, () => cottage(c, i * 2, t), 1, 1.3);
@@ -163,12 +173,12 @@ const FILMS = [
 			at(c, FX.W * 0.66, FX.g + 8 - (1 - y) * FX.H, () => drawMonster(c, 19, t, { dir: -1, open: 0.3 + Math.abs(Math.sin(t * 6)) * 0.5 * ease(t, 2.4, 2.8), arm: 0.4 + Math.sin(t * 1.6) * 0.3 }), 1, 2 * FX.k);
 			if (t > 0.7 && t < 2.6) smoke(c, FX.W * 0.66, FX.g, t - 0.7, 12, 40, "190,150,220");
 			hero(c, 0.2, 0, { t, weapon: 9, armor: 2 }); bly(c, 0.1, t * 2, 0, -1, 10, 1.3); bly(c, 0.05, t * 2, 1, -1, 14, 1.1);
-			if (t > 2.6 && t < 6.6) says(c, 0.44, 168, "Ich bin Zornak! Wo ist hier das Kuchenbüfett?", "Dämonenkönig Zornak");
+			if (t > 2.6 && t < 6.6) roars(c, 0.66, 170, 204, "Ich bin Zornak! Wo ist hier das Kuchenbüfett?", "Dämonenkönig Zornak", 64);
 		} },
 		{ say: "Er baute Tempel, Höhlen und Burgen, und überall stellte er seine Dämonen als Wachen auf.", min: 6.6, snd: [[0.5, "stomp"], [1.7, "stomp"], [2.9, "stomp"]], draw(c, t) {
 			fshake(c, t < 3.6 ? 5 : 0); fsky(c, 18, 90, t); [[0.18, 2, 0.4], [0.5, 0, 1.6], [0.82, 1, 2.8]].forEach(([x, k, a]) => { const u = 1 - ease(t, a, a + 1.1); put(c, x, -u * 190, () => keepUp(c, k), 1, 1.25); if (u > 0 && u < 1) smoke(c, x * FX.W, FX.g, t, 8, 26, "200,170,190"); }); fland(c, 18);
 			["shield", "imp", "lancer", "imp", "archer", "shield", "golem"].forEach((k, i) => { const x = -0.15 + ease(t, 2.2 + i * 0.25, 5 + i * 0.25) * (1.02 - i * 0.125); if (x > -0.12) foe(c, k, x, Math.abs(Math.sin(t * 7 + i)) * 4, t, 1, 1.35, i); });
-			if (t > 4.4) says(c, 0.42, 96, "Gibt es hier eine Kantine?");
+			if (t > 4.4) says(c, -0.15 + ease(t, 2.7, 5.5) * 0.77, 66, "Gibt es hier eine Kantine?");
 		} },
 		{ say: "Lars packte sein Schwert und ein Pausenbrot ein. Das Land der Hasen brauchte ihn noch einmal.", min: 7.4, song: () => songFor(101), snd: [[0.4, "spring"], [2.8, "win"]], draw(c, t) {
 			const v = t * 230; fsky(c, 10, 100 + t * 150, t); fland(c, 10, v);
@@ -179,28 +189,28 @@ const FILMS = [
 	] },
 	{ name: "Die gestohlene Sonne", song: () => songFor(171), scenes: [
 		{ say: "Zornak war besiegt. Er setzte sich hin und dachte über einen neuen Beruf nach.", min: 6.4, snd: [[0.7, "stomp"], [3.6, "talk"]], draw(c, t) {
-			fsky(c, 10, 40, t); fland(c, 10); const s = 1 - ease(t, 0.4, 2) * 0.35;
-			if (t < 3.6) { at(c, FX.W * 0.63, FX.g + 6, () => { c.scale(1 / Math.sqrt(s), s); drawMonster(c, 19, t, { dir: -1, open: 0.1, arm: 0 }); }, 1, 2.2 * FX.k); if (t > 1.4) says(c, 0.6, 142, "Was kann ich eigentlich außer Brüllen?", "Dämonenkönig Zornak"); }
-			else { put(c, 0.63, 0, () => FOLK_ART.zorni(c, t, {}), 1, 2.3); says(c, 0.62, 146, "Eis! Ich verkaufe Eis!", "Zornak a. D."); }
-			if (t > 3.5 && t < 4.2) smoke(c, FX.W * 0.63, FX.g - 30, t - 3.5, 10, 44); hero(c, 0.25, 0, { t, weapon: 18, armor: 4 });
+			fsky(c, 10, 40, t); fland(c, 10); const s = 1 - ease(t, 0.4, 2) * 0.35; hero(c, 0.17, 0, { t, weapon: 18, armor: 4 });
+			if (t < 3.6) { at(c, FX.W * 0.63, FX.g + 6, () => { c.scale(1 / Math.sqrt(s), s); drawMonster(c, 19, t, { dir: -1, open: 0.1, arm: 0 }); }, 1, 2.2 * FX.k); if (t > 1.4) says(c, 0.63, 150, "Was kann ich eigentlich außer Brüllen?", "Dämonenkönig Zornak"); }
+			else { put(c, 0.63, 0, () => FOLK_ART.zorni(c, t, {}), 1, 2.3); says(c, 0.63, 150, "Eis! Ich verkaufe Eis!", "Zornak a. D."); }
+			if (t > 3.5 && t < 4.2) smoke(c, FX.W * 0.63, FX.g - 30, t - 3.5, 10, 44);
 		} },
 		{ say: "Endlich schien überall die Sonne. Nur einer schaute sie ein bisschen zu lange an.", min: 6, snd: [[2.8, "steal"]], draw(c, t) {
 			fsky(c, 0, 0, t); fland(c, 0); put(c, 0.14, 0, () => cottage(c, 1, t), 1, 1.4); bly(c, 0.3, t, 0, 1, 20, 1.35); bly(c, 0.4, t, 1, 1, 0, 1.3); bly(c, 0.5, t, 2, 1, 24, 1.2);
 			const up = ease(t, 2, 2.8); thief(c, 0.735, up * 40 - 14, {}, t, 1, 1.7); put(c, 0.74, -4, () => bush(c), 1, 1.7);
-			if (t > 3) says(c, 0.735, 120, "Die glitzert ja!", "Rudi Raffzahn"); sunAt(c, FX.W * 0.78, (FX.g + 70) * 0.2, Math.min(38, FX.g * 0.11), t);
+			sunAt(c, FX.W * 0.78, (FX.g + 70) * 0.2, Math.min(38, FX.g * 0.11), t); if (t > 3) says(c, 0.735, 92, "Die glitzert ja!", "Rudi Raffzahn", -1, 34);
 		} },
 		{ say: "Er warf ein Seil, zog einmal kräftig, und dann machte es klick.", min: 5.6, snd: [[1, "swing"], [2.2, "spring"], [4, "lid"]], draw(c, t) {
 			const off = t > 4; if (!off) { noSun(() => fsky(c, 0, 0, t)); fland(c, 0); } else { c.fillStyle = "#070a22"; c.fillRect(-30, -30, FX.W + 60, FX.H + 60); stars2(c, t, 50); }
 			const rx = FX.W * 0.4, ry = fhill(rx) - 44 * FX.k, r = Math.min(38, FX.g * 0.11), k = ease(t, 2, 3.9), sx = mix(FX.W * 0.78, FX.W * 0.52, k), sy = mix((FX.g + 70) * 0.2, FX.g - 60 * FX.k, k) - Math.sin(k * 3.14) * 20, o = ease(t, 0.9, 1.6);
 			if (!off) { if (o > 0) { c.beginPath(); c.moveTo(rx, ry); c.quadraticCurveTo((rx + sx) / 2, Math.min(ry, sy) + (1 - k) * 20, mix(rx, sx, o), mix(ry, sy, o)); line(c, INK, 5); c.beginPath(); c.moveTo(rx, ry); c.quadraticCurveTo((rx + sx) / 2, Math.min(ry, sy) + (1 - k) * 20, mix(rx, sx, o), mix(ry, sy, o)); line(c, "#c98a4b", 3); }
-				sunAt(c, sx, sy, r, t); sunFace(c, sx, sy, r, true); thief(c, 0.37, 0, {}, t, 1, 1.9); if (t > 2.2) bubble(c, Math.max(105, sx - 125 * FX.k), Math.max(FX.H * 0.06 + 74, sy - r * 0.6), "He! Ich bin noch nicht fertig mit Scheinen!"); }
+				sunAt(c, sx, sy, r, t); sunFace(c, sx, sy, r, true); thief(c, 0.37, 0, {}, t, 1, 1.9); if (t > 2.2) sayAt(c, sx, sy - r * 1.4, "He! Ich bin noch nicht fertig mit Scheinen!", "", 0, (r * 1.45) / FX.k); }
 			else { for (const [x, y, n] of [[0.2, 34, 4], [0.32, 30, 5], [0.62, 62, 7], [0.76, 28, 3], [0.88, 36, 5]]) for (const q of [-1, 1]) { const w = (t * 1.3 + x * 7) % 2 < 0.12 ? 0.8 : n; oval(c, x * FX.W + q * n * 1.7 * FX.k, FX.g - y * FX.k, n * FX.k, w * 1.15 * FX.k, "#fff"); oval(c, x * FX.W + q * n * 1.7 * FX.k + 1, FX.g - y * FX.k, n * 0.45 * FX.k, Math.min(w, n * 0.6) * FX.k, INK); } if (t > 4.4) says(c, 0.32, 46, "Wer hat da den Schalter gedrückt?"); }
 		} },
 		{ say: "Rudi Raffzahn hatte die Sonne geklaut. Die ganze. Und dann flog er mit ihr davon.", min: 6.4, song: () => songFor(209), snd: [[0.3, "boom"], [3, "coin"]], draw(c, t) {
 			fsky(c, 20, 40 + t * 40, t); const k = ease(t, 0, 6.6), x = mix(-0.05, 0.86, k) * FX.W, y = mix(FX.g * 0.95, FX.g * 0.22, k) + Math.sin(t * 3) * 6, r = 22 * FX.k, bx = x - 105 * FX.k, by = y + 62 * FX.k + Math.sin(t * 4) * 7;
 			c.beginPath(); c.moveTo(x - 20 * FX.k, y + 12 * FX.k); c.quadraticCurveTo((x + bx) / 2, y + 60 * FX.k, bx, by); line(c, INK, 4.6); c.beginPath(); c.moveTo(x - 20 * FX.k, y + 12 * FX.k); c.quadraticCurveTo((x + bx) / 2, y + 60 * FX.k, bx, by); line(c, "#c98a4b", 2.6);
 			sunAt(c, bx, by, r, t); sunFace(c, bx, by, r, true); at(c, x, y, () => { c.rotate(1.05); c.translate(0, 56); rocket(c, t, 1, "rudi", "#ffc933"); }, 1, FX.k * 1.05); fland(c, 20);
-			if (t > 2.6 && t < 6) bubble(c, clamp(x, 110, FX.W - 110), y + 85 * FX.k + 62, "Nur geliehen! Für immer!", 0, "Rudi Raffzahn");
+			if (t > 2.6 && t < 6) sayAt(c, x, y - 46 * FX.k, "Nur geliehen! Für immer!", "Rudi Raffzahn", 0, 34);
 		} },
 		{ say: "Zum Glück hatte Opa Hase noch eine Rakete im Schuppen. Er hatte sie bisher als Blumenvase benutzt.", min: 8, snd: [[1.2, "talk"], [2.2, "talk"], [3.2, "talk"], [4.4, "boom"], [5, "stomp"]], draw(c, t) {
 			fshake(c, t > 4.2 && t < 7 ? 8 : 0); noSun(() => fsky(c, 0, 0, t)); fdark(c, 0.62); stars2(c, t, 50); fland(c, 0); put(c, 0.12, 0, () => cottage(c, 0, t), 1, 1.6); fdark(c, 0.22);
@@ -225,12 +235,12 @@ const FILMS = [
 			c.fillStyle = "#0b0f33"; c.fillRect(-30, -30, FX.W + 60, FX.H + 60); stars2(c, t, 60); fland(c, 28); const x = FX.W * 0.5, y = FX.g - 40 * FX.k; const g = c.createRadialGradient(x, y, 10, x, y, 190 * FX.k); g.addColorStop(0, "rgba(255,236,150,.75)"); g.addColorStop(1, "rgba(255,236,150,0)"); c.fillStyle = g; c.fillRect(0, 0, FX.W, FX.H);
 			sunAt(c, x + 46 * FX.k, FX.g - 30 * FX.k, 28 * FX.k, t); sunFace(c, x + 46 * FX.k, FX.g - 30 * FX.k, 28 * FX.k, false); thief(c, 0.46, 0, {}, t, 1, 1.6);
 			for (const [q, h] of [[0.12, 40], [0.86, 60]]) for (const s of [-1, 1]) if (Math.sin(t * 1.7 + q * 9) > -0.6) oval(c, q * FX.W + s * 7, FX.g - h, 4, 5, "#8f9cf0");
-			if (t > 2.6) says(c, 0.45, 86, "Unter meinem Bett wohnt nämlich ein Monster.", "Rudi Raffzahn");
+			if (t > 2.6) says(c, 0.46, 80, "Unter meinem Bett wohnt nämlich ein Monster.", "Rudi Raffzahn");
 		} },
 		{ say: "Da schenkte Lars ihm ein Nachtlicht. Und das Monster unter dem Bett war nur Fritz Funke.", min: 7, snd: [[1.6, "chest"], [4, "talk"]], draw(c, t) {
 			fsky(c, 28, 20, t); fland(c, 28); const k = ease(t, 0.8, 1.7); hero(c, 0.3, 0, { t, weapon: -1, armor: 6 }); thief(c, 0.52, 0, {}, t, -1, 1.6); put(c, mix(0.36, 0.45, k), 34 + Math.sin(k * 3.14) * 16, () => lamp(c, t), 1, 1.3);
 			put(c, 0.8, 0, () => { box(c, -56, -30, 6, 30, 2, "#8f5a2a"); line(c, INK, 1.8); box(c, 48, -44, 7, 44, 2, "#8f5a2a"); line(c, INK, 1.8); box(c, -54, -30, 106, 12, 3, "#c98a4b"); line(c, INK, 1.8); box(c, -52, -42, 74, 14, 6, "#7a5cff"); line(c, INK, 1.8); oval(c, 34, -40, 15, 8, "#fff"); line(c, INK, 1.6); if (t > 3) at(c, 0, 0, () => FOLK_ART.fritz(c, t, {}), 1, 0.5); }, 1, 1.4);
-			if (t > 3.6) says(c, 0.78, 78, "Ich wohne hier nur zur Untermiete.", "Fritz Funke");
+			if (t > 3.6) says(c, 0.76, 66, "Ich wohne hier nur zur Untermiete.", "Fritz Funke");
 		} },
 		{ say: "Gemeinsam brachten sie die Sonne nach Hause. Und zum ersten Mal seit Langem krähten die Hühner.", min: 7, song: () => songFor(1), snd: [[2.4, "win"], [3.6, "cluck"], [4.6, "cluck"], [5.6, "cluck"]], draw(c, t) {
 			const k = ease(t, 0.6, 4), r = Math.min(46, (FX.g + 70) * 0.1), sx = FX.W * 0.78, sy = mix(FX.g + 30, (FX.g + 70) * 0.2, k); noSun(() => fsky(c, 0, 0, t)); fdark(c, 0.8 * (1 - k)); if (k < 0.8) stars2(c, t, 40 * (1 - k)); sunAt(c, sx, sy, r, t); sunFace(c, sx, sy, r, false); fland(c, 0);
@@ -266,11 +276,11 @@ function trip(w) {
 			const up = ease(t, 3.2, 3.9); if (up > 0) at(c, W * 0.75, FX.g + 8 + (1 - up) * 190 * FX.k, () => drawMonster(c, w, t, { dir: -1, open: 0.2 + Math.abs(Math.sin(t * 8)) * 0.6 * ease(t, 3.9, 4.1), arm: 0.3 + Math.sin(t * 2) * 0.2 }), 1, 1.9 * FX.k); if (up > 0 && up < 1) fland(c, w, v);
 			c.restore(); if (q < 1) { path(c, [x + 80, -20, x, H + 20], false); line(c, "#fff", 9); }
 		}
-		const lx = W * 0.27, o = { t, weapon: save.eq, armor: save.armor, fit: save.wear, swing: -1 }, y = fhill(lx, v) + 2;
+		const lx = W * (space ? 0.2 : 0.27), o = { t, weapon: save.eq, armor: save.armor, fit: save.wear, swing: -1 }, y = fhill(lx, v) + 2;
 		if (space) at(c, lx, FX.g * 0.62 + Math.sin(t * 2.4) * 8, () => { c.rotate(1.45); c.translate(0, 56); rocket(c, t, stand ? 0.6 : 1.1, "lars"); }, 1, 1.15 * FX.k);
 		else if (ride) at(c, lx, y, () => { drawMount(c, ride, t, stand ? 0 : t * 14, false); c.translate(-1, -SEAT[ride] + 8); drawLars(c, { ...o, run: 0, ride: true }); }, 1, 1.75 * FX.k);
 		else at(c, lx, y, () => drawLars(c, { ...o, run: stand ? 0 : t * 13 }), 1, 1.95 * FX.k);
-		if (t > 4) bubble(c, W * 0.7, FX.g - 160 * FX.k, TAUNT[w], 0, WORLDS[w].boss);
+		if (t > 4) roars(c, 0.75, 156, 200, TAUNT[w], WORLDS[w].boss, 62);
 	} }] };
 }
 
@@ -305,7 +315,8 @@ function frameFilm(c, scenes, i, t, bars = true) {
 	const rows = bars ? Math.max(...scenes.map((q) => (q.big ? 1.6 : filmLines(c, q.say, size).length))) : 0, bar = bars ? rows * size * 1.32 + 22 : 0, top = bars ? Math.min(26, H * 0.06) : 0;
 	// upright phones get a picture about as wide as high, with the text right below it
 	const up = bars && H > W, high = up ? Math.min(H - bar - 60, W * 1.12) : H - bar, off = up ? Math.max(60, (H - bar - high) * 0.45) : 0, end = off + high;
-	FX.W = W; FX.H = up ? high : H; FX.g = high - Math.max(26, high * 0.1); FX.k = up ? clamp(W / 540, 0.6, 1.2) : clamp(Math.min(W / 640, FX.g / 250), 0.6, 1.5);
+	FX.W = W; FX.H = up ? high : H; FX.top = up ? 4 : top; FX.still = !bars; // little pictures get bigger letters
+	 FX.g = high - Math.max(26, high * 0.1); FX.k = up ? clamp(W / 540, 0.6, 1.2) : clamp(Math.min(W / 640, FX.g / 250), 0.6, 1.5);
 	c.save(); if (up) { c.beginPath(); c.rect(0, off, W, high); c.clip(); c.translate(0, off); } s.draw(c, t); c.restore(); c.globalAlpha = 1;
 	if (!bars) return;
 	const L = s.len, open = Math.min(ease(t, 0, 0.4), 1 - ease(t, L - 0.35, L)), my = up ? off + high / 2 : (top + end) / 2;
@@ -328,11 +339,11 @@ function drawFilm() {
 // The cinema: every film once more
 function buildFilms() {
 	const when = ["", "Erst nach Level 100", "Erst nach Level 200", "Erst nach Level 300"];
-	$("filmList").innerHTML = FILMS.map((f, i) => `<button data-film="${i}" ${filmOpen(i) ? "" : "disabled"} ${i ? "" : "data-first"}><canvas width="400" height="240" data-still="${i}" aria-hidden="true"></canvas><b>${filmOpen(i) ? f.name : "???"}</b><span>${filmOpen(i) ? "Ansehen" : when[i]}</span></button>`).join("");
+	$("filmList").innerHTML = FILMS.map((f, i) => `<button data-film="${i}" ${filmOpen(i) ? "" : "disabled"} ${i ? "" : "data-first"}><canvas width="600" height="360" data-still="${i}" aria-hidden="true"></canvas><b>${filmOpen(i) ? f.name : "???"}</b><span>${filmOpen(i) ? "Ansehen" : when[i]}</span></button>`).join("");
 	const old = [VW, VH];
 	for (const e of document.querySelectorAll("[data-still]")) {
-		const i = +e.dataset.still, c = e.getContext("2d"); VW = 600; VH = 360; c.scale(400 / VW, 400 / VW);
-		if (filmOpen(i)) frameFilm(c, FILMS[i].scenes, [2, 3, 3, 4][i], [5.2, 2, 3.4, 2][i], false); else { c.fillStyle = "#26357a"; c.fillRect(0, 0, VW, VH); FX.W = VW; bigText(c, "?", 230, 150, "#8fa4e8"); }
+		const i = +e.dataset.still, c = e.getContext("2d"); VW = 600; VH = 360; 
+		if (filmOpen(i)) frameFilm(c, FILMS[i].scenes, [2, 3, 3, 4][i], [5.2, 3.4, 3.4, 2][i], false); else { c.fillStyle = "#26357a"; c.fillRect(0, 0, VW, VH); FX.W = VW; bigText(c, "?", 230, 150, "#8fa4e8"); }
 	}
 	[VW, VH] = old;
 }

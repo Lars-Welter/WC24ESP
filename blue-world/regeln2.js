@@ -247,23 +247,26 @@ function stepBoss2(b, dt, rage, face, rest) {
 const BEAM = 0.42;
 function stepBeam(h, slim) { if (h.t > 0 && h.t < BEAM && slim.y > h.y - 16 && (slim.x - h.x) * h.dir > -10) hurt(h.x); }
 function drawBeam(c, h, t) {
-	const end = h.dir > 0 ? G.L.arena.x1 : G.L.arena.x0;
-	if (h.t > 0) { if (h.t > BEAM) return; path(c, [h.x, h.y - 6, end, h.y - 6], false); line(c, "rgba(255,90,60,.5)", 30); path(c, [h.x, h.y - 6, end, h.y - 6], false); line(c, "#ffd84a", 17); path(c, [h.x, h.y - 6, end, h.y - 6], false); line(c, "#fff", 7); }
-	else if (h.t > -0.8) { path(c, [h.x, h.y - 6, end, h.y - 6], false); line(c, Math.floor(t * 12) % 2 ? "#ff5a3a" : "#ffd84a", 2.5); }
+	const end = h.dir > 0 ? G.L.arena.x1 : G.L.arena.x0, y = h.y - 6;
+	if (h.t > 0) {
+		if (h.t > BEAM) return; const w = 30 + Math.sin(t * 50) * 3; for (const [col, q] of [["rgba(255,90,60,.5)", w], ["#ff8a3a", 21], ["#ffd84a", 15], ["#fff", 7]]) { path(c, [h.x, y, end, y], false); line(c, col, q); }
+		if (FINE) for (const k of [0, 2]) { c.beginPath(); for (let x = Math.min(h.x, end); x <= Math.max(h.x, end); x += 12) c.lineTo(x, y + Math.sin(x / 26 + t * 26 + k) * 11); line(c, "rgba(255,240,170,.8)", 2.2); }
+		halo(c, "strahl", h.x, y, 44, "255,220,120");
+	} else if (h.t > -0.8) { path(c, [h.x, y, end, y], false); line(c, Math.floor(t * 12) % 2 ? "#ff5a3a" : "#ffd84a", 2.5); const k = 1 + h.t / 0.8; halo(c, "ladung", h.x, y, 14 + Math.round(k * 4) * 4, "255,160,60"); }
 }
 
 // Pictures that belong to the running game ------------------------------------------------------
 
 function drawHero(c, t) {
 	const { p, pow } = G, big = pow.giant > 0 ? 1.55 : 1, seat = G.ride ? SEAT[G.ride] : 0;
-	const o = { run: G.ride ? 0 : p.run, air: !p.ground && !G.ride, vy: p.vy, t, swing: p.atk, weapon: save.eq, armor: save.armor, fit: G.bunny > 0 ? 3 : save.wear, ride: !!G.ride };
+	const o = { run: G.ride ? 0 : p.run, air: !p.ground && !G.ride, vy: p.vy, t, swing: p.atk, weapon: save.eq, armor: save.armor, fit: G.bunny > 0 ? 3 : save.wear, ride: !!G.ride, face: G.won > 0 ? "joy" : p.inv > 0 || p.vy > 640 ? "fear" : pow.star > 0 || pow.fury > 0 ? "joy" : "" };
 	const hop = (G.ride === 1 || G.ride === 5) && p.run && p.ground ? -Math.abs(Math.sin(p.run * 0.8)) * 9 : 0;
-	if (pow.wings > 0) at(c, p.x - p.dir * 4, p.y - 26 - seat, () => { const f = Math.sin(t * (p.ground ? 5 : 20)) * 0.5 - 0.3; for (const s of [-1, 1]) { c.save(); c.rotate(s * f); c.scale(s, 1); c.beginPath(); c.moveTo(2, 6); c.quadraticCurveTo(8, -24, 34, -22); c.quadraticCurveTo(32, -12, 27, -9); c.quadraticCurveTo(29, -2, 20, 0); c.quadraticCurveTo(18, 8, 2, 6); c.closePath(); c.fillStyle = "#fff"; c.fill(); line(c, INK, 1.7); c.restore(); } });
-	if (pow.star > 0) for (let i = 0; i < 5; i++) { const a = t * 4 + i * 1.257; star(c, p.x + Math.cos(a) * 30, p.y - 24 + Math.sin(a) * 30, 5, i % 2 ? "#ffe45c" : "#8ff0ff"); }
+	if (pow.wings > 0) at(c, p.x - p.dir * 4, p.y - 26 - seat, () => { const f = Math.sin(t * (p.ground ? 5 : 20)) * 0.5 - 0.3; for (const s of [-1, 1]) { c.save(); c.rotate(s * f); c.scale(s, 1); c.beginPath(); c.moveTo(2, 6); c.quadraticCurveTo(8, -24, 34, -22); c.quadraticCurveTo(32, -12, 27, -9); c.quadraticCurveTo(29, -2, 20, 0); c.quadraticCurveTo(18, 8, 2, 6); c.closePath(); c.fillStyle = "#fff"; c.fill(); line(c, INK, 1.7); for (const [a, b, d, e] of [[8, 2, 18, -14], [13, 3, 24, -8], [16, 2, 22, -3]]) cur(c, [a, b, d - 4, b - 4, d, e], "#a9c4ee", 1.6); c.restore(); } });
+	if (pow.star > 0) for (let i = 0; i < 5; i++) { const a = t * 4 + i * 1.257, x = p.x + Math.cos(a) * 30, y = p.y - 24 - seat / 2 + Math.sin(a) * 30; halo(c, "stern", x, y, 16, "255,240,150"); star(c, x, y, 5.6, i % 2 ? "#ffe45c" : "#8ff0ff"); line(c, INK, 1); }
 	if (pow.fury > 0) at(c, p.x, p.y + 2, () => { c.globalAlpha = 0.45; flameBody(c, 46, 58, t * 1.6, FIRE); });
 	const dance = danceMove(p); if (dance) { at(c, p.x + dance.x, p.y + 1 + dance.y, () => { c.translate(0, -24); c.rotate(dance.turn); c.translate(0, 24); drawLars(c, { ...o, weapon: -1, swing: -1 }); }, dance.dir); return; }
 	at(c, p.x, p.y + 1, () => { if (G.ride) { drawMount(c, G.ride, t, p.run, !p.ground); c.translate(-1, -seat + hop + 8); } drawLars(c, o); }, p.dir, big);
-	if (pow.shield > 0) { c.save(); c.globalAlpha = 0.28; oval(c, p.x, p.y - 22 - seat / 2, 32 + seat / 3, 34 + seat / 2, "#8ff0ff"); c.globalAlpha = 0.9; oval(c, p.x, p.y - 22 - seat / 2, 32 + seat / 3, 34 + seat / 2); line(c, "#d8f8ff", pow.shield > 1 ? 3.5 : 1.6); c.restore(); }
+	if (pow.shield > 0) { c.save(); c.globalAlpha = 0.28; oval(c, p.x, p.y - 22 - seat / 2, 32 + seat / 3, 34 + seat / 2, "#8ff0ff"); c.globalAlpha = 0.9; oval(c, p.x, p.y - 22 - seat / 2, 32 + seat / 3, 34 + seat / 2); line(c, "#d8f8ff", pow.shield > 1 ? 3.5 : 1.6); c.beginPath(); c.ellipse(p.x, p.y - 22 - seat / 2, 26 + seat / 3, 28 + seat / 2, 0, 3.5, 4.6); line(c, "#fff", 3); for (let i = 0; i < 3; i++) { const a = t * 1.4 + i * 2.1; star4(c, p.x + Math.cos(a) * (32 + seat / 3), p.y - 22 - seat / 2 + Math.sin(a) * (34 + seat / 2), 4.5); } c.restore(); }
 	// what is active and how long it lasts
 	const on = ["star", "fury", "wings", "giant", "freeze"].filter((k) => pow[k] > 0);
 	on.forEach((k, i) => { const x = p.x + (i - (on.length - 1) / 2) * 30, y = p.y - (62 + seat) * big - 12; oval(c, x, y, 12, 12, "rgba(11,27,82,.75)"); c.save(); c.translate(x, y); c.scale(0.55, 0.55); drawPower(c, k, t); c.restore(); c.beginPath(); c.arc(x, y, 12, -1.57, -1.57 + 6.28 * Math.min(1, pow[k] / (POWERS[k][1] * (wears(5) ? 2 : 1)))); line(c, "#8ff0ff", 3); });

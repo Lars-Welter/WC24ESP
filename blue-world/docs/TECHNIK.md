@@ -9,7 +9,9 @@ Reihenfolge als einfache Skripte, sie teilen sich einen Namensraum.
 | --- | --- |
 | `english.js` | alle Texte auf Englisch und die Umschaltung der Sprache |
 | `welt.js`, `welt2.js`, `welt3.js` | Welten, Waffen, Preise und der Baukasten für Teil 1, 2 und 3, dazu Kleidung, Reittiere und Power-ups |
-| `figuren.js`, `figuren2.js`, `figuren3.js` | Zeichnungen: Lars, Blue Blys, Monster, Waffen, Landschaften, Fallen |
+| `malen.js` | Werkzeuge zum Malen: Licht und Schatten, Zwischenspeicher für Bilder, Augen, Fell, Lars |
+| `landschaft.js` | die 30 Landschaften, Himmel, Boden, Höhlen, Innenräume, Luft und Fallen |
+| `figuren.js`, `figuren2.js`, `figuren3.js` | Zeichnungen: Blue Blys, Monster, Bosse, Waffen, Reittiere |
 | `musik.js`, `musik2.js`, `musik3.js` | Lieder als Notentext und die Übersetzung in Töne |
 | `ton.js` | Abspielen von Musik und Geräuschen, Tontest |
 | `regeln2.js`, `regeln3.js` | Regeln für Teil 2 und 3: Tore, Fallen, Power-ups, Reiten, Gegner, Bossangriffe, Laser, Aufwinde |
@@ -67,9 +69,15 @@ einmal dran war.
 
 **Ein Teil für den Baukasten:** Eintrag am Ende von `BLOCKS`. Die Position ist Teil der Levelcodes.
 
+**Eine Zeichnung:** `part(c, name, x0, y0, x1, y1, fn)` aus `malen.js` malt ein Bild einmal, gibt ihm Licht
+und Schatten und nimmt es danach aus dem Zwischenspeicher. Der Name muss alles enthalten, wovon das Bild
+abhängt, zum Beispiel die Farbe. Was sich ständig bewegt, läuft durch `soft`. Beide lassen Licht und
+Schatten weg, wenn `FINE` auf 0 steht. Das ist die einfache Grafik.
+
 **Ein Film:** Die Filme stehen in `FILMS`. Jede Szene hat einen Satz (`say`), eine Mindestlänge in
 Sekunden (`min`), Geräusche (`snd`) und eine Zeichnung `draw(c, t)`. `trip(w)` baut die Reise in eine
-Welt, der Spruch des Bosses steht in `TAUNT`.
+Welt, der Spruch des Bosses steht in `TAUNT`. Eine Sprechblase kommt mit `says` dazu. Sie braucht die Stelle
+über dem Kopf der Figur, den Rest erledigt sie selbst.
 
 **Ein Text:** Er steht auf Deutsch dort, wo er gebraucht wird. Die englische Fassung kommt in
 `english.js` in die Liste `ENGLISH`, links Deutsch, rechts Englisch. Steht etwas Veränderliches darin,
@@ -98,6 +106,6 @@ Eine Prüfsumme erkennt Tippfehler. Buchstaben, die wie Ziffern aussehen, kommen
 nicht vor.
 
 Album, Geheimgänge und eigene Level stehen nicht im Code. Eigene Level liegen unter `blue-world-levels`,
-die Sprache unter `blue-world-lang`.
+die Sprache unter `blue-world-lang`, die gewählte Grafik unter `blue-world-grafik`.
 
 Der Aufruf `window.claude` betrifft nur die Fassung auf claude.ai. Überall sonst wird er übersprungen.

@@ -26,6 +26,13 @@ zurück.
 
 Umschalten geht jederzeit unter „Mehr“ oder in der Pause.
 
+## Feine und einfache Grafik
+
+Das Spiel zeichnet alles mit Licht, Schatten und Stimmung: Sonnenstrahlen, Pollen, Schneeflocken, Glühwürmchen.
+Ältere Geräte kommen dabei vielleicht ins Schwitzen. In der Pause und unter „Hilfe und Ton“ lässt sich deshalb die
+**einfache Grafik** einschalten. Ruckelt es länger als ein paar Sekunden, macht das Spiel es einmal von selbst.
+Deine eigene Wahl hat immer Vorrang.
+
 ## Die Welten
 
 ### Teil 1: Flamm Grudo

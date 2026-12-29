@@ -9,7 +9,9 @@ they share one namespace. The texts in the code are German, the comments are Eng
 | --- | --- |
 | `english.js` | all texts in English and the change of language |
 | `welt.js`, `welt2.js`, `welt3.js` | worlds, weapons, prices and the level parts for parts 1, 2 and 3, also clothes, mounts and power-ups |
-| `figuren.js`, `figuren2.js`, `figuren3.js` | drawings: Lars, Blue Blys, monsters, weapons, landscapes, traps |
+| `malen.js` | painting tools: light and shadow, a store for pictures, eyes, fur, Lars |
+| `landschaft.js` | the 30 landscapes, sky, ground, caves, rooms, air and traps |
+| `figuren.js`, `figuren2.js`, `figuren3.js` | drawings: Blue Blys, monsters, bosses, weapons, mounts |
 | `musik.js`, `musik2.js`, `musik3.js` | songs as note text and their translation into sounds |
 | `ton.js` | playing music and sounds, sound test |
 | `regeln2.js`, `regeln3.js` | rules for parts 2 and 3: gates, traps, power-ups, riding, enemies, boss attacks, lasers, updraughts |
@@ -63,9 +65,15 @@ and `PET_ART`, fairies in `FAIRIES`.
 
 **A part for the level builder:** an entry at the end of `BLOCKS`. The position is part of the level codes.
 
+**A drawing:** `part(c, name, x0, y0, x1, y1, fn)` in `malen.js` paints a picture once, gives it light and
+shadow and takes it from the store after that. The name has to hold everything the picture depends on, the
+colour for example. Whatever moves all the time goes through `soft`. Both leave out light and shadow when
+`FINE` is 0. Those are the simple graphics.
+
 **A film:** the films are in `FILMS`. Every scene has a sentence (`say`), a minimum length in seconds
 (`min`), sounds (`snd`) and a drawing `draw(c, t)`. `trip(w)` builds the trip to a world, the line of its boss
-is in `TAUNT`.
+is in `TAUNT`. A speech bubble is added with `says`. It needs the spot above the head of the figure and does the
+rest by itself.
 
 **A text:** write it in German where it is needed. The English version goes into the list `ENGLISH` in
 `english.js`, German on the left, English on the right. Anything that changes gets a bracket: `{n}`, `{m}` and
@@ -93,6 +101,7 @@ characters in part 1, 24 in part 2 and 28 as soon as part 3, houses or another d
 finds typing errors. Letters that look like digits do not occur.
 
 Album, secret passages and your own levels are not in the code. Your own levels are stored under
-`blue-world-levels`, the language under `blue-world-lang`.
+`blue-world-levels`, the language under `blue-world-lang`, the chosen graphics under
+`blue-world-grafik`.
 
 The call `window.claude` only concerns the version on claude.ai. Everywhere else it is skipped.

@@ -112,6 +112,8 @@ Prices and special features are in the [player's guide](docs/GUIDE.en.md#weapons
 - **Level builder:** build your own levels from 32 parts and send them as a link
 - **Films** at the beginning and after levels 100, 200 and 300, plus a short trip before every new
   world. The **cinema** shows the big films again
+- **30 landscapes** with sunbeams, pollen, snow and fireflies, and simple graphics for older
+  devices
 - **Album** with 99 cards and three **mini games** at the fairground
 - Secret passages in almost every level and trapdoors that lead into eleven different rooms, from the
   monster cellar to the secret bunny party

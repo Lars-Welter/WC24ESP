@@ -25,6 +25,13 @@ The flags are checkpoints. After losing you go on from there, and Lars gets one 
 
 You can change it at any time under “More” or in the pause menu.
 
+## Rich and simple graphics
+
+The game draws everything with light, shadow and atmosphere: sunbeams, pollen, snowflakes, fireflies. Older
+devices may break into a sweat. That is why you can turn on the **simple graphics** in the pause menu and under
+“Help and Sound”. If the game stutters for more than a few seconds, it does so once by itself. Your own choice always
+comes first.
+
 ## The worlds
 
 ### Part 1: Flamm Grudo

@@ -112,6 +112,8 @@ Preise und Besonderheiten stehen in der [Spielanleitung](docs/ANLEITUNG.md#waffe
 - **Baukasten:** eigene Level aus 32 Teilen bauen und als Link verschicken
 - **Filme** am Anfang und nach Level 100, 200 und 300, dazu eine kurze Reise vor jeder neuen Welt.
   Im **Kino** kann man die großen Filme noch einmal ansehen
+- **30 Landschaften** mit Sonnenstrahlen, Pollen, Schnee und Glühwürmchen, für ältere
+  Geräte auch als einfache Grafik
 - **Album** mit 99 Karten und drei **Minispiele** auf der Festwiese
 - Geheimgänge in fast jedem Level und Falltüren, die in elf verschiedene Räume führen, vom
   Monsterkeller bis zur geheimen Hasenparty

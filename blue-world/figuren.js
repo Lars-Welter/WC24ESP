@@ -34,67 +34,9 @@ function line(c, color, w) {
 // Weapons are drawn pointing up, held at (0, 0).
 // pull: how far a bow or slingshot is drawn.
 function drawWeapon(c, k, pull = 0) {
-	const blade = (w, h, a, b) => {
-		path(c, [-w, -6, -w, -h + w * 1.6, 0, -h, w, -h + w * 1.6, w, -6]);
-		c.fillStyle = a; c.fill();
-		path(c, [0, -6, 0, -h, w, -h + w * 1.6, w, -6]);
-		c.fillStyle = b; c.fill();
-		path(c, [-w, -6, -w, -h + w * 1.6, 0, -h, w, -h + w * 1.6, w, -6]);
-		line(c, INK, 1.6);
-	};
-	const hilt = (col, w = 8) => {
-		box(c, -2.2, -5, 4.4, 12, 2, "#6b3f1f");
-		box(c, -w, -8, w * 2, 4.5, 2, col); line(c, INK, 1.2);
-	};
-	const pole = (h, col) => { box(c, -2, -h, 4, h + 14, 2, col); line(c, INK, 1.2); };
-	if (ARMS[k]) { ARMS[k](c, pull); return; }
-	switch (k) {
-		case 0: blade(3.5, 34, "#d59a5b", "#b0743a"); hilt("#8a5527", 7); break;
-		case 1: blade(4, 37, "#ffb27a", "#d9773c"); hilt("#ffd76a"); break;
-		case 2: {
-			for (const [col, w] of [[INK, 7], ["#a5652f", 4]]) { path(c, [0, 9, 0, -7, -5, -12, -6, -19], false); line(c, col, w); path(c, [0, -7, 5, -12, 6, -19], false); line(c, col, w); }
-			const y = -18, bx = -pull;
-			path(c, [-6, y, bx, y + 1, 6, y], false); line(c, "#e8552e", 2);
-			if (pull || pull === 0) { oval(c, bx, y - 1, 5, 5, "#45c4ff"); line(c, INK, 1.3); oval(c, bx - 1.5, y - 2.5, 1.6, 1.6, "#fff"); }
-			break;
-		}
-		case 3: blade(4.5, 41, "#e9fbff", "#8fdcff"); hilt("#2f6fe8"); break;
-		case 4:
-			pole(48, "#7b4a26");
-			path(c, [-6, -46, 0, -66, 6, -46, 0, -40]); c.fillStyle = "#bff0ff"; c.fill(); line(c, INK, 1.6);
-			break;
-		case 5:
-			pole(32, "#3b62d6");
-			c.beginPath(); c.arc(0, -40, 9, 0.6, 5.2); line(c, INK, 7);
-			c.beginPath(); c.arc(0, -40, 9, 0.6, 5.2); line(c, "#6fe0ff", 4);
-			oval(c, 0, -40, 4.5, 4.5, "#fff");
-			break;
-		case 6:
-			pole(30, "#6b3f1f");
-			box(c, -14, -46, 28, 18, 4, "#9fb4d8"); line(c, INK, 1.8);
-			box(c, -14, -37, 28, 9, 4, "#6f88b8");
-			path(c, [2, -45, -4, -37, 1, -37, -2, -30, 6, -39, 1, -39, 5, -45]); c.fillStyle = "#ffe45c"; c.fill();
-			break;
-		case 7: {
-			// the grip sits at (0, 0), the belly points forward
-			const bow = () => { c.beginPath(); c.moveTo(-13, -29); c.quadraticCurveTo(-7, -27, -4, -20); c.quadraticCurveTo(2, -9, 0, 0); c.quadraticCurveTo(2, 9, -4, 20); c.quadraticCurveTo(-7, 27, -13, 29); };
-			path(c, [-12, -28, -11 - pull * 0.6, 0, -12, 28], false); line(c, "#7f92dc", 1.4);
-			bow(); line(c, INK, 7); bow(); line(c, "#8a7bff", 4);
-			box(c, -2.5, -6, 5, 12, 2, "#4a3bb8");
-			if (pull) { path(c, [-11 - pull * 0.6, 0, 9, 0], false); line(c, INK, 2); star(c, 11, 0, 7, "#fff"); line(c, "#3b7bff", 1.4); }
-			break;
-		}
-		case 8:
-			blade(6, 47, "#ffffff", "#74c9ff"); hilt("#fff", 10);
-			oval(c, 0, -6, 3, 3, "#1d4fd8");
-			break;
-		default:
-			path(c, [-5, -6, -8, -20, -4, -30, -7, -42, 2, -56, 8, -42, 5, -30, 8, -20, 5, -6]);
-			c.fillStyle = "#1e7bff"; c.fill(); line(c, INK, 1.8);
-			path(c, [-1, -8, -3, -20, 0, -30, -2, -40, 2, -50, 3, -40, 2, -30, 4, -20, 2, -8]); c.fillStyle = "#c8f6ff"; c.fill();
-			hilt("#ffc933", 11);
-			oval(c, 0, -6, 3.2, 3.2, "#ff5a2a");
-	}
+	const g = GLOWS[k]; if (g) halo(c, "waffe" + k, g[0], g[1], g[2], g[3]);
+	if (k === 2 || k === 7 || k === 15) BOWS[k](c, pull); // these change with the string
+	else part(c, "waffe" + k, -32, -92, 32, 20, (p) => (ARMS[k] || ARMS[9])(p), 1.4);
 }
 
 function star(c, x, y, r, fill) {
@@ -148,115 +90,7 @@ function pose(w, q, step, t) {
 }
 
 // o: run (phase), air, vy, swing (0..1 or -1), weapon, armor, fit (clothes), ride, t
-function drawLars(c, o) {
-	const run = o.run || 0, air = o.air, t = o.t || 0, w = o.weapon || 0, q = o.swing >= 0 ? o.swing : -1;
-	const step = run && !air ? Math.sin(run) : 0, rise = air && (o.vy || 0) < 0;
-	const bob = air ? 0 : run ? -Math.abs(Math.cos(run)) * 1.8 : Math.sin(t * 2.6) * 0.5;
-	const H = FITS[o.fit || 0], P = pose(w, q, step, t), glove = "#8a5228", sleeve = H.shirt;
-	c.save();
-	c.lineJoin = c.lineCap = "round";
-	c.scale(1, 1.02);
-	if (run || air) { c.translate(0, -16); c.rotate(air ? 0.03 : 0.08); c.translate(0, 16); }
-
-	// cape
-	const blow = (run ? 9 : 0) + (air ? 6 : 0) + Math.sin(t * (run ? 9 : 2.2)) * (run ? 2.4 : 1.2), lift = air ? (rise ? -2 : 12) : run ? 5 : 0;
-	const cape = () => {
-		c.beginPath(); c.moveTo(3, -35 + bob); c.quadraticCurveTo(-9 - blow * 0.5, -34 + bob, -11 - blow, -21 - lift * 0.6);
-		c.quadraticCurveTo(-12 - blow, -12 - lift, -16 - blow, -5 - lift);
-		c.quadraticCurveTo(-10 - blow * 0.7, -7 - lift * 0.8, -7 - blow * 0.5, -4 - lift * 0.7); c.quadraticCurveTo(-3, -6 - lift * 0.4, 2, -11); c.closePath();
-	};
-	cape(); c.fillStyle = H.cape; c.fill();
-	c.save(); c.clip(); c.beginPath(); c.moveTo(-1, -34); c.quadraticCurveTo(-5 - blow * 0.4, -20, -7 - blow * 0.5, -2 - lift * 0.7); c.lineTo(6, 0); c.lineTo(6, -34); c.closePath(); c.fillStyle = H.capeIn; c.fill(); c.restore();
-	cape(); line(c, INK, 1.6);
-
-	// far arm: swings against the legs, or helps to hold the weapon
-	const free = !P.other;
-	const far = P.other || (air ? [-9, rise ? -20 : -32] : run ? [-2 - step * 9, -20 - Math.abs(step) * 2.5] : [-7, -17]);
-	if (free) { limb(c, -3, -30 + bob, far[0], far[1] + bob, 7.6, -0.9, 5, H.shade); oval(c, far[0], far[1] + bob, 3.4, 3.4, "#6b3d1c"); line(c, INK, 1.4); }
-
-	// legs with knees
-	for (const k of [-1, 1]) {
-		const ph = run + (k > 0 ? 0 : Math.PI);
-		let fx = k * 4.2 + 0.5, fy = -4, tilt = 0;
-		if (o.ride) { fx = k > 0 ? 10 : 6; fy = -6; tilt = -0.15; } else if (air) { [fx, fy, tilt] = rise ? (k > 0 ? [8, -11, 0.1] : [-7, -5, 0.7]) : k > 0 ? [8, -5, -0.25] : [-5, -4, 0.3]; }
-		else if (run) { fx = Math.sin(ph) * 11; const up = Math.max(0, Math.cos(ph)); fy = -4 - up * 6.5; tilt = fx < -2 ? 0.55 : fx > 5 ? -0.25 : 0.1; }
-		limb(c, k * 2.6, -18 + bob * 0.6, fx, fy - 1, 7.6, -0.9, 5.4, k < 0 ? H.legs[0] : H.legs[1]);
-		c.save(); c.translate(fx, fy); c.rotate(tilt);
-		c.beginPath(); c.moveTo(-3.6, -3.6); c.lineTo(3, -3.6); c.quadraticCurveTo(3.4, -1.2, 5.8, -0.6); c.quadraticCurveTo(8.6, 0.2, 8, 4); c.lineTo(-3.8, 4); c.closePath();
-		c.fillStyle = k < 0 ? "#643616" : "#8a4f24"; c.fill(); line(c, INK, 1.5);
-		box(c, -4.4, -5.4, 8, 3, 1.4, k < 0 ? "#b98a4e" : "#e0b06a"); line(c, INK, 1.2);
-		c.restore();
-	}
-	c.translate(0, bob);
-
-	// tunic with skirt, belt and collar
-	const tunic = () => {
-		c.beginPath(); c.moveTo(-6.5, -34); c.quadraticCurveTo(1, -36, 7, -33.5); c.quadraticCurveTo(9.5, -27, 7.6, -20);
-		c.lineTo(9.6 + step, -14.8); c.quadraticCurveTo(1, -12, -8.8 + step, -14.8); c.lineTo(-7, -20); c.quadraticCurveTo(-9, -28, -6.5, -34); c.closePath();
-	};
-	tunic(); c.fillStyle = H.shirt; c.fill();
-	c.save(); c.clip();
-	c.fillStyle = H.shade; c.beginPath(); c.moveTo(-12, -36); c.lineTo(-3, -36); c.quadraticCurveTo(-5, -24, -2, -8); c.lineTo(-14, -8); c.closePath(); c.fill();
-	c.fillStyle = H.band; c.beginPath(); c.moveTo(-12, -16.6); c.quadraticCurveTo(1, -13.8, 13, -16.6); c.lineTo(13, -8); c.lineTo(-12, -8); c.closePath(); c.fill();
-	if (o.armor) {
-		const [m, hi, lo] = [, ["#b87c45", "#dba66c", "#8c5a2c"], ["#a9e4ff", "#f0fcff", "#6fb9e6"], ["#8d8bff", "#d3d6ff", "#5f5bd6"], ["#3fb58a", "#a8f0cc", "#24805e"], ["#ffc24a", "#fff0b0", "#c98a1a"], ["#5fd0ff", "#ffffff", "#2f8fe0"]][o.armor];
-		c.fillStyle = m; c.fillRect(-12, -33, 26, 12.5);
-		c.fillStyle = lo; c.fillRect(-12, -33, 7.5, 12.5);
-		path(c, [2, -33, 7, -33, 4.5, -21, 0, -21]); c.fillStyle = hi; c.fill();
-	}
-	c.fillStyle = "#7a451f"; c.fillRect(-12, -21.5, 26, 4);
-	c.restore();
-	tunic(); line(c, INK, 1.6);
-	box(c, 0.5, -22.5, 6, 5.6, 1.5, HERO.belt); line(c, INK, 1.2);
-	if (P.back) held(c, P, w);
-
-	// head: neck, ear, face, hair
-	c.save();
-	c.translate(2, -45.6); c.rotate(run ? -0.04 : air ? (rise ? -0.1 : 0.08) : Math.sin(t * 1.3) * 0.02);
-	const tail = Math.sin(t * 8) * 1.6, wind = run ? 5 : air ? 3 : 0;
-	for (const [dy, len] of [[0, 9], [2.5, 7]]) { c.beginPath(); c.moveTo(-9.5, -2); c.quadraticCurveTo(-13 - wind * 0.4, -4 + dy, -10 - len - wind, 1 + dy * 2 + tail - wind * 0.5); line(c, INK, 5); c.beginPath(); c.moveTo(-9.5, -2); c.quadraticCurveTo(-13 - wind * 0.4, -4 + dy, -10 - len - wind, 1 + dy * 2 + tail - wind * 0.5); line(c, H.band, 2.6); }
-	const face = () => { c.beginPath(); c.moveTo(-9, -8); c.quadraticCurveTo(10, -14, 11, -2.5); c.quadraticCurveTo(13.2, 0.6, 11, 2.2); c.quadraticCurveTo(10.6, 8, 4, 9.8); c.quadraticCurveTo(-6, 10.4, -9, 2); c.closePath(); };
-	const curve = (p, w, col) => { c.beginPath(); c.moveTo(p[0], p[1]); c.quadraticCurveTo(p[2], p[3], p[4], p[5]); line(c, col, w); };
-	// back of the hair
-	c.beginPath(); c.moveTo(-4, 6); c.quadraticCurveTo(-9, 7, -13, 4.5); c.quadraticCurveTo(-10.5, 2.5, -10.8, 0.5); c.quadraticCurveTo(-13, 0.5, -15, -2); c.quadraticCurveTo(-12, -3, -11.5, -6);
-	c.quadraticCurveTo(-13, -8, -13.5, -11.5); c.quadraticCurveTo(-9.5, -10.5, -8, -12.5); c.quadraticCurveTo(-7, -17, -10, -20); c.quadraticCurveTo(-3, -18.5, 0, -16.5); c.quadraticCurveTo(3, -18.5, 3, -21);
-	c.quadraticCurveTo(7.5, -18, 8.5, -14); c.quadraticCurveTo(11, -14, 13, -15); c.quadraticCurveTo(13, -9, 10.5, -5); c.lineTo(0, 0); c.closePath();
-	c.fillStyle = HERO.hair; c.fill(); line(c, INK, 1.6);
-	curve([-6, -13, 0, -15.5, 6, -13.5], 2.6, "#9c6236");
-	face(); c.fillStyle = HERO.skin; c.fill();
-	c.save(); c.clip(); oval(c, -7.5, 6, 7, 9, "#e9b186"); oval(c, 1, 5.2, 2.4, 1.5, "#f7a58c"); oval(c, 10.4, 4.8, 1.8, 1.4, "#f7a58c"); c.restore();
-	face(); line(c, INK, 1.6);
-	const blink = t % 3.7 < 0.12;
-	for (const [x, r] of [[2.8, 2.5], [8.4, 2]]) {
-		if (blink) { path(c, [x - r, 0.8, x + r, 0.8], false); line(c, INK, 1.4); continue; }
-		oval(c, x, 0.4, r, 3.5, "#fff"); line(c, INK, 1); oval(c, x + 0.5, 0.8, r * 0.7, 2.7, "#1d56c8"); oval(c, x + 0.6, 1.2, r * 0.38, 1.6, INK); oval(c, x, -0.6, 0.75, 0.95, "#fff");
-	}
-	const brow = q >= 0 ? 1.1 : 0;
-	path(c, [0.2, -4.1 - brow * 0.3, 4.8, -4.1 + brow], false); line(c, "#4a2810", 1.6); path(c, [7.2, -3.9 + brow, 10, -4.3 - brow * 0.3], false); line(c, "#4a2810", 1.5);
-	if (q >= 0) { oval(c, 6.4, 6, 1.8, 1.4, "#8a2c26"); line(c, INK, 1); } else curve([4.2, 5.6, 6.6, 7.6, 8.8, 5.4], 1.3, INK);
-	// headband, then the fringe that falls over it
-	curve([-10.4, -5, 1, -9.8, 11, -6.6], 5.6, INK); curve([-10.4, -5, 1, -9.8, 11, -6.6], 3.2, H.band);
-	c.beginPath(); c.moveTo(-6, -12.5); c.quadraticCurveTo(-4, -7, -6.5, -2.5); c.quadraticCurveTo(-1.5, -4.5, -0.5, -8.5); c.quadraticCurveTo(0.8, -6, 0.2, -3.4); c.quadraticCurveTo(4.6, -5.5, 5, -9.4); c.quadraticCurveTo(6.6, -8, 6.6, -6); c.quadraticCurveTo(10, -9, 8.5, -13.5); c.closePath();
-	c.fillStyle = HERO.hair; c.fill(); 
-	c.beginPath(); c.moveTo(-5.4, -10.5); c.quadraticCurveTo(-4.6, -6, -6.5, -2.5); c.quadraticCurveTo(-1.5, -4.5, -0.5, -8.5); c.quadraticCurveTo(0.8, -6, 0.2, -3.4); c.quadraticCurveTo(4.6, -5.5, 5, -9.4); c.quadraticCurveTo(6.6, -8, 6.6, -6); c.quadraticCurveTo(8.8, -8, 8.8, -11); line(c, INK, 1.4);
-	oval(c, -5.6, 2.4, 2.3, 3, HERO.skin); line(c, INK, 1.3);
-	if (H.hat) H.hat(c);
-	c.restore();
-
-	// scarf over the collar
-	c.beginPath(); c.moveTo(-6, -35); c.quadraticCurveTo(2, -31, 9, -35); line(c, INK, 6); c.beginPath(); c.moveTo(-6, -35); c.quadraticCurveTo(2, -31, 9, -35); line(c, H.scarf, 3.4);
-
-	// the hand that helps comes from behind, the weapon arm lies on top
-	if (!free) { limb(c, 5, -30, P.other[0], P.other[1], 8, 0.8, 4.6, H.shade); oval(c, P.other[0], P.other[1], 3.4, 3.4, "#6b3d1c"); line(c, INK, 1.4); }
-	if (!P.back) held(c, P, w);
-	limb(c, SHOULDER[0] - 3, SHOULDER[1] + 0.5, P.hand[0], P.hand[1], 8.4, 0.9, 5.4, sleeve);
-	c.save(); c.translate(SHOULDER[0] - 3, SHOULDER[1]);
-	c.beginPath(); c.ellipse(-0.5, 0, 5, 4.2, 0, 0, 7); c.fillStyle = ["#e9f1ff", "#c98f55", "#d3f4ff", "#a9a8ff", "#7fe0b4", "#ffd97a", "#c8f4ff"][o.armor || 0]; c.fill(); line(c, INK, 1.4); c.restore();
-	c.save(); c.translate(P.hand[0], P.hand[1]); c.rotate(P.a);
-	box(c, -3.9, -3.6, 7.8, 7.2, 3, glove); line(c, INK, 1.4); path(c, [-1.6, -1.2, 3, -1.2], false); line(c, "#5c3315", 0.9); path(c, [-1.6, 1.2, 3, 1.2], false); line(c, "#5c3315", 0.9);
-	c.restore();
-	c.restore();
-}
+function drawLars(c, o) { soft(c, -62, -132, 98, 14, (p) => lars(p, o), 2); }
 function held(c, P, w) {
 	if (w < 0) return;
 	c.save(); c.translate(P.hand[0], P.hand[1]); c.rotate(P.a); c.translate(0, P.slide || 0);
@@ -268,118 +102,119 @@ function held(c, P, w) {
 
 // A Blue Bly: a round blue rabbit with long ears.
 function drawBly(c, t, col = "#2d9bff", mood = 0) {
-	const sq = 1 + Math.sin(t * 5) * 0.04;
-	c.save();
-	c.scale(1 / sq, sq);
-	oval(c, -6, -1.5, 6, 3.4, col); line(c, INK, 1.6); oval(c, 6, -1.5, 6, 3.4, col); line(c, INK, 1.6);
+	const sq = 1 + Math.sin(t * 5) * 0.03, trait = TRAITS[col] || "", laugh = mood > 0 && (t + col.charCodeAt(2) * 0.37) % 4.6 < 0.7;
+	const face = laugh ? "laugh" : blinks(t, col.charCodeAt(3)) ? "blink" : mood < 0 ? "sad" : "calm";
+	c.save(); c.scale(1 / sq, sq);
+	part(c, "blyL" + col, -21, -14, 15, 4, (p) => {
+		fluff(p, -14, -7.5, 4.6, 4.6, 9, 0.2, lt(col, 0.6), INK, 1.4, 3);
+		for (const k of [-1, 1]) { ball(p, k * 6.6, -1.9, 6.4, 3.9, col, INK, 1.6); for (const x of [-1.6, 1.2]) cur(p, [k * 7 + x + k * 1.6, 1.2, k * 7 + x + k * 1.6, 0.2, k * 7 + x + k * 1.2, -0.9], dk(col, 0.45), 0.8); }
+	});
 	for (const k of [-1, 1]) {
-		c.save(); c.translate(k * 5.5, -24); c.rotate(k * (0.22 + Math.sin(t * 4 + k) * 0.08) + (mood < 0 && k > 0 ? 0.75 : 0));
-		oval(c, 0, -11, 4.6, 13, col); line(c, INK, 1.7); oval(c, 0, -10.5, 2.1, 9, "#ffb3d1"); c.restore();
+		c.save(); c.translate(k * 5.6, -24); c.rotate(k * (0.2 + Math.sin(t * 4 + k) * 0.08) + (mood < 0 ? k * (k > 0 ? 0.85 : 0.35) : 0)); c.scale(k, 1);
+		part(c, "blyE" + col, -8, -30, 8, 5, (p) => {
+			const ear = (s) => { p.beginPath(); p.moveTo(-3.6 * s, 2); p.bezierCurveTo(-7.8 * s, -9, -5 * s, -25, 0.6 * s, -26 * s - (1 - s) * 5); p.bezierCurveTo(5.4 * s, -24, 7.2 * s, -9, 3.6 * s, 2); p.closePath(); };
+			ear(1); p.fillStyle = col; p.fill(); line(p, INK, 1.7); ear(0.55); p.fillStyle = "#ffb8d6"; p.fill(); for (const x of [-1.6, 0, 1.6]) cur(p, [x, 1, x * 1.5, -2.6, x * 1.2, x ? -5 : -7], "#fff", 0.8);
+		}); c.restore();
 	}
-	oval(c, 0, -14, 14, 13, col);
-	c.save(); c.clip(); oval(c, -5, -20, 14, 13, "rgba(255,255,255,.28)"); oval(c, 0, -3, 9, 7, "#d6f3ff"); c.restore();
-	oval(c, 0, -14, 14, 13); line(c, INK, 1.8);
-	for (const k of [-1, 1]) {
-		oval(c, k * 5, -17, 3.8, 4.4, "#fff"); line(c, INK, 1.2);
-		oval(c, k * 5 + 0.8, -16.5, 1.8, 2.4, INK);
-		oval(c, k * 9, -11, 2, 1.3, "#ff9ec2");
-	}
-	if (mood >= 0) { box(c, -2.2, -9, 4.4, 4, 1, "#fff"); line(c, INK, 0.9); }
-	c.beginPath();
-	if (mood < 0) c.arc(0, -7, 3, 3.6, 5.8); else c.arc(0, -11.5, 3.4, 0.3, 2.8);
-	line(c, INK, 1.6);
+	part(c, "blyB" + col + face, -21, -34, 21, 5, (p) => {
+		bunny(p); p.fillStyle = col; p.fill(); line(p, INK, 1.7);
+		clipTo(p, () => bunny(p), () => {
+			fluff(p, 0, -1.6, 9.4, 6.6, 15, 0.12, "#e9f8ff", null, 0, 7); hairs(p, [-4, -2.2, 0, -3.8, 4, -2.2], "#a9cfee", 1.1); hairs(p, [-11.4, -19, -12, -14.6, 11.2, -19, 12, -14.6, -9, -23.4, 9.2, -23.4], dk(col, 0.22), 1.1, 0.7);
+			if (trait === "spots") for (const [x, y, r] of [[-7.6, -25, 3.2], [9.6, -23.6, 2.6], [12.6, -7.6, 2.8]]) oval(p, x, y, r, r * 0.8, dk(col, 0.2));
+			for (const k of [-1, 1]) oval(p, k * 9.8, -10.6, 3, 1.9, "#ff93bd");
+		});
+		form(p, [-3.6, -25, -3.6, -29.6, -5.4, -31, -1.4, -31, -0.4, -28.4, 0.4, -32.4, 3, -33, 2.4, -29.4, 3, -28.4, 5, -30, 6, -29.4, 4.6, -26.4, 3.4, -25], lt(col, 0.18), INK, 1.2); oval(p, 0, -24.6, 4, 1.9, col);
+		if (face === "laugh") for (const k of [-1, 1]) lid(p, k * 5.1, -15.2, 3.2, true); else if (face === "blink") for (const k of [-1, 1]) lid(p, k * 5.1, -16, 3, false);
+		else for (const k of [-1, 1]) eye(p, k * 5.2, -16.2, 4.3, 5.1, "#5b5cf0", k * -0.4);
+		if (trait === "lash" && face !== "laugh") for (const k of [-1, 1]) for (const [a, b] of [[8.4, -20], [9.4, -18.2]]) cur(p, [k * a, b, k * (a + 0.9), b - 0.5, k * (a + 1.6), b - 1.5], INK, 0.9);
+		if (face === "sad") { for (const k of [-1, 1]) cur(p, [k * 7.6, -21.8, k * 5, -23.6, k * 2.4, -23.8], INK, 1.1); form(p, [9, -12.4, 7.2, -9.4, 9, -8.6, 10.8, -9.4, 9, -12.4], "#c8f2ff", "#3b8fe0", 0.7); }
+		for (const k of [-1, 1]) for (const q of [0, 1]) cur(p, [k * 11.6, -11.6 + q * 1.9, k * 14.4, -12.4 + q * 2.6, k * 17, -12 + q * 3.8], INK, 0.5);
+		form(p, [-1.7, -12, 0, -12.9, 1.7, -12, 1, -10.3, 0, -10, -1, -10.3, -1.7, -12], "#ff6f9f", INK, 0.7);
+		if (face === "sad") cur(p, [-2.4, -6.8, 0, -9.4, 2.4, -6.8], INK, 1.2);
+		else if (face === "laugh") { form(p, [-3.4, -9.2, 0, -8.2, 3.4, -9.2, 2.8, -4.4, 0, -4.2, -2.8, -4.4, -3.4, -9.2], "#8a2440", INK, 1); oval(p, 0, -5.4, 1.7, 1, "#ff8aa8"); box(p, -1.6, -8.9, 3.2, 1.8, 0.6, "#fff"); }
+		else { const g = trait === "gap" || trait === "spots" ? 0.5 : 0; for (const k of [-1, 1]) { box(p, k < 0 ? -1.7 - g : g, -8.4, 1.7, 2.4, 0.6, "#fff"); line(p, INK, 0.6); } for (const k of [-1, 1]) cur(p, [0, -10.2, k * 0.6, -8.2, k * 2.2, -8.1, k * 3.9, -8.2, k * 4.2, -10.2], INK, 1.1); }
+		if (trait === "gap" || trait === "spots") for (const k of [-1, 1]) for (const [x, y] of [[8.4, -12.6], [10, -13], [9.4, -11.2]]) oval(p, k * x, y, 0.42, 0.38, dk(col, 0.5));
+		if (trait === "flower") petals(p, 9.6, -26, 4.4, 6, col === "#c9a0ff" ? "#fff" : "#ffd0e4", "#ffc933", INK, 0.8);
+		if (trait === "scarf") { const f = "#ff6a7e"; form(p, [6, -3, 11, -4, 12.6, 0, 11.8, 3.6, 9, 4.2, 6.8, 3.4, 7.2, 0, 6, -3], f, INK, 1); cur(p, [6.8, 1.4, 9, 2, 12, 1.2], "#fff", 1); form(p, [-12.4, -7, 0, -0.8, 12.4, -7, 13.6, -4.8, 12, -2.8, 0, 3.6, -12, -2.8, -13.6, -4.8, -12.4, -7], f, INK, 1.2); for (let x = -9; x < 10; x += 3) cur(p, [x, -4.4 + (81 - x * x) * 0.03, x + 0.6, -3 + (81 - x * x) * 0.03, x, -0.8 + (81 - x * x) * 0.025], "#d9405a", 0.7); }
+	});
 	c.restore();
 }
 
 // Flame-shaped body, w wide and h high, with licking tips.
 function flameBody(c, w, h, t, cols) {
-	const layer = (k, col) => {
-		const a = w * 0.5 * k, b = h * k, f = (i) => Math.sin(t * 7 + i * 1.9) * w * 0.05;
-		c.beginPath();
-		c.moveTo(0, 0);
-		c.bezierCurveTo(-a * 1.25, 0, -a * 1.3, -b * 0.42, -a * 0.86, -b * 0.62);
-		c.quadraticCurveTo(-a * 0.9, -b * 0.78, -a * 0.72 + f(1), -b * 0.92);
-		c.quadraticCurveTo(-a * 0.42, -b * 0.82, -a * 0.34, -b * 0.76);
-		c.quadraticCurveTo(-a * 0.18, -b * 0.98, f(2), -b * 1.12);
-		c.quadraticCurveTo(a * 0.3, -b * 0.95, a * 0.32, -b * 0.76);
-		c.quadraticCurveTo(a * 0.5, -b * 0.8, a * 0.74 + f(3), -b * 0.94);
-		c.quadraticCurveTo(a * 0.9, -b * 0.78, a * 0.86, -b * 0.62);
-		c.bezierCurveTo(a * 1.3, -b * 0.42, a * 1.25, 0, 0, 0);
-		c.closePath();
-		c.fillStyle = col; c.fill();
-	};
-	layer(1, cols[0]);
-	line(c, cols[3] || "#5a0f12", Math.max(1.6, w * 0.035));
-	layer(0.78, cols[1]);
-	layer(0.5, cols[2]);
+	if (w > 60) { flameNow(c, w, h, t * 7, cols); return; } // guardians: large, but only one at a time
+	const W = Math.max(8, Math.round(w / 4) * 4), H = Math.max(8, Math.round(h / 4) * 4), n = Math.floor((((t * 7) % TAU) + TAU) % TAU / TAU * 12);
+	c.save(); c.scale(w / W, h / H); part(c, "fire" + W + "," + H + cols[0] + cols[1] + n, -W * 0.72, -H * 1.24, W * 0.72, 3, (p) => flameNow(p, W, H, (n / 12) * TAU, cols), 0); c.restore();
 }
 const FIRE = ["#f0431a", "#ff8a1f", "#ffd84a"];
 const HOT = ["#d81f3c", "#ff5a2a", "#ffb53a"];
 const SMOKE = ["#6d4a86", "#a062a0", "#ff9a5a"];
 
-function angryEyes(c, x, y, r, dx = 0) {
-	for (const k of [-1, 1]) {
-		c.beginPath(); c.ellipse(k * x, y, r, r * 1.05, 0, 0, 7); c.fillStyle = "#fff8d8"; c.fill();
-		line(c, "#5a0f12", r * 0.25);
-		oval(c, k * x + dx * r * 0.35, y + r * 0.15, r * 0.42, r * 0.55, "#3a0610");
-		c.beginPath(); c.moveTo(k * (x + r * 1.2), y - r * 1.5); c.lineTo(k * (x - r * 0.9), y - r * 0.55);
-		line(c, "#5a0f12", r * 0.55);
-	}
-}
 
 function drawEnemy(c, e, t) {
-	const d = e.dir || 1;
+	const d = e.dir || 1, m = temper(e, t);
 	if (FOES2[e.type]) { c.scale(d * (e.captain ? 1.25 : 1), e.captain ? 1.25 : 1); FOES2[e.type](c, e, t); return; }
+	c.scale(d, 1);
 	switch (e.type) {
 		case "glut": {
 			const q = Math.sin(t * 10 + e.id) * 2;
-			box(c, -10, -5 + Math.max(0, q), 8, 5, 2, "#5a0f12"); box(c, 2, -5 + Math.max(0, -q), 8, 5, 2, "#5a0f12");
-			c.translate(0, -3); flameBody(c, 26, 27, t + e.id, FIRE); angryEyes(c, 5, -12, 3.6, d);
-			break;
+			halo(c, "glut", 0, -14, 26, "255,190,90");
+			for (const [x, y] of [[-6, Math.max(0, q)], [6, Math.max(0, -q)]]) part(at0(c, x, -y), "glutF", -7, -8, 8, 3, (p) => { ball(p, 0.6, -2.4, 5.2, 3.4, "#8a2418", RED, 1.3); oval(p, -0.6, -3.8, 1.8, 0.8, "#e0704a"); }, 1.4), c.restore();
+			c.save(); c.translate(0, -3); flameBody(c, 26, 27, t + e.id, FIRE); c.restore();
+			for (const k of [-1, 1]) { const y = Math.sin(t * 6 + e.id + k) * 2; rope(c, [k * 10, -9, k * 14, -10, k * 15.4, -14 + y], "#ff8a1f", 2.4, RED, 2.2); }
+			part(c, "glut" + m, -12, -22, 12, 0, (p) => {
+				foeEyes(p, m, [[-3.6, -12.6, 3.3, 3.9], [4.6, -12.6, 3.3, 3.9]], "#d8501a", RED, 1.5);
+				form(p, [-3, -7.4, 0.5, -8.6, 4, -7.4, 0.5, -2.8, -3, -7.4], "#7a1a2a", RED, 0.8); fangs(p, [-1, -7.7, 2.2, -7.7], 0.62, RED); for (const x of [-7.4, 8.2]) oval(p, x, -8.4, 1.8, 1.1, "#ff6a5a");
+			}, 0); break;
 		}
 		case "frog": {
 			const air = !e.ground;
-			oval(c, -10, -4, 7, air ? 7 : 4, "#8f1530"); oval(c, 10, -4, 7, air ? 7 : 4, "#8f1530");
-			c.beginPath(); c.ellipse(0, -11, 15, air ? 13 : 10, 0, 0, 7); c.fillStyle = "#e8323c"; c.fill(); line(c, "#5a0f12", 1.8);
-			oval(c, 0, -7, 9, 5, "#ffb53a");
-			for (const k of [-1, 1]) { oval(c, k * 7, -21, 5.5, 5.5, "#fff3c0"); line(c, "#5a0f12", 1.6); oval(c, k * 7 + d * 1.5, -21, 2, 3.4, "#3a0610"); }
-			break;
+			for (const k of [-1, 1]) { c.save(); c.translate(k * 10, -4); if (air) { c.translate(k * 2, 2); c.rotate(k * 0.7); } c.scale(k, 1); part(c, "frogL", -9, -8, 13, 6, (p) => { ball(p, 0, -1, 7.6, 5.6, "#b81f38", RED, 1.5); for (const x of [1, 5, 9]) ball(p, x, 3, 2.2, 1.6, "#ff9a4a", RED, 0.9); oval(p, -1.6, -3.4, 2.4, 1.3, "#ea6a6a"); }); c.restore(); }
+			c.save(); c.translate(0, -1); if (air) c.scale(0.95, 1.14);
+			part(c, "frog" + m, -20, -32, 20, 3, (p) => {
+				form(p, [-15, -9, -16, -21, 0, -21, 16, -21, 15, -9, 14, 1, 0, 1, -14, 1, -15, -9], "#ef3f46", RED, 1.7);
+				for (const k of [-1, 1]) ball(p, k * 7, -19.6, 5.9, 5.9, "#ef3f46", RED, 1.6); oval(p, 0, -15.6, 10, 5, "#ef3f46");
+				clipTo(p, () => { p.beginPath(); p.ellipse(0, -9, 14.4, 9.4, 0, 0, TAU); }, () => { oval(p, 0, -2.6, 10.4, 6.6, "#ffc24a"); for (const y of [-6, -3.4, -0.8]) cur(p, [-8, y, 0, y + 2.2, 8, y], "#e8901a", 0.7); for (const [x, y, r] of [[-11.4, -11, 1.8], [11.4, -11, 1.8], [-12.6, -6.4, 1.2], [12.6, -6.6, 1.2], [0, -15.6, 1.5]]) oval(p, x, y, r, r * 0.85, "#ffa04a"); });
+				if (m) foeEyes(p, m, [[-7, -20, 3.6, 3.8], [7, -20, 3.6, 3.8]], "#e8901a", RED, 0);
+				else for (const k of [-1, 1]) { eye(p, k * 7, -19.8, 4.1, 4.3, "#e8901a", 0.5, RED); clipTo(p, () => { p.beginPath(); p.ellipse(k * 7, -19.8, 5, 5.2, 0, 0, TAU); }, () => shape(p, [k * 14, -26, k * 1, -26, k * 1.6, -20.4, k * 13, -23.4], "#c9253c", RED, 1.1)); }
+				cur(p, [-7, -10.6, -3.4, -8.2, 0, -8.8, 3.4, -8.2, 7, -10.6], RED, 1.3); fangs(p, [-3.8, -9, 3.8, -9], 0.8, RED); for (const k of [-1, 1]) oval(p, k * 9.8, -11.6, 2, 1.2, "#ff8a7a"); for (const x of [-1.1, 1.1]) oval(p, x, -13, 0.45, 0.4, RED);
+			}); c.restore(); break;
 		}
 		case "fly": {
 			const f = Math.sin(t * 24 + e.id) * 0.7;
-			for (const k of [-1, 1]) {
-				c.save(); c.translate(k * 6, -13); c.rotate(k * f);
-				c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(k * 10, -16, k * 22, -7); c.quadraticCurveTo(k * 17, 1, k * 13, 0); c.quadraticCurveTo(k * 9, 6, 0, 4); c.closePath();
-				c.fillStyle = "#b0183a"; c.fill(); line(c, "#5a0f12", 1.4); c.restore();
-			}
-			oval(c, 0, -11, 10, 10, "#ff7a1f"); line(c, "#5a0f12", 1.8); oval(c, 0, -7, 6, 4.5, "#ffd84a");
-			angryEyes(c, 4, -13, 3, d);
-			break;
+			for (const k of [-1, 1]) { c.save(); c.translate(k * 6, -13); c.rotate(k * f); c.scale(k, 1); part(c, "flyW", -4, -16, 25, 9, (p) => { form(p, [0, 0, 8, -16, 23, -9, 19, -3, 19.6, 2, 16, -1, 12.6, 4, 9, 1, 5, 7, 2, 5, 0, 0], "#c81f48", RED, 1.4); for (const q of [[20, -7], [16, 0], [9, 3]]) cur(p, [1.6, -1, q[0] * 0.5, -5 + q[1] * 0.4, q[0], q[1]], "#7a1030", 0.9); cur(p, [4, -7.4, 10, -11.4, 17, -9], "#ff7a94", 1); }); c.restore(); }
+			part(c, "fly" + m, -14, -27, 15, 4, (p) => {
+				rope(p, [-6, -4, -11, -1, -12, -5], "#ff7a1f", 1.8, RED, 2); shape(p, [-14, -5, -11.6, -9.6, -10, -4.6], "#ffd84a", RED, 1);
+				for (const k of [-1, 1]) form(p, [k * 3, -19, k * 5, -26, k * 9.4, -26, k * 8.4, -21, k * 7.6, -17], "#ffe0b0", RED, 1.2); fluff(p, 0, -11, 10.4, 10, 22, 0.04, "#ff7f27", RED, 1.7); fluff(p, 0.6, -5.4, 6.4, 4.8, 12, 0.1, "#ffe07a"); hairs(p, [-7, -13, 8, -14, -1, -18.4], "#d9540f", 1);
+				foeEyes(p, m, [[-2.8, -13, 3.1, 3.6], [4.8, -13, 3.1, 3.6]], "#c8301a", RED, 1.4); cur(p, [-1.8, -7.8, 1.2, -6, 4.4, -7.8], RED, 1.1); fangs(p, [0, -7.2, 2.8, -7.2], 0.7, RED); for (const k of [-1, 1]) shape(p, [k * 3 - 1.2, -1.6, k * 3, 1.6, k * 3 + 1.2, -1.6], "#ffe0b0", RED, 0.7);
+			}); break;
 		}
 		case "spit": {
-			box(c, -15, -9, 30, 9, 4, "#4d3350"); line(c, "#2a1230", 1.6);
-			c.beginPath(); c.moveTo(-12, -8); c.quadraticCurveTo(-13, -26, -8, -33); c.lineTo(8, -33); c.quadraticCurveTo(13, -26, 12, -8); c.closePath();
-			c.fillStyle = "#7d4a6a"; c.fill(); line(c, "#2a1230", 1.8);
-			oval(c, 0, -33, 9, 3.6, e.warn ? "#fff3a0" : "#ff8a1f"); line(c, "#2a1230", 1.6);
-			path(c, [-9, -28, -6, -20, -7, -13], false); line(c, "#ff8a1f", 2);
-			angryEyes(c, 4.5, -19, 3.4, d);
-			break;
+			const o = "#2a1230"; if (e.warn) halo(c, "spit", 0, -34, 24, "255,230,120");
+			part(c, "spit" + m + (e.warn ? 1 : 0), -20, -44, 20, 4, (p) => {
+				for (const [x, y, r] of [[-13, -3.6, 5.4], [13, -3.6, 5.4], [-6, -2.6, 4.6], [6, -2.6, 4.8], [0, -2, 4]]) stone(p, x, y, r, "#6a4a6e", x, o, 1.3);
+				form(p, [-13, -5, -13.6, -22, -8.6, -33, -5, -35, 0, -34, 5, -35, 8.6, -33, 13.6, -22, 13, -5, 7, -2, 0, -3, -7, -2, -13, -5], "#8a5676", o, 1.7);
+				clipTo(p, () => { p.beginPath(); p.rect(-12, -34, 24, 29); }, () => { for (const [a, b, w] of [[-7, -20, 3], [7.4, -24, 2.4], [1, -29, 2.2]]) { form(p, [a - w * 0.7, -35, a - w * 0.5, -28, a - w * 0.6, b, a, b + 4, a + w * 0.6, b, a + w * 0.5, -28, a + w * 0.7, -35], "#ff8a1f", "#c8401a", 0.8); } }); cracks(p, "#5a3450", 0.9, [-10, -14, -7.6, -11, -9, -7], [10, -12, 7.6, -8.6], [-10.6, -20, -8.6, -18]);
+				ball(p, 0, -33.6, 9, 3.6, e.warn ? "#fff3a0" : "#ff8a1f", o, 1.6); oval(p, 0, -33.4, 5.4, 1.9, e.warn ? "#ffffff" : "#ffd84a"); for (let i = 0; i < 3; i++) oval(p, -5 + i * 4.6, -38.4 - (i % 2) * 2.6, 1.2 - i * 0.2, 1.2 - i * 0.2, "#ffb02e");
+				foeEyes(p, m, [[-3.4, -18, 3.4, 3.8], [5.2, -18, 3.4, 3.8]], "#e86a1a", o, 1.6); if (e.warn) { ball(p, 1, -10, 3, 2.8, "#ff8a1f", o, 1.1); } else { cur(p, [-2.6, -10, 1, -12, 4.6, -10], o, 1.3); fangs(p, [-1, -10.8], 0.7, o); } leafBlob(p, 10, -8, 2.6, "#7fb05a", 2);
+			}); break;
 		}
 		case "rock": {
-			const q = Math.sin(t * 6 + e.id) * 1.5;
-			box(c, -15, -8 + q, 12, 8 - q, 3, "#3a2a3e"); box(c, 3, -8 - q, 12, 8 + q, 3, "#3a2a3e");
-			path(c, [-19, -8, -21, -24, -10, -38, 8, -39, 20, -26, 19, -8]); c.fillStyle = "#6b5468"; c.fill();
-			path(c, [-19, -8, -21, -24, -13, -34, -9, -8]); c.fillStyle = "#54405a"; c.fill();
-			path(c, [-19, -8, -21, -24, -10, -38, 8, -39, 20, -26, 19, -8]); line(c, "#2a1230", 2);
-			path(c, [-4, -38, 0, -31, -5, -27], false); line(c, "#ff8a1f", 2.4);
-			path(c, [17, -14, 11, -12, 12, -8], false); line(c, "#ff8a1f", 2.4);
-			angryEyes(c, 6.5, -21, 4, d);
-			break;
+			const q = Math.sin(t * 6 + e.id) * 1.5, o = "#2a1230";
+			for (const [x, y] of [[-9, q], [9, -q]]) { c.save(); c.translate(x, 0); part(c, "rockF", -9, -10, 10, 3, (p) => { form(p, [-6.4, 0, -7.4, -8, 0, -8, 7.4, -8, 7, 0, 0, 1.6, -6.4, 0], "#54405e", o, 1.5); for (const a of [-3, 1, 5]) cur(p, [a, 0.6, a, -1, a + 0.4, -2.4], o, 0.8); }); c.restore(); }
+			c.save(); c.translate(0, -Math.abs(q) * 0.4); part(c, "rock" + m, -29, -46, 29, -3, (p) => {
+				for (const k of [-1, 1]) { stone(p, k * 20, -17, 6, "#6f5a72", k + 3, o, 1.5); }
+				form(p, [-18, -7, -23, -20, -17, -30, -12, -40, 0, -40, 13, -40, 17, -29, 23, -18, 18, -7, 0, -4, -18, -7], "#7d6580", o, 2); clipTo(p, () => { p.beginPath(); p.rect(-22, -41, 44, 36); }, () => { shape(p, [-17, -29, -9, -26, -12, -8, -19, -8], "#654f6a"); shape(p, [8, -38, 16, -30, 9, -28, 2, -33], "#94799a"); });
+				for (const pp of [[-3, -39, 1, -33, -3, -29, -1, -26.6], [18, -15, 13, -13, 14, -8], [-16, -14, -12, -12, -13, -9]]) cracks(p, "#c8401a", 2.8, pp), cracks(p, "#ffb03a", 1.3, pp);
+				for (const [x, y, r] of [[-9, -38.6, 4], [-4, -40, 3], [12, -36, 3.4]]) leafBlob(p, x, y, r, "#7fb05a", x); foeEyes(p, m, [[-4.6, -20, 4.1, 4.4], [7.4, -20, 4.1, 4.4]], "#f08a1a", o, 2.2); cur(p, [-3.6, -11, 1.6, -13.2, 6.8, -11], o, 1.6); for (const x of [-1, 4]) { box(p, x, -11.6, 2.6, 2.6, 0.4, "#fff3dc"); line(p, o, 0.8); }
+			}); c.restore(); break;
 		}
-		default:
-			c.save(); c.translate(0, Math.sin(t * 4 + e.id) * 3 - 4); c.globalAlpha *= 0.92;
-			flameBody(c, 28, 34, t + e.id, SMOKE); angryEyes(c, 5.5, -15, 4, d);
-			oval(c, 0, -7, 3, 2.4, "#3a0610"); c.restore();
+		default: {
+			c.save(); c.translate(0, Math.sin(t * 4 + e.id) * 3 - 4); c.globalAlpha *= 0.94;
+			flameBody(c, 28, 34, t + e.id, SMOKE);
+			for (const k of [-1, 1]) { const y = Math.sin(t * 5 + k) * 2; c.save(); c.translate(k * 14, -11 + y); part(c, "smokeA", -5, -5, 5, 5, (p) => { fluff(p, 0, 0, 3.6, 3.2, 7, 0.16, "#a062a0", "#3a1f4a", 1.2); }); c.restore(); }
+			part(c, "smoke" + m, -14, -26, 15, 1, (p) => { for (const [x, y, r] of [[-7, -3, 4], [0, -2, 4.6], [7, -3, 4]]) fluff(p, x, y, r, r * 0.75, 8, 0.12, "#c79ac8"); foeEyes(p, m, [[-3.6, -14.6, 3.7, 4.3], [5.4, -14.6, 3.7, 4.3]], "#ff8a3a", "#3a1f4a", 1.5); ball(p, 1, -7, 2.8, 2.3, "#3a0f3a", "#3a1f4a", 0.7); oval(p, 1, -6, 1.6, 0.9, "#ff8a7a"); for (const x of [-7.6, 9.6]) oval(p, x, -9.6, 1.8, 1.1, "#ff9ab0"); }, 0); c.restore();
+		}
 	}
 }
 
@@ -390,43 +225,7 @@ const LOOKS = [
 	{ cols: ["#7a5a6a", "#c0604a", "#ffb060"], horns: 2, crust: 1 }, { cols: ["#5a4a7a", "#e0503a", "#ffc04a"], crust: 1, claws: 1 },
 	{ cols: ["#c0103a", "#ff4a2a", "#ffc94a"], horns: 3, claws: 1, crown: 1 }, { cols: ["#b50d24", "#f5401a", "#ffc531"], horns: 2, claws: 1, crown: 1, crust: 1, grudo: 1 },
 ];
-function drawMonster(c, look, t, o) {
-	if (look > 19) { drawAlien(c, look - 20, t, o); return; }
-	if (look > 9) { drawDemon(c, look - 10, t, o); return; }
-	const k = LOOKS[look], d = o.dir || 1, open = o.open || 0, arm = o.arm || 0;
-	// Drawn about 74 wide and 78 high at size 1.
-	for (const s of [-1, 1]) {
-		c.save();
-		c.translate(s * 32, -36 + Math.sin(t * 3 + s) * 2);
-		c.rotate(s * (0.35 - arm * 1.9));
-		c.beginPath(); c.moveTo(-6, -6); c.quadraticCurveTo(s * 16, 0, s * 9, 22); c.lineTo(s * -4, 20); c.quadraticCurveTo(s * 2, 8, -4, 6); c.closePath();
-		c.fillStyle = k.cols[0]; c.fill(); line(c, "#5a0f12", 2.4);
-		oval(c, s * 4, 24, 10, 9, k.crust ? "#54405a" : k.cols[1]); line(c, "#5a0f12", 2.4);
-		if (k.claws) for (const i of [-1, 0, 1]) { path(c, [s * 4 + i * 6 - 2.5, 30, s * 4 + i * 7, 40, s * 4 + i * 6 + 2.5, 30]); c.fillStyle = "#fff0c8"; c.fill(); line(c, "#5a0f12", 1.4); }
-		c.restore();
-	}
-	box(c, -23, -9, 18, 9, 4, "#4a0c18"); box(c, 5, -9, 18, 9, 4, "#4a0c18");
-	if (k.horns) for (const s of [-1, 1]) for (let i = 0; i < k.horns; i++) {
-		c.save(); c.translate(s * (19 + i * 6), -56 + i * 11); c.rotate(s * (0.35 + i * 0.4));
-		c.beginPath(); c.moveTo(-6, 4); c.quadraticCurveTo(-5 * s, -14, s * 6, -24); c.quadraticCurveTo(8, -8, 7, 4); c.closePath();
-		c.fillStyle = "#3f2444"; c.fill(); line(c, "#22101f", 2); c.restore();
-	}
-	c.save(); c.translate(0, -5); flameBody(c, 70, 70, t, k.cols); c.restore();
-	if (k.crust) {
-		for (const s of [-1, 1]) { path(c, [s * 38, -34, s * 30, -50, s * 18, -47, s * 21, -36, s * 33, -28]); c.fillStyle = "#54405a"; c.fill(); line(c, "#22101f", 2); }
-		path(c, [-20, -10, -12, -19, 12, -19, 20, -10, 12, -5, -12, -5]); c.fillStyle = "#54405a"; c.fill(); line(c, "#22101f", 2);
-	}
-	if (k.crown) {
-		path(c, [-20, -62, -24, -84, -11, -72, 0, -90, 11, -72, 24, -84, 20, -62]); c.fillStyle = k.grudo ? "#ffc933" : "#d8dff2"; c.fill(); line(c, "#5a2a0a", 2.4);
-		oval(c, 0, -69, 4, 4, "#1d6bff"); line(c, "#5a2a0a", 1.4);
-	}
-	c.translate(d * 4, 0);
-	angryEyes(c, 13, -42, 8.5, d);
-	const mh = 5 + open * 9;
-	c.beginPath(); c.moveTo(-17, -27); c.quadraticCurveTo(0, -22, 17, -27); c.quadraticCurveTo(13, -25 + mh * 1.8, 0, -24 + mh * 1.8); c.quadraticCurveTo(-13, -25 + mh * 1.8, -17, -27); c.closePath();
-	c.fillStyle = "#3a0610"; c.fill(); line(c, "#5a0f12", 2);
-	for (const x of [-11, -3.5, 4, 11]) { path(c, [x - 3, -25, x, -18, x + 3, -25]); c.fillStyle = "#fff8e0"; c.fill(); }
-}
+function drawMonster(c, look, t, o) { if (look > 19) drawAlien(c, look - 20, t, o); else if (look > 9) drawDemon(c, look - 10, t, o); else soft(c, -80, -116, 80, 16, (p) => monster(p, look, t, o), 4); }
 
 // Scenery -----------------------------------------------------------------
 
@@ -434,119 +233,82 @@ const LAYER_W = 960, LAYER_H = 460, LAYER_Q = 1.5;
 const layerCache = {};
 function layers(w) {
 	if (layerCache[w]) return layerCache[w];
-	const th = WORLDS[w], out = [];
+	if (LAYER_KEEP.length > 1) { const old = LAYER_KEEP.shift(); for (const e of layerCache[old] || []) e.width = e.height = 0; delete layerCache[old]; } // each world needs 12 megabytes
+	LAYER_KEEP.push(w);
+	const th = WORLDS[w], out = [], sky = th.sky[1];
 	for (let i = 0; i < 3; i++) {
 		const cv = document.createElement("canvas");
 		cv.width = LAYER_W * LAYER_Q; cv.height = LAYER_H * LAYER_Q;
 		const c = cv.getContext("2d");
-		c.scale(LAYER_Q, LAYER_Q);
+		c.scale(LAYER_Q, LAYER_Q); c.lineCap = c.lineJoin = "round";
 		const r = rng(w * 97 + i * 13 + 5), base = 250 + i * 55, amp = 46 - i * 9;
 		const p1 = r() * 6, p2 = r() * 6;
 		const y = (x) => base + Math.sin((x / LAYER_W) * Math.PI * 2 * (1 + i) + p1) * amp * 0.6 + Math.sin((x / LAYER_W) * Math.PI * 2 * (3 + i) + p2) * amp * 0.35;
 		const things = [];
 		for (let k = 0; k < 9 - i; k++) things.push({ x: ((k + r() * 0.7) / (9 - i)) * LAYER_W, s: (0.7 + r() * 0.7) * (0.75 + i * 0.35), v: r() });
-		const col = th.hills[i];
-		for (const o of things) for (const off of [-LAYER_W, 0, LAYER_W]) { c.save(); c.translate(o.x + off, y(o.x) + 5); c.scale(o.s, o.s); far(c, th.decor, col, o.v); c.restore(); }
-		c.beginPath(); c.moveTo(0, LAYER_H);
-		if (th.decor === "cloud") {
-			for (let x = 0; x <= LAYER_W; x += 60) { c.moveTo(x + 60, y(x)); c.arc(x, y(x), 60, 0, 7); }
-			c.rect(0, base + 10, LAYER_W, LAYER_H);
-		} else {
-			for (let x = 0; x <= LAYER_W; x += 8) c.lineTo(x, y(x));
-			c.lineTo(LAYER_W, LAYER_H);
-		}
-		const gr = c.createLinearGradient(0, base - amp, 0, LAYER_H);
-		gr.addColorStop(0, col); gr.addColorStop(1, th.hills[Math.min(2, i + 1)]);
-		c.fillStyle = gr; c.fill();
+		const col = th.hills[i], cloud = th.decor === "cloud";
+		for (const o of things) for (const off of [-LAYER_W, 0, LAYER_W]) { if (Math.abs(o.x + off - LAYER_W / 2) > LAYER_W / 2 + 100 * o.s) continue; c.save(); c.translate(o.x + off, y(o.x) + 5); c.scale(o.s, o.s); far(c, th.decor, col, o.v); c.restore(); }
+		const o = () => { c.beginPath(); c.moveTo(0, LAYER_H); if (cloud) { for (let x = 0; x <= LAYER_W; x += 60) { c.moveTo(x + 60, y(x)); c.arc(x, y(x), 60, 0, 7); } c.rect(0, base + 10, LAYER_W, LAYER_H); } else { for (let x = 0; x <= LAYER_W; x += 8) c.lineTo(x, y(x)); c.lineTo(LAYER_W, LAYER_H); c.closePath(); } };
+		o(); const next = th.hills[Math.min(2, i + 1)]; c.fillStyle = lin(c, 0, base - amp, 0, LAYER_H, lt(col, 0.07), col, next); c.fill();
+		clipTo(c, o, () => {
+			if (cloud) for (let x = 0; x <= LAYER_W; x += 60) { oval(c, x - 12, y(x) - 14, 44, 38, lt(col, 0.35)); oval(c, x + 16, y(x) + 30, 50, 34, dk(col, 0.05)); }
+			else {
+				for (let k = 0; k < 15; k++) { const x = r() * LAYER_W, a = 30 + r() * 90, b = y(x) + 26 + r() * 120, tone = k % 2 ? lt(col, 0.09) : dk(col, 0.06); for (const off of [-LAYER_W, 0, LAYER_W]) oval(c, x + off, b, a, a * 0.24, tone); } // light and dark fields
+				c.beginPath(); for (let x = 0; x <= LAYER_W; x += 8) c.lineTo(x, y(x) + 1.6); line(c, lt(col, 0.42), 3.4);
+				for (let k = 0; k < 34; k++) { const x = 8 + r() * (LAYER_W - 16), d = r() * r() * 90, q = th.in === "station" || th.space ? 0 : r(); if (q > 0.45 && !/ash|lava|castle|dragon|palace|ore|void|crystal|comet/.test(th.decor)) gras(c, x, y(x) + d + 1, 0.6 + i * 0.2, k, [lt(col, 0.22), dk(col, 0.1)], 4); else { const s = 2 + r() * 4 + i; oval(c, x, y(x) + d + 4, s * 1.5, s * 0.7, dk(col, 0.12)); oval(c, x - s * 0.2, y(x) + d + 3, s, s * 0.45, lt(col, 0.2)); } }
+			}
+		});
+		if (FINE) { c.save(); c.globalCompositeOperation = "source-atop"; c.globalAlpha = 0.36 - i * 0.11; c.fillStyle = lin(c, 0, 90, 0, LAYER_H, sky, sky, lt(sky, 0.3)); c.fillRect(0, 0, LAYER_W, LAYER_H); c.restore(); } // the air between the hills
 		out.push(cv);
 	}
 	return (layerCache[w] = out);
 }
-function far(c, kind, col, v) {
-	c.fillStyle = col;
-	if (WORLDS.findIndex((w) => w.decor === kind) > 9) { far2(c, kind, col, v); return; }
-	const shade = "rgba(10,20,80,.13)";
-	switch (kind) {
-		case "flower": case "reed":
-			c.fillRect(-4, -46, 8, 50); oval(c, 0, -62, 26, 30, col); oval(c, 16, -48, 18, 20, col); oval(c, -16, -48, 18, 18, col);
-			c.save(); oval(c, 0, -62, 26, 30); c.clip(); oval(c, 14, -52, 24, 32, shade); c.restore(); break;
-		case "crystal":
-			for (const [x, w, h, a] of [[0, 13, 96, 0], [-19, 9, 62, -0.3], [19, 10, 70, 0.28]]) {
-				c.save(); c.translate(x, 0); c.rotate(a); path(c, [-w, 0, -w, -h * 0.75, 0, -h, w, -h * 0.75, w, 0]); c.fillStyle = col; c.fill();
-				path(c, [0, 0, 0, -h, w, -h * 0.75, w, 0]); c.fillStyle = shade; c.fill(); c.restore();
-			} break;
-		case "palm":
-			c.beginPath(); c.moveTo(-5, 2); c.quadraticCurveTo(2, -40, 14, -74); c.lineTo(20, -72); c.quadraticCurveTo(9, -36, 6, 2); c.fill();
-			for (let i = 0; i < 6; i++) { c.save(); c.translate(17, -73); c.rotate(-2.9 + i * 0.6); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(18, -13, 40, 5); c.quadraticCurveTo(18, 0, 0, 5); c.fill(); c.restore(); } break;
-		case "ice": case "ash":
-			path(c, [-62, 4, -14, -84, -4, -72, 8, -104, 64, 4]); c.fill();
-			if (kind === "ice") { path(c, [-23, -68, -14, -84, -4, -72, 8, -104, 25, -70, 12, -58, 4, -66, -8, -56]); c.fillStyle = "#fff"; c.fill(); }
-			path(c, [8, -104, 64, 4, 14, 4]); c.fillStyle = shade; c.fill(); break;
-		case "cloud": break;
-		case "lava":
-			path(c, [-70, 4, -20, -86, -8, -80, 8, -88, 22, -82, 72, 4]); c.fill();
-			path(c, [-6, -82, -10, -52, 0, -36, -4, 4, 8, 4, 8, -38, 2, -54, 8, -86]); c.fillStyle = "#ff8a3a"; c.fill(); break;
-		case "ore":
-			c.fillRect(-6, -90, 9, 94); c.fillRect(-34, -90, 66, 8); c.fillRect(26, -90, 6, 20);
-			box(c, 24, -70, 10, 15, 3, "#8fc4ff"); break;
-		default: {
-			const h = 70 + v * 50;
-			c.fillRect(-20, -h, 40, h + 4); for (const x of [-22, -7, 8]) c.fillRect(x, -h - 12, 13, 14);
-			path(c, [-5, -h + 40, -5, -h + 24, 0, -h + 18, 5, -h + 24, 5, -h + 40]); c.fillStyle = "#ff9a3a"; c.fill();
-		}
-	}
-}
+function far(c, kind, col, v) { (FAR[kind] || FAR.castle)(c, col, v); }
 
 function drawBackdrop(c, w, camX, vw, vh, t, fire = 0) {
-	const th = WORLDS[w], g = c.createLinearGradient(0, 0, 0, vh * 0.85);
-	g.addColorStop(0, th.sky[0]); g.addColorStop(1, th.sky[1]);
-	c.fillStyle = g; c.fillRect(0, 0, vw, vh);
-	const sx = vw * 0.78 - camX * 0.02, r = Math.min(46, vh * 0.1);
+	const th = WORLDS[w], dim_ = th.night || (w >= 6 && w <= 9) || w === 11 || w === 22;
+	if (!th.space || !FINE) { c.fillStyle = FINE ? lin(c, 0, 0, 0, vh * 0.85, th.sky[0], mixc(th.sky[0], th.sky[1], 0.42), th.sky[1]) : lin(c, 0, 0, 0, vh * 0.85, th.sky[0], th.sky[1]); c.fillRect(0, 0, vw, vh); }
+	if (th.night && !th.space) for (let i = 0; i < 26; i++) { const s = 0.7 + rnd(i) * 1.2; c.globalAlpha = 0.35 + 0.4 * Math.abs(Math.sin(t * 0.9 + i * 2)); oval(c, ((rnd(i + 40) * vw * 1.1 - camX * 0.01) % vw + vw) % vw, rnd(i + 80) * vh * 0.5, s, s, "#fff"); } c.globalAlpha = 1;
+	const sx = vw * 0.78 - camX * 0.02, sy = vh * 0.2, r = Math.min(46, vh * 0.1);
 	if (!drawBackdrop.noSun && (!th.space || w === 29)) { // in part 3 someone has taken the sun
-		oval(c, sx, vh * 0.2, r * 1.7, r * 1.7, "rgba(255,255,255,.12)");
-		oval(c, sx, vh * 0.2, r * 1.3, r * 1.3, "rgba(255,255,255,.16)");
-		oval(c, sx, vh * 0.2, r, r, th.sun ? th.sun : w >= 8 ? "#ffd27a" : w === 7 ? "#dfe4ff" : "#fffbe6");
+		const col = th.sun ? th.sun : w >= 8 ? "#ffd27a" : w === 7 ? "#dfe4ff" : "#fffbe6"; c.save(); c.translate(sx, sy); c.scale(r / 46, r / 46);
+		if (FINE) {
+			if (!th.night && w !== 7 && w !== 11) { c.save(); part(c, "strahlen", -250, -250, 250, 250, (p) => { for (let i = 0; i < 14; i++) { p.save(); p.rotate((i / 14) * TAU); p.beginPath(); p.moveTo(0, 0); const a = 0.07 + rnd(i) * 0.08; p.lineTo(Math.cos(-a) * 250, Math.sin(-a) * 250); p.lineTo(Math.cos(a) * 250, Math.sin(a) * 250); p.closePath(); p.fillStyle = rad(p, 0, 0, 170 + rnd(i + 5) * 80, "rgba(255,250,215,.34)", "rgba(255,250,215,.12)", "rgba(255,250,215,0)"); p.fill(); p.restore(); } }, 0); c.restore(); }
+			part(c, "sonne" + col, -100, -100, 100, 100, (p) => { p.fillStyle = rad(p, 0, 0, 100, "rgba(255,255,255,.75)", "rgba(255,255,255,.3)", "rgba(255,255,255,0)"); p.fillRect(-100, -100, 200, 200); oval(p, 0, 0, 46, 46, rad(p, -10, -12, 62, lt(col, 0.5), col, mixc(col, th.night ? "#8a94d8" : "#ffc95a", 0.3))); if (th.night) for (const [x, y, q] of [[-14, -10, 9], [12, 8, 12], [16, -20, 6], [-18, 18, 7]]) { oval(p, x, y, q, q * 0.9, mixc(col, "#8a94c8", 0.32)); oval(p, x + 1, y + 1.4, q * 0.8, q * 0.66, mixc(col, "#8a94c8", 0.2)); } }, 0);
+		} else { oval(c, 0, 0, 78, 78, "rgba(255,255,255,.12)"); oval(c, 0, 0, 60, 60, "rgba(255,255,255,.16)"); oval(c, 0, 0, 46, 46, col); } c.restore();
 	}
 	if (th.space) drawSpace(c, w, camX, vw, vh, t);
-	else for (let i = 0; i < 5; i++) {
-		const x = ((i * 271 - camX * 0.06 - t * 5) % (vw + 220) + vw + 220) % (vw + 220) - 110, y = vh * (0.1 + ((i * 37) % 23) / 80);
-		c.fillStyle = th.night || w === 6 || w === 7 || w === 8 || w === 9 ? "rgba(255,220,210,.2)" : "rgba(255,255,255,.72)";
-		c.beginPath(); c.ellipse(x, y, 42, 9, 0, 0, 7); c.ellipse(x - 12, y - 8, 17, 13, 0, 0, 7); c.ellipse(x + 12, y - 6, 21, 11, 0, 0, 7); c.fill();
+	else for (let i = 0; i < 6; i++) {
+		const s = 0.75 + ((i * 13) % 5) * 0.14, x = ((i * 271 - camX * 0.06 * s - t * 5) % (vw + 220) + vw + 220) % (vw + 220) - 110, y = vh * (0.09 + ((i * 37) % 23) / 80);
+		const l = dim_ ? mixc(th.sky[1], "#ffffff", 0.12) : "#ffffff", d = dim_ ? mixc(th.sky[0], th.sky[1], 0.55) : mixc(th.sky[0], "#ffffff", 0.68);
+		c.save(); c.translate(x, y); c.scale(s, s); c.globalAlpha = dim_ ? 0.42 : 0.92; part(c, "wolke" + (i % 3) + l + d, -66, -40, 66, 32, (p) => cloudPic(p, i % 3, l, d), 0); c.restore();
 	}
 	const ls = layers(w), y = vh - LAYER_H + 14;
 	for (let i = 0; i < 3; i++) {
 		let x = -((camX * (0.12 + i * 0.16)) % LAYER_W);
 		if (x > 0) x -= LAYER_W;
-		for (; x < vw; x += LAYER_W) c.drawImage(ls[i], x, y, LAYER_W + 0.5, LAYER_H);
+		const h = LAYER_H * [0.76, 0.86, 1][i]; // the rest is behind the next hill
+		for (; x < vw; x += LAYER_W) c.drawImage(ls[i], 0, 0, ls[i].width, h * LAYER_Q, x, y, LAYER_W + 0.5, h);
 	}
+	if (FINE && !calm.matches) drawAir(c, th.decor, camX, vw, vh, t);
 	if (fire) { c.fillStyle = `rgba(255,70,20,${fire})`; c.fillRect(0, 0, vw, vh); }
 }
 
 function drawDecor(c, kind, v, t) {
-	if (WORLDS.findIndex((w) => w.decor === kind) > 9) { decor2(c, kind, v, t); return; }
-	switch (kind) {
-		case "flower": {
-			const s = Math.sin(t * 1.6 + v * 9) * 2;
-			c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(0, -9, s, -16); line(c, "#1b8fb8", 2.2);
-			for (let i = 0; i < 5; i++) oval(c, s + Math.cos(i * 1.257) * 4, -17 + Math.sin(i * 1.257) * 4, 3, 3, v < 0.5 ? "#fff" : "#a9b4ff");
-			oval(c, s, -17, 2.4, 2.4, "#ffd84a"); break;
-		}
-		case "crystal": path(c, [-6, 1, -8, -10, -3, -16, 1, -9, 5, -24, 10, -14, 8, 1]); c.fillStyle = v < 0.5 ? "#c4f4ff" : "#a7b6ff"; c.fill(); path(c, [5, -24, 10, -14, 8, 1, 4, 1]); c.fillStyle = "rgba(20,40,140,.2)"; c.fill(); break;
-		case "palm": if (v < 0.5) star(c, 0, -5, 8, "#ff9fb0"); else { oval(c, 0, -5, 9, 7, "#fff"); oval(c, 0, -4, 4, 4, "#dff0ff"); } break;
-		case "reed": for (const x of [-5, 0, 5]) { c.beginPath(); c.moveTo(x, 1); c.quadraticCurveTo(x, -14, x + Math.sin(t + v * 9 + x) * 2, -20 - x); line(c, "#2f7f7a", 2); } oval(c, 0, -20, 2.6, 6, "#6b4a3a"); break;
-		case "ice": path(c, [-9, 1, -5, -13, -1, -3, 3, -21, 9, 1]); c.fillStyle = "#c9ecff"; c.fill(); break;
-		case "cloud": oval(c, 0, -3, 12, 6, "#fff"); oval(c, 6, -7, 7, 6, "#fff"); break;
-		case "ash": path(c, [-2, 1, -3, -16, -10, -23, -2, -19, 1, -29, 2, -17, 9, -21, 3, -12, 3, 1]); c.fillStyle = "#4b3c50"; c.fill(); break;
-		case "ore": path(c, [-10, 1, -7, -9, 1, -13, 9, -7, 10, 1]); c.fillStyle = "#4b4e96"; c.fill(); oval(c, -1, -6, 2.6, 2.6, "#8ff0ff"); oval(c, 5, -4, 2, 2, "#8ff0ff"); break;
-		case "lava": path(c, [-9, 1, -6, -11, 2, -17, 9, -8, 10, 1]); c.fillStyle = "#6b2a42"; c.fill(); path(c, [-2, 0, 0, -7, 4, -12], false); line(c, "#ff9a3a", 2); break;
-		default: c.fillStyle = "#4a2436"; c.fillRect(-2, -20, 4, 21); c.save(); c.translate(0, -18); flameBody(c, 11, 14 + v * 4, t + v * 9, FIRE); c.restore();
+	const l = DECOR[kind] || DECOR.flower, n = l.length / 2, i = Math.min(n - 1, Math.floor(v * n)), how = l[i * 2], what = l[i * 2 + 1];
+	if (how[0] === "*") {
+		if (how === "*g") { c.save(); c.translate(0, -8); c.rotate(t * 0.6 + v); part(c, "zahnrad", -16, -16, 16, 16, (p) => { for (let k = 0; k < 8; k++) { p.save(); p.rotate(k * 0.785); box(p, -2.8, -13, 5.6, 7, 1, "#c3cee4"); line(p, DARK, 1.4); p.restore(); } ball(p, 0, 0, 9, 9, "#c3cee4", DARK, 1.4); ball(p, 0, 0, 3.4, 3.4, "#7a4634", DARK, 1.2); for (let k = 0; k < 4; k++) oval(p, Math.cos(k * 1.57) * 6, Math.sin(k * 1.57) * 6, 0.9, 0.9, "#7a869e"); }, 1.6); c.restore(); }
+		else if (how === "*n") { const col = ["#ff5ad8", "#5affe0", "#ffe45c"][Math.floor(v * 97) % 3]; halo(c, "neon" + col, 0, -10, 26, [1, 3, 5].map((q) => parseInt(col.slice(q, q + 2), 16)).join(",")); box(c, -12, -2, 24, 4, 1.5, "#2c0f5c"); for (let k = 0; k < 3; k++) { const h = 8 + Math.abs(Math.sin(t * 5 + v * 9 + k * 1.3)) * 16; box(c, -9.4 + k * 7, -h, 5, h + 1, 1.5, col); line(c, "#2c0f5c", 1.2); } }
+		else if (how === "*v") { c.save(); c.translate(0, -14 + Math.sin(t * 1.5 + v * 9) * 4); halo(c, "stein", 0, 0, 22, "150,100,255"); c.rotate(v * 6 + t * 0.2); part(c, "schwebt", -11, -11, 11, 11, (p) => { stone(p, 0, 0, 8, "#6a48a8", 5, "#1a0c38", 1.5); cracks(p, "#c4a0ff", 1.2, [-4, -2, 0, 1, 3, -2]); }, 1.6); c.restore(); }
+		else { part(c, "fackel" + kind, -8, -26, 8, 4, (p) => { box(p, -2.4, -19, 4.8, 20, 1, "#7a4a3c"); line(p, DARK, 1.3); form(p, [-6, -21, -5, -15, 0, -14, 5, -15, 6, -21, 0, -19, -6, -21], "#a0808e", DARK, 1.3); }); flameOn(c, -18, 15 + v * 4, v, t, what()); }
+		return;
 	}
+	c.save(); if (how === "~") c.rotate(Math.sin(t * 1.6 + v * 9) * 0.075); part(c, "deko" + kind + i, -20, -42, 20, 6, what, 1.7); c.restore();
 }
 
 function drawCage(c, open, t) {
-	box(c, -26, -6, 52, 6, 2, "#4a3550"); line(c, INK, 1.6);
+	const bar = "#9aa3c8"; part(c, "kaefigB", -30, -10, 30, 4, (p) => { box(p, -27, -7, 54, 8, 2, "#7a5a3e"); line(p, INK, 1.6); for (const x of [-15, -2, 11]) cur(p, [x, -6, x + 0.6, -3, x, 0.4], "#4a3424", 1); for (const x of [-23, 23]) oval(p, x, -3, 1.3, 1.3, "#ffd977"); for (const x of [-18, -8, 6, 17]) cur(p, [x, -7, x + 2, -10, x + 5, -9], "#f0cf70", 1.2); });
 	c.save(); c.translate(0, -6 - (open ? Math.abs(Math.sin(t * 6)) * 16 : 0)); drawBly(c, t, "#2d9bff", open ? 1 : -1); c.restore();
 	if (open) return;
-	for (let x = -22; x <= 22; x += 11) { c.beginPath(); c.moveTo(x, -6); c.lineTo(x, -52); line(c, INK, 5); c.beginPath(); c.moveTo(x, -6); c.lineTo(x, -52); line(c, "#8b93b8", 2.6); }
-	c.beginPath(); c.moveTo(-26, -52); c.quadraticCurveTo(0, -74, 26, -52); c.closePath(); c.fillStyle = "#4a3550"; c.fill(); line(c, INK, 1.8);
+	part(c, "kaefig", -31, -80, 31, -2, (p) => { for (let x = -22; x <= 22; x += 11) { rope(p, [x, -6, x, -30, x, -52], bar, 2.6, INK, 2.4); path(p, [x - 0.7, -8, x - 0.7, -50], false); line(p, "#e6ebff", 0.8); } box(p, -26, -31, 52, 3.6, 1.6, bar); line(p, INK, 1.2); form(p, [-27, -51, -20, -66, 0, -68, 20, -66, 27, -51, 0, -48, -27, -51], "#6a4a78", INK, 1.7); for (const x of [-14, 0, 14]) cur(p, [x * 0.5, -66, x * 0.9, -60, x * 1.2, -51], "#4a3158", 1.1); cur(p, [-20, -56, -14, -63, -5, -65], "#b08ac0", 1.5); p.beginPath(); p.arc(0, -71, 4, 0, TAU); line(p, INK, 4); p.beginPath(); p.arc(0, -71, 4, 0, TAU); line(p, "#ffc933", 1.8); box(p, -5, -33, 10, 10, 2, "#ffc933"); line(p, INK, 1.3); oval(p, 0, -29, 1.5, 1.6, INK); path(p, [0, -29, 0, -25.6], false); line(p, INK, 1.3); });
 }
