@@ -238,7 +238,7 @@ function lars(c, o) {
 	c.beginPath(); c.moveTo(-5.4, -10.5); c.quadraticCurveTo(-4.6, -6, -6.5, -2.5); c.quadraticCurveTo(-1.5, -4.5, -0.5, -8.5); c.quadraticCurveTo(0.8, -6, 0.2, -3.4); c.quadraticCurveTo(4.6, -5.5, 5, -9.4); c.quadraticCurveTo(6.6, -8, 6.6, -6); c.quadraticCurveTo(8.8, -8, 8.8, -11); line(c, INK, 1.4);
 	for (const [p, w, col] of [[[-4.4, -11.6, -3.4, -7.5, -5, -4.4], 0.7, "#4a280c"], [[-2.4, -12, -1.6, -9, -2.6, -6.2], 0.8, "#a5673a"], [[1.2, -12.6, 2.4, -9.6, 1.6, -6], 0.7, "#4a280c"], [[3.2, -13, 4, -10.6, 3, -7.4], 0.8, "#a5673a"], [[6.6, -13, 7.4, -11, 7, -8.6], 0.7, "#4a280c"]]) curve(p, w, col);
 	oval(c, -5.6, 2.4, 2.3, 3, HERO.skin); line(c, INK, 1.3); curve([-6.5, 1.3, -4.6, 1.1, -5.4, 3.8], 0.7, "#c98258");
-	if (H.hat) H.hat(c);
+	if (o.hat) hutOn(c, o.hat, t); else if (H.hat) H.hat(c);
 	c.restore();
 
 	// scarf over the collar

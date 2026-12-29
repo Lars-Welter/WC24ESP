@@ -1824,6 +1824,7 @@ const ENGLISH = {
 	"Starte den Test noch einmal und drücke, während die Melodie spielt, seitlich am Gerät auf „Lauter“. Schalte auch Bluetooth kurz aus. Technik: iOS {a}, Weg 1 {b}, Weg 2 {n} von {m}.": "Start the test again and press the volume up button on the side of the device while the melody plays. Also turn Bluetooth off for a moment. Details: iOS {a}, way 1 {b}, way 2 {n} of {m}.",
 };
 
+if (typeof ENGLISH_2 !== "undefined") Object.assign(ENGLISH, ENGLISH_2);
 const tr = (() => {
 	if (LANG === "de") return (s) => s;
 	const known = new Map(), forms = [];

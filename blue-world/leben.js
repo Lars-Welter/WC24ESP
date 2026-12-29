@@ -572,7 +572,7 @@ function bubble(c, x, y, s, X, name = "") {
 
 // The back wall of a room, painted before the ground.
 function drawRoomBack(c, t) {
-	const R = G.room, th = WORLDS[G.L.w], col = { party: ["#4a2a8a", "#2a1a5a"], grotto: ["#2a6a9a", "#1a3a6a"], bath: ["#8fd8e8", "#5fb0cc"], hens: ["#c98a4b", "#8f5a2a"], sleeper: ["#2a2f5e", "#1a1c40"], treasure: ["#6a4a7a", "#3a2a52"], mole: ["#7a5a3e", "#4a3424"], foes: ["#5e2a3a", "#331626"], catch: ["#c98a4b", "#8f5a2a"], dance: ["#4a2a8a", "#2a1a5a"], race: ["#8fd6f5", "#3f94dc"], quiz: ["#4a3a7e", "#241a4c"] }[R.kind];
+	const R = G.room, th = WORLDS[G.L.w], col = { party: ["#4a2a8a", "#2a1a5a"], grotto: ["#2a6a9a", "#1a3a6a"], bath: ["#8fd8e8", "#5fb0cc"], hens: ["#c98a4b", "#8f5a2a"], sleeper: ["#2a2f5e", "#1a1c40"], treasure: ["#6a4a7a", "#3a2a52"], mole: ["#7a5a3e", "#4a3424"], foes: ["#5e2a3a", "#331626"], catch: ["#c98a4b", "#8f5a2a"], dance: ["#4a2a8a", "#2a1a5a"], race: ["#8fd6f5", "#3f94dc"], quiz: ["#4a3a7e", "#241a4c"], gears: ["#5a6190", "#2c3158"] }[R.kind];
 	const g = c.createLinearGradient(0, R.top, 0, R.y); g.addColorStop(0, col[1]); g.addColorStop(1, col[0]); c.fillStyle = g; c.fillRect(R.x0, R.top, R.x1 - R.x0, R.y - R.top + 8);
 	c.save(); c.beginPath(); c.rect(R.x0, R.top, R.x1 - R.x0, R.y - R.top + 8); c.clip();
 	const w = R.x1 - R.x0, mid = R.x0 + w / 2;

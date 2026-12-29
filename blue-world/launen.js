@@ -92,6 +92,7 @@ const GUARD_SAY = {
 const GUARD_KINDS = ["", "coward", "", "late", "", "shrink", "", "hen", "", "grow", "", "nap", ""];
 function guardOf(n) {
 	if (n < 4) return { name: "Käfigwächter", kind: "" };
+	if (planOf(n) === "twins") return { name: "Käfigwächter", kind: "twins" };
 	return { name: GUARD_NAMES[(n * 5 + Math.floor(n / 36)) % GUARD_NAMES.length], kind: n < 8 ? "" : quirkOf(n) === "hens" ? "hen" : GUARD_KINDS[(n * 4 + Math.floor(n / 13)) % GUARD_KINDS.length] };
 }
 // What the big ones say: when it starts, when it gets serious, when it is over.
@@ -134,6 +135,7 @@ function newGuard(b) {
 	if (b.big) return;
 	const q = guardOf(G.n), old = G.deaths > 0 && ["late", "nap"].includes(q.kind);
 	b.name = q.name; b.kind = old ? "" : q.kind;
+	G.twin = null; if (b.kind === "twins") makeTwin(b);
 	if (b.kind === "late") b.y -= 1000;
 	if (b.kind === "shrink") { b.size0 = b.size; guardSize(b, b.size0 * 1.5); } else if (b.kind === "grow") { b.size0 = b.size; guardSize(b, b.size0 * 0.6); }
 }
@@ -143,7 +145,7 @@ function guardWakes(b) {
 	if (b.kind === "hen") meet("x:riesenhuhn");
 	if (b.kind === "late") { b.st = "late"; b.t = 2.1; return; }
 	if (b.kind === "nap") { b.st = "nap"; b.fade = 1; }
-	speak(b, b.big ? BOSS_SAY[b.look][0] : vary("g" + (b.kind || "hi"), GUARD_SAY[b.kind || "hi"]), 3.4);
+	speak(b, b.big ? BOSS_SAY[b.look][0] : b.kind === "twins" ? "Halt! Wir sind zu zweit!" : vary("g" + (b.kind || "hi"), GUARD_SAY[b.kind || "hi"]), 3.4);
 }
 // Runs before the rules of the fight. Returns true while the guard does not fight yet.
 function stepGuard(b, dt) {
@@ -159,6 +161,7 @@ function stepGuard(b, dt) {
 		const k = b.size0 * (b.kind === "shrink" ? 0.6 + 0.9 * u : 1.6 - u);
 		guardSize(b, b.size + clamp(k - b.size, -dt, dt));
 	}
+	if (b.pair !== undefined) return false;
 	if (!b.said && u < 0.5) {
 		b.said = true;
 		if (b.kind === "hen") { b.bare = true; sfx.cluck(); puff(b.x, b.y - b.h / 2, "#fff", 34, 260); henRain(4); }
@@ -175,13 +178,14 @@ function henOut(e) {
 }
 function guardFalls(b) {
 	const run = b.kind === "coward";
-	G.bye = { x: b.x, y: G.L.arena.y, t: run ? 4 : 3.4, run, look: b.look, size: b.size, h: b.h, say: b.big ? BOSS_SAY[b.look][2] : vary(run ? "quit" : "bye", GUARD_SAY[run ? "quit" : "bye"]), name: b.name };
+	G.bye = { x: b.x, y: G.L.arena.y, t: run ? 4 : 3.4, run, look: b.look, size: b.size, h: b.h, say: b.pair !== undefined ? TWIN_BYE[0] : b.big ? BOSS_SAY[b.look][2] : vary(run ? "quit" : "bye", GUARD_SAY[run ? "quit" : "bye"]), name: b.name };
 }
 function stepBye(dt) { const q = G.bye; if (!q) return; if ((q.t -= dt) <= 0) G.bye = null; else if (q.run) q.x += 170 * dt; }
 function drawBoss(c, b, t) {
 	at(c, b.x + (b.st === "tele" ? Math.sin(t * 50) * 2 : 0), b.y, () => {
 		if (b.flash > 0) c.globalAlpha = 0.8;
-		if (b.kind === "hen" && !b.bare) { c.scale(2.7 * (b.dir || 1), 2.7); PET_ART.hen(c, { kind: "hen" }, t, b.st === "charge" ? Math.sin(t * 18) : 0); } else if (b.st === "nap") { c.translate(34, -26); c.rotate(-1.45); drawMonster(c, b.look, 0, { ...b, dir: 1, open: 0.05, arm: 0 }); } else drawMonster(c, b.look, t, b);
+		if (b.kind === "hen" && !b.bare) { c.scale(2.7 * (b.dir || 1), 2.7); PET_ART.hen(c, { kind: "hen" }, t, b.st === "charge" ? Math.sin(t * 18) : 0); } else if (b.st === "nap") { c.translate(34, -26); c.rotate(-1.45); drawMonster(c, b.look, 0, { ...b, dir: 1, open: 0.05, arm: 0 }); } else drawMonster(c, b.look, t + (b.pair || 0) * 1.3, b);
+		if (b.pair !== undefined) twinHat(c, b);
 	}, 1, b.size);
 	if (b.st === "nap") drawNap(c, { id: 0, x: b.x, y: b.y, h: b.h }, t);
 }
@@ -196,7 +200,8 @@ function drawGuardTalk(c, X, Y) {
 		const { x } = G.L.guard, y = G.L.arena.y; if (x < X - 120 || x > X + VW + 120) return;
 		box(c, x - 2.5, y - 34, 5, 35, 1, "#8f5a2a"); line(c, INK, 1.6); above(x, y - 34, "Bin gleich zurück! Bitte nichts befreien.", b.name); return;
 	}
-	if (q && q.say && q.x > X - 60 && q.x < X + VW + 60) above(q.x, q.y - Math.min(q.h, 150) - 4, q.say, q.name);
+	if (q && q.say && q.x > X - 60 && q.x < X + VW + 60) above(q.x, q.y - Math.min(q.h, 150) - 4, q.say, q.own || q.name);
+	const d = G.twin; if (d && b.hp > 0 && b.awake && d.sayT > 0 && !(b.sayT > 0)) above(d.x, d.y - Math.min(d.h, 150) - 4, d.say, d.own); else if (d && G.bye && G.bye.t < 1.8) above(d.x, G.L.arena.y - 40, TWIN_BYE[1], d.own);
 }
 
 // Dares -------------------------------------------------------------------------------------

@@ -59,7 +59,7 @@ const WISHES = [
 ];
 
 function makeVillage() {
-	const n = SITE0 + HOUSES.length * SITE + 14, g = Array(n).fill(11), rnd = rng(4711);
+	const n = SITE0 + HOUSES.length * SITE + 36, g = Array(n).fill(11), rnd = rng(4711);
 	const L = { n: 1, w: 0, boss: false, g, plats: [], coins: [], enemies: [], springs: [], spikes: [], geysers: [], rain: [], crates: [], flags: [], decor: [], parts: [], rooms: [], motto: "Hasendorf" };
 	for (const k of EXTRAS) L[k] = [];
 	const y = 11 * T;
@@ -81,11 +81,14 @@ const siteX = (i) => (SITE0 + i * SITE + 0.5) * T;
 function stepVillage() {
 	const p = G.p; let i = -1;
 	for (let k = 0; k < HOUSES.length; k++) if (Math.abs(p.x - siteX(k)) < 78) i = k;
-	G.near = Math.abs(p.x - 8.5 * T) < 90 ? "opa" : i >= 0 ? HOUSES[i].id : "";
+	G.near = Math.abs(p.x - 8.5 * T) < 90 ? "opa" : i >= 0 ? HOUSES[i].id : Math.abs(p.x - POND_X) < 60 ? "teich" : Math.abs(p.x - HAT_X) < 70 ? "hut" : "";
+	stepFish(DT);
 }
 const NO_DEAL = { key: "", h: "", t: "", b: "", ok: false };
 function dealNow() {
 	const id = G.near, h = HOUSES.find((q) => q.id === id);
+	if (id === "teich") return fishDeal();
+	if (id === "hut") return { h: "Hutladen", t: "Hüte, die gar nichts können. Aber sie sitzen gut.", b: "Hüte ansehen", ok: true };
 	if (id === "opa") { const q = task(); return { h: "Opa Hase", t: `${q.text}. ${q.done ? "Gut gemacht!" : `Bisher ${de(q.have)} von ${de(q.goal)}.`} Belohnung: ${de(q.gift)} Münzen.`, b: q.done ? "Belohnung holen" : "", ok: true }; }
 	if (!h) return NO_DEAL;
 	if (!save.built.includes(id)) {
@@ -102,6 +105,7 @@ function dealNow() {
 function deal() {
 	const p = G.p, id = G.near, h = HOUSES.find((q) => q.id === id), d = dealNow();
 	if (!d.b || !d.ok) return;
+	if (id === "teich") { fishDo(); return; } if (id === "hut") { show("hats"); return; }
 	if (id === "opa") { save.coins += task().gift; save.task = { k: save.task.k + 1, n: 0 }; sfx.win(); puff(8.5 * T, 10 * T, "#ffe45c", 26, 220); mood(G.L.life.folk[0], "Tüchtig, tüchtig! Zu meiner Zeit gab es dafür eine halbe Möhre.", 4); }
 	else if (!save.built.includes(id)) { save.coins -= h.price; save.built.push(id); save.built = HOUSES.map((q) => q.id).filter((q) => save.built.includes(q)); G.fresh_ = { id, t: G.t }; sfx.win(); G.shake = 0.3; for (const k of [-60, 0, 60]) puff(p.x + k, 10.5 * T, k ? "#fff" : "#ffe45c", 22, 240); banner(h.name + " steht!"); }
 	else if (id === "brunnen") { save.well = today(); const [s, v] = vary("wish", WISHES), c = v(Math.round(coinValue(worldOf(save.top)))); save.coins += c; sfx.chest(); puff(siteX(0), 10 * T, "#ffe45c", 24, 230); G.texts.push({ x: p.x, y: p.y - 74, s: `${s} +${de(c)}`, col: "#ffe45c", t: 2.6 }); }
@@ -223,6 +227,7 @@ function drawVillage(c, t, seen) {
 		c.globalAlpha = 0.22; at(c, x, y + 1, () => HOUSE_ART[h.id](c, 0)); c.globalAlpha = 1; board(c, x, y - 32, freed() < h.need ? `ab ${h.need} Blue Blys` : de(h.price) + " Münzen");
 	});
 	if (save.built.length === HOUSES.length) at(c, L.width - 7 * T, y + 1, () => { plinth(c); at(c, 0, -26, () => drawLars(c, { t: 0.5, run: 0, weapon: 9, armor: 5, fit: 0, swing: -1 }), 1, 1.5); board(c, 0, -13, "Lars der Retter"); });
+	drawHatStall(c, t, seen); drawPond(c, t, seen);
 }
 
 // More: everything beside the next level ------------------------------------------------------
@@ -231,6 +236,10 @@ function buildMore() {
 	const d = save.day.d === today();
 	const items = [
 		["day", "Level des Tages", d ? `Heute geschafft in ${clockText(save.day.t)}` : "Jeden Tag ein neues, für alle gleich", (c) => { box(c, -22, -40, 44, 40, 5, "#fff"); line(c, INK, 2.2); box(c, -22, -40, 44, 13, 5, "#d93a08"); line(c, INK, 2.2); c.fillStyle = INK; c.font = "20px 'Titan One', sans-serif"; c.textAlign = "center"; c.fillText(new Date().getDate(), 0, -7); }],
+		["finds", "Fundkiste", `Rudis Postkarten (${cardSum()} von 30) und das Angelbuch`, (c) => { box(c, -24, -26, 48, 27, 4, "#b9804a"); line(c, INK, 2.2); box(c, -26, -33, 52, 10, 4, "#d59a5b"); line(c, INK, 2.2); at(c, -6, -40, () => { c.rotate(-0.3); postcard(c, 0, 1); }, 1, 0.8); at(c, 13, -36, () => { c.rotate(-1.1); drawCatch(c, 2); }, 1, 0.7); box(c, -5, -27, 10, 11, 2, "#ffc933"); line(c, INK, 1.6); }],
+		["parade", "Bossparade", save.parade.all ? `Bestzeit ${clockText(save.parade.all)}` : "Alle Bosse hintereinander", (c) => { for (const [x, k, z] of [[-17, 0, 0.42], [17, 3, 0.42], [0, 9, 0.52]]) at(c, x, 0, () => drawMonster(c, k, 1, { dir: 1, open: 0.5, arm: 0.6 }), 1, z); }],
+		["raids", "Rudis Raubzüge", save.top < RAID_FROM ? `Ab Level ${RAID_FROM}` : `${Object.keys(save.raid).length} von ${RAIDS.length} geschafft`, (c) => { at(c, 2, 0, () => drawRunner(c, { kind: "thief", run: 0, st: 0 }, 1), 1, 1.15); }],
+		["race", "Geisterrennen", "Verschick deinen besten Lauf als Link", (c) => { c.globalAlpha = 0.4; at(c, -15, 0, () => drawLars(c, { t: 1, run: 1.2, weapon: -1, armor: 0, fit: 0, swing: -1 }), 1, 0.85); c.globalAlpha = 1; at(c, 10, 0, () => drawLars(c, { t: 1, run: 2, weapon: -1, armor: 0, fit: 0, swing: -1 }), 1, 0.85); }],
 		["build", "Baukasten", "Bau eigene Level und verschicke sie", (c) => { drawPlat(c, { x: -26, y: -14, w: 52, kind: "solid" }, WORLDS[0], 0); path(c, [-14, -14, -7, -34, 0, -14]); c.fillStyle = "#ff7a2a"; c.fill(); line(c, INK, 1.6); drawCoin(c, 14, -26, 0); }],
 		["duo", "Zu zweit", ["Lotte Langohr will mitspielen", "Lotte läuft allein mit", "Lars und Lotte, zwei Spieler"][save.duo], (c) => { at(c, 10, 0, () => drawLars(c, { t: 1, run: 0, weapon: 0, armor: 0, fit: 0, swing: -1 }), 1, 0.8); at(c, -14, 0, () => drawLotte(c, { t: 1 }), 1, 0.95); }],
 		["mode", "Schwierigkeit", MODES[save.mode].name, (c) => { for (let i = 0; i < 3; i++) at(c, -20 + i * 20, 0, () => flameBody(c, 16, 22 + i * 9, 1 + i, i <= save.mode ? FIRE : ["#b9c5de", "#d5dff0", "#eef3ff", "#5d6ea8"])); }],

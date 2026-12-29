@@ -12,7 +12,8 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
 const KEY = "blue-world-save", OLD_KEY = "blue-world-previous";
 const FRESH = { v: 1, ts: 0, era: 0, top: 1, won: false, stars: {}, coins: 0, own: [0], eq: 0, hearts: 0, armor: 0, magnet: false, pot: 0, sound: true, won2: false, clothes: [0], wear: 0, mounts: [], mount: 0, found: {},
-	won3: false, mode: 1, hero: {}, met: {}, built: [], task: { k: 0, n: 0 }, crop: 0, well: 0, mini: { catch: 0, dance: 0, race: 0, quiz: 0 }, day: { d: 0, t: 0, k: 0 }, duo: 0, dare: {} };
+	won3: false, mode: 1, hero: {}, met: {}, built: [], task: { k: 0, n: 0 }, crop: 0, well: 0, mini: { catch: 0, dance: 0, race: 0, quiz: 0 }, day: { d: 0, t: 0, k: 0 }, duo: 0, dare: {},
+	cards: {}, gears: {}, kids: {}, hats: [], hat: 0, mhat: 0, parade: {}, flip: {}, fish: {}, raid: {} };
 
 const maxPot = (s) => MAX_POTIONS + (s.won ? 2 : 0);
 function cleanSave(o) {
@@ -44,6 +45,10 @@ function cleanSave(o) {
 	for (let n = 1; n <= LEVELS; n++) if (o.dare && o.dare[n]) s.dare[n] = 1; // the extra goal
 	if (o.met && typeof o.met === "object") for (const k in o.met) if (/^([a-z]:[a-z0-9]{1,12}|set\d)$/.test(k)) s.met[k] = 1;
 	oldBosses(s);
+	const marks = (k, to, max, key = /^\d+$/) => { if (o[k] && typeof o[k] === "object") for (const i in o[k]) if (key.test(i) && !(i > to)) { const v = num(o[k][i], 0, max); if (v) s[k][i] = v; } };
+	marks("cards", 30, 1); marks("gears", LEVELS, 1); marks("kids", LEVELS, 1); marks("flip", LEVELS, 3); marks("fish", FISH.length, 999); marks("raid", RAIDS.length, 3); marks("parade", 0, 99999999, /^(all|[a-d])\d{0,2}$/);
+	if (Array.isArray(o.hats)) for (let i = 1; i < HUTS.length; i++) if (o.hats.includes(i)) s.hats.push(i);
+	s.hat = s.hats.includes(o.hat) ? o.hat : 0; s.mhat = s.hats.includes(o.mhat) ? o.mhat : 0;
 	if (Array.isArray(o.built)) s.built = HOUSES.map((h) => h.id).filter((k) => o.built.includes(k));
 	for (const k of ["task", "mini", "day"]) if (o[k] && typeof o[k] === "object") for (const i in s[k]) s[k][i] = num(o[k][i], 0, 99999999);
 	s.crop = num(o.crop, 0, 99999); s.well = num(o.well, 0, 99999999); s.duo = num(o.duo, 0, 2);
@@ -184,13 +189,14 @@ const maxHp = () => (5 + save.hearts + (perk("baeckerei") ? 1 : 0)) * 2; // coun
 
 // job: everything that is not the next level of the story, for example the level of the day.
 // It builds its own level; fair means that everybody has the same things.
-function newGame(n, job = null) {
+function newGame(n, job = null, mirror = false) {
 	const L = job && job.make ? job.make() : makeLevel(n), total = L.coins.length; // coins in cellars come on top
 	for (const k of EXTRAS) if (!L[k]) L[k] = [];
 	if (!L.life) addLife(L, n, job && job.seed);
+	if (!job) addMore(L, n);
 	G = {
 		ride: save.mount, rideWait: 0, pow: freshPower(),
-		job, low: save.mode, L, n, t: 0, coins: 0, picked: 0, total, deaths: 0, kills: 0,
+		job, mirror, low: save.mode, L, n, t: 0, coins: 0, picked: 0, total, deaths: 0, kills: 0,
 		p: { x: 3 * T, y: L.g[3] * T, vx: 0, vy: 0, dir: 1, w: 20, h: 40, hp: maxHp(), inv: 0, ground: true, coyote: 0, atk: -1, cd: 0, run: 0, drop: 0, hits: null, on: null, air: 1 },
 		safe: { x: 3 * T, y: L.g[3] * T }, spawn: { x: 3 * T, y: L.g[3] * T },
 		shots: [], haz: [], loose: [], parts: [], texts: [], boss: null, open: false, won: 0, shake: 0, cam: 0, dead: 0, stop: 0,
@@ -253,6 +259,7 @@ function hurt(from, amount = foeDmg()) {
 	const p = G.p;
 	if (p === G.q) return hurtLotte(p, from);
 	if (p.inv > 0 || G.won || G.dead) return false;
+	if (G.job && G.job.hurt) return G.job.hurt(from);
 	const held = guarded(from);
 	if (held !== null) return held;
 	G.hurts = (G.hurts || 0) + 1; if (G.boss && G.boss.awake && G.boss.hp > 0) G.hurtBoss = true;
@@ -275,14 +282,16 @@ function respawn() {
 }
 
 function strike(e, dmg, x) {
+	const hitX = e.x; if (e === G.twin) { e.flash = 0.12; e = G.boss; } // two bodies, one life
+	if (G.twin && e === G.boss && G.row.t > 0) dmg *= 2;
 	dmg = resist(e, dmg * strength() * mode().hit * luckyHit(), x);
 	if (dmg <= 0) return;
 	noise(e.x);
 	if (e === G.boss && e.st === "nap") dmg *= 3;
-	e.hp -= dmg; e.flash = 0.12;
+	e.hp -= dmg; if (hitX === e.x) e.flash = 0.12;
 	if (e === G.boss && e.hp > 0 && givesUp(e)) e.hp = 0;
 	if (e !== G.boss) e.stun = 0.2;
-	say(e.x, e.y - e.h - 6, String(Math.round(dmg)));
+	say(hitX, e.y - e.h - 6, String(Math.round(dmg)));
 	puff(x, e.y - e.h * 0.5, "#c8f4ff", 5, 110);
 	sfx.hit();
 	if (e.hp > 0) return;
@@ -290,7 +299,7 @@ function strike(e, dmg, x) {
 	if (e === G.boss) {
 		G.open = true; G.shots = []; G.haz = []; G.shake = 0.6; G.stop = 0.12; sfx.boom();
 		G.L.enemies.forEach((q) => { if (q.minion) { q.hp = 0; puff(q.x, q.y - 14, "#ff8a1f"); } });
-		spill(e.x, e.y, e.big ? 20 : 8); guardFalls(e);
+		spill(e.x, e.y, e.big ? 20 : 8); guardFalls(e); if (G.twin) { puff(G.twin.x, G.twin.y - 30, "#ff8a1f", 30, 260); G.shots = []; }
 		if (e.big) meet("b:" + e.look);
 	} else {
 		sfx.kill(); G.kills++; if (!G.by) G.mine = (G.mine || 0) + 1; tally("foe"); meet("e:" + e.type); foeGone(e); henOut(e);
@@ -298,7 +307,7 @@ function strike(e, dmg, x) {
 		if (Math.random() < 0.14) G.loose.push({ x: e.x, y: e.y - 20, vx: 0, vy: -260, t: 0, heart: true });
 	}
 }
-const targets = () => { const b = G.boss; return b && b.hp > 0 && b.awake ? [b, ...G.L.enemies] : G.L.enemies; };
+const targets = () => { const b = G.boss; return b && b.hp > 0 && b.awake ? [b, ...(G.twin ? [G.twin] : []), ...G.L.enemies] : G.L.enemies; };
 
 function attack() {
 	const p = G.p, k = WEAPONS[save.eq];
@@ -336,7 +345,7 @@ function movePlayer(dt) {
 	let nx = p.x + p.vx * dt;
 	const half = p.w / 2;
 	nx = G.room ? clamp(nx, G.room.x0 + half, G.room.x1 - half) : clamp(nx, half, L.width - half);
-	if (G.room) { /* no arena down here */ }
+	if (G.room) { if (G.room.gears && p !== G.q) nx = gearStop(nx, half); }
 	else if (G.boss.awake && G.boss.hp > 0) nx = clamp(nx, L.arena.x0 + half, L.arena.x1 - half);
 	else if (!G.open) nx = Math.min(nx, L.arena.x1 - half);
 	for (const s of [-1, 1]) if (groundY(nx + s * half) < p.y - 3) {
@@ -452,7 +461,7 @@ function stepBoss(b, dt) {
 	if (stepGuard(b, dt)) return;
 	const rage = b.hp / b.max < 0.33 ? 2 : b.hp / b.max < 0.66 ? 1 : 0, lo = A.x0 + b.w / 2, hi = A.x1 - b.w / 2;
 	const face = () => { b.dir = Math.sign(p.x - b.x) || b.dir; };
-	const rest = (s) => { b.st = "rest"; b.t = Math.max(0.45, s * mode().rest * (G.n < 4 ? 1 : 0.88) - rage * 0.18 - Math.min(G.n, 110) / 400); };
+	const rest = (s) => { b.st = "rest"; b.t = Math.max(0.45, s * mode().rest * (G.n < 4 ? 1 : 0.88) * (b.kind === "twins" ? 1.45 : 1) - rage * 0.18 - Math.min(G.n, 110) / 400); };
 	b.t -= dt; b.rage = rage;
 	b.arm += ((b.st === "tele" || b.st === "leap" || b.st === "quake" || b.st === "blades" ? 1 : 0) - b.arm) * Math.min(1, dt * 10);
 	b.open += ((b.st === "volley" || b.st === "breath" || b.st === "tele" || b.st === "beam" || b.st === "orbs" ? 1 : 0.1) - b.open) * Math.min(1, dt * 10);
@@ -489,7 +498,7 @@ function stepBoss(b, dt) {
 		case "breath":
 			if (b.t <= 0) { fireball(b.x + b.dir * b.w * 0.5, b.y - 8, b.dir * 330, 0, 0, { w: 18, h: 18, t: 3 }); b.t = 0.09; if (--b.n <= 0) rest(1.5); }
 	}
-	stepBoss2(b, dt, rage, face, rest);
+	if (b.st !== "row") stepBoss2(b, dt, rage, face, rest);
 	b.x = clamp(b.x, lo, hi);
 }
 function startAttack(b, rage, face, rest) {
@@ -543,6 +552,8 @@ function step(dt) {
 	if (G.job && G.job.step) G.job.step(dt);
 	stepExtras(dt);
 	stepLife(dt);
+	if (screen !== "play") return;
+	stepMore(dt);
 	if (G.dead || G.warp || screen !== "play") return;
 	stepLotte(dt);
 
@@ -599,8 +610,9 @@ function step(dt) {
 	}
 	L.enemies = L.enemies.filter((e) => e.hp > 0);
 	const b = G.boss;
-	stepBoss(b, dt);
+	stepBoss(b, dt); if (G.twin && b.hp > 0) stepBoss(G.twin, dt);
 	if (b.hp > 0 && b.awake && !b.fade && hitBox(slim, { x: b.x, y: b.y, w: b.w * 0.7, h: Math.min(90, b.h * 0.8) })) hurt(b.x);
+	const d2 = G.twin; if (d2 && b.hp > 0 && b.awake && !d2.fade && hitBox(slim, { x: d2.x, y: d2.y, w: d2.w * 0.7, h: d2.h * 0.8 })) hurt(d2.x);
 
 	// shots of both sides
 	for (const s of G.shots) {
@@ -620,7 +632,7 @@ function step(dt) {
 	for (const h of G.haz) { h.t += dt; if (h.beam) stepBeam(h, slim); else if (h.t > 0 && h.t < 0.65 && hitBox(slim, { x: h.x, y: h.y, w: 26, h: 130 })) hurt(h.x); }
 	G.haz = G.haz.filter((h) => h.t < 0.75);
 
-	if (G.open && hitBox(me, { x: L.cage.x, y: L.cage.y, w: 40, h: 60 })) { G.won = 0.01; sfx.win(); puff(L.cage.x, L.cage.y - 30, "#8ff0ff", 26, 220); }
+	if (G.open && hitBox(me, { x: L.cage.x, y: L.cage.y, w: 40, h: 60 })) { G.won = 0.01; G.kid = kidHome(); sfx.win(); puff(L.cage.x, L.cage.y - 30, "#8ff0ff", 26, 220); }
 }
 function smash(c) { c.open = true; tally("crate"); sfx.hit(); puff(c.x, c.y - 12, "#d59a5b", 10); spill(c.x, c.y, 3); popCrate(c); }
 function drink() {
@@ -641,8 +653,9 @@ function finish() {
 	const many = G.picked >= G.total * 0.8, stars = 1 + (many ? 1 : 0) + (G.deaths ? 0 : 1);
 	const daring = !!G.dare && !G.dare.lost && dareOk(G.dare, true), prize = daring && !save.dare[n] ? dareGift(n) : 0;
 	if (daring) save.dare[n] = 1;
-	save.coins += bonus + prize;
-	save.stars[n] = Math.max(save.stars[n] || 0, stars);
+	const kid = L.life.kid ? !!(G.kid || kidHome()) : null, sweets = kid && !save.kids[n] ? 25 * Math.round(coinValue(L.w)) : 0; if (kid) save.kids[n] = 1;
+	save.coins += bonus + prize + sweets;
+	if (G.mirror) save.flip[n] = Math.max(save.flip[n] || 0, stars); else save.stars[n] = Math.max(save.stars[n] || 0, stars);
 	if (G.low === 2) save.hero[n] = 1;
 	if (!G.deaths) tally("clean");
 	harvest(n, first);
@@ -651,7 +664,7 @@ function finish() {
 	else if (n === save.top && n < LEVELS) save.top++;
 	if (n === LEVELS) save.won3 = true;
 	store();
-	G.result = { n, first, bonus, many, stars, coins: G.coins, clean: !G.deaths, secret: L.life.doors.length > 0, found: !!save.found[n], dare: G.dare ? dareText(G.dare) : "", daring, prize };
+	G.result = { n, first, bonus, many, stars, coins: G.coins, clean: !G.deaths, secret: L.life.doors.length > 0, found: !!save.found[n], kid, sweets, gears: L.life.gate ? !!save.gears[n] : null, card: G.found, gift: G.gift, mirror: G.mirror, dare: G.dare ? dareText(G.dare) : "", daring, prize };
 	if (first && n % 100 === 0) playFilm(FILMS[n / 100], () => show("end")); else show(n % 100 ? "result" : "end");
 }
 
@@ -763,14 +776,16 @@ function drawGame() {
 	G.fresh = 0;
 	const sh = G.shake > 0 && !calm.matches ? G.shake * 14 : 0;
 	const X = G.cam + (Math.random() - 0.5) * sh, Y = camY + (Math.random() - 0.5) * sh;
-	c.setTransform(scale, 0, 0, scale, 0, 0);
+	view(c);
 	drawBackdrop(c, L.w, X, VW, VH, t, L.boss && b.awake && b.hp > 0 ? 0.12 : 0);
+	drawSeasonAir(c, L.w, X, VW, VH, t);
 	drawPig(c, t);
 	c.translate(-X, -Y);
 	const x0 = X - 40, x1 = X + VW + 40, seen = (x, m = 60) => x > x0 - m && x < x1 + m;
 	if (L.wall) drawInside(c, L, X - 10, X + VW + 10, t);
 	if (G.room) drawRoomBack(c, t);
 	drawGround(c, L, X - 10, X + VW + 10, Y + VH + 10, t);
+	if (season === "snow" && outdoors(L.w) && !G.room) drawSnowOn(c, L, X - 10, X + VW + 10);
 	if (G.room) drawRoomFront(c, t, X, Y);
 	if (L.wall) { drawRoof(c, L, X - 10, X + VW + 10); for (const d of L.doors) if (seen(d.x)) drawDoor(c, d, L, t); }
 	drawTraps(c, L, t, seen);
@@ -783,8 +798,9 @@ function drawGame() {
 	for (const s of L.spikes) if (seen(s.x)) drawSpikes(c, s, t);
 	for (const g of L.geysers) if (seen(g.x)) drawGeyser(c, g, t);
 	for (const s of L.crates) if (!s.open && seen(s.x)) drawCrate(c, s);
-	if (seen(L.cage.x, 100)) at(c, L.cage.x, L.cage.y, () => drawCage(c, G.won > 0, t));
+	if (seen(L.cage.x, 100)) at(c, L.cage.x, L.cage.y, () => (G.job && G.job.hero ? rocket(c, t, 0, "rudi", "#ffc933") : drawCage(c, G.won > 0, t)));
 	drawLife(c, t, seen);
+	drawMore(c, t, seen);
 	for (const s of L.coins) if (seen(s.x)) drawCoin(c, s.x, s.y + Math.sin(t * 3 + s.x) * 2, t);
 	for (const s of G.loose) if (s.heart) heart(c, s.x, s.y, 9); else drawCoin(c, s.x, s.y, t);
 
@@ -799,6 +815,7 @@ function drawGame() {
 	}
 	if (b.st === "dive" && b.leg) oval(c, b.x, L.arena.y, b.w * 0.6, 8, "rgba(20,5,40,.5)");
 	if (b.hp > 0 && !(b.fade && b.leg === 0) && seen(b.x, 190)) drawBoss(c, b, t);
+	if (G.twin && b.hp > 0 && !(G.twin.fade && G.twin.leg === 0) && seen(G.twin.x, 190)) drawBoss(c, G.twin, t);
 	drawBye(c, t);
 
 	for (const h of G.haz) if (h.beam) drawBeam(c, h, t); else if (h.t > 0) pillar(c, h.x, h.y + 3, 135 * Math.min(1, h.t * 8), t); else { oval(c, h.x, h.y, 22, 5, "rgba(255,216,74,.85)"); oval(c, h.x, h.y, 12, 3, "#ff5a1f"); }
@@ -809,7 +826,7 @@ function drawGame() {
 		drawPartner(c, t);
 		drawHero(c, t);
 		const k = WEAPONS[save.eq];
-		if (p.atk >= 0 && k.reach && HOLD[save.eq] !== "spear") at(c, p.x, p.y - 22 - (G.ride ? SEAT[G.ride] - 8 : 0), () => { c.globalAlpha = 0.75 * (1 - p.atk); c.beginPath(); c.arc(4, 0, k.reach * 0.86, -1.5 + p.atk, -0.6 + p.atk * 1.7); line(c, save.eq > 2 ? "#c8f6ff" : "#fff", 9 * (1 - p.atk) + 1); }, p.dir);
+		if (p.atk >= 0 && k.reach && HOLD[save.eq] !== "spear" && !(G.job && G.job.hero)) at(c, p.x, p.y - 22 - (G.ride ? SEAT[G.ride] - 8 : 0), () => { c.globalAlpha = 0.75 * (1 - p.atk); c.beginPath(); c.arc(4, 0, k.reach * 0.86, -1.5 + p.atk, -0.6 + p.atk * 1.7); line(c, save.eq > 2 ? "#c8f6ff" : "#fff", 9 * (1 - p.atk) + 1); }, p.dir);
 	}
 	for (const s of G.shots) drawShot(c, s, t);
 	landing(p, th);
@@ -818,10 +835,11 @@ function drawGame() {
 	c.textAlign = "center"; c.font = "16px 'Titan One', 'Arial Black', sans-serif"; c.lineJoin = "round";
 	for (const a of G.texts) { c.globalAlpha = Math.min(1, a.t * 3); c.strokeStyle = INK; c.lineWidth = 4; c.strokeText(a.s, a.x, a.y); c.fillStyle = a.col; c.fillText(a.s, a.x, a.y); }
 	c.globalAlpha = 1;
-	c.setTransform(scale, 0, 0, scale, 0, 0);
+	view(c);
 	drawNight(c, X, Y);
 	drawQuirk(c, X, Y);
-	c.save(); c.translate(-X, -Y); drawTalk(c, t, X, seen); if (!G.room) drawGuardTalk(c, X, Y); c.restore();
+	c.save(); c.translate(-X, -Y); drawTalk(c, t, X, seen); drawMoreTalk(c, X); if (G.job && G.job.talk) G.job.talk(c, X); if (!G.room) drawGuardTalk(c, X, Y); c.restore();
+	if (G.job && G.job.over && !G.room) G.job.over(c, t);
 	drawWarp(c, X, Y);
 }
 
@@ -894,6 +912,11 @@ function show(name) {
 	else if (name === "duo") buildDuo();
 	else if (name === "day") buildDay();
 	else if (name === "build") buildBench();
+	else if (name === "finds") buildFinds();
+	else if (name === "hats") buildHats();
+	else if (name === "parade") buildParade();
+	else if (name === "raids") buildRaids();
+	else if (name === "race") buildRace();
 	else if (name === "map") buildMap();
 	else if (name === "shop") buildShop();
 	else if (name === "result") buildResult();
@@ -911,8 +934,9 @@ function show(name) {
 	if (name === "play") cv.focus({ preventScroll: true });
 }
 
-function enter(n) {
+function enter(n, mirror = false) {
 	picked = n; wake();
+	if (mirror) { play(n, null, true); return; }
 	if (n % 10 === 1 && !save.stars[n]) {
 		const w = worldOf(n);
 		if (w % 10 && !gone.has(w)) { gone.add(w); playFilm(trip(w), () => enter(n)); return; }
@@ -924,15 +948,15 @@ function enter(n) {
 		show("world");
 	} else play(n);
 }
-function play(n, job = null) {
+function play(n, job = null, mirror = false) {
 	if (job && job.n) n = job.n;
 	giveBack(); if (job && job.kit) lend(job.kit);
-	newGame(n, job); paused = false; hudKey = ""; document.body.classList.remove("paused");
+	newGame(n, job, mirror); paused = false; hudKey = ""; document.body.classList.remove("paused");
 	$("pause").hidden = true;
 	show("play");
-	$("restart").hidden = !!(job && job.calm); $("modeBtn").hidden = !!(job && (job.calm || job.fair));
+	$("restart").hidden = !!(job && (job.calm || job.noAgain)); document.body.classList.toggle("rudi", !!(job && job.hero)); $("modeBtn").hidden = !!(job && (job.calm || job.fair));
 	document.body.classList.toggle("calm", !!(job && job.calm));
-	banner(job ? job.title : G.L.motto ? `Level ${n}: ${G.L.motto}` : levelText(n));
+	banner(job ? job.title : mirror ? `Spiegelwelt, Level ${n}` : G.L.motto ? `Level ${n}: ${G.L.motto}` : levelText(n));
 }
 let bannerT = 0;
 function banner(s) { $("banner").textContent = s; $("banner").classList.add("on"); clearTimeout(bannerT); bannerT = setTimeout(() => $("banner").classList.remove("on"), 1700); }
@@ -947,19 +971,20 @@ function setPause(on) {
 }
 
 function buildMap() {
+	const flip = flipMap && Object.keys(save.stars).length > 0; $("flipBtn").hidden = !Object.keys(save.stars).length; $("flipBtn").textContent = flip ? "Zurück aus dem Spiegel" : "Spiegelwelt"; $("worlds").classList.toggle("flip", flip);
 	const known = Object.keys(save.found).length;
-	$("starSum").textContent = `${de(starSum())} von ${starMax()} Sternen` + (known ? `, ${known} ${known > 1 ? "Geheimgänge" : "Geheimgang"}` : "") + (dareSum() ? `. Mutproben: ${dareSum()}, du bist: ${rank()}` : "");
+	$("starSum").textContent = flip ? `Spiegelwelt: Alle geschafften Level von rechts nach links. ${de(flipSum())} von ${starMax()} Spiegelsternen` : `${de(starSum())} von ${starMax()} Sternen` + (known ? `, ${known} ${known > 1 ? "Geheimgänge" : "Geheimgang"}` : "") + (dareSum() ? `. Mutproben: ${dareSum()}, du bist: ${rank()}` : "");
 	$("worlds").innerHTML = WORLDS.slice(0, opened()).map((w, i) => {
 		const white = [7, 8, 9, 11, 12, 13, 14, 15, 18, 19, 20, 22, 23, 25, 26, 27, 28, 29].includes(i), two = i > 9 && white, pale = [1, 6, 21, 24].includes(i);
 		const lock = i * 10 + 1 > save.top;
 		return `<article style="--a:${i === 27 ? w.dark : two ? w.hills[2] : pale ? w.hills[0] : w.sky[0]};--b:${two ? w.dark : pale ? w.hills[1] : w.hills[2]};--on:${white ? "#fff" : "#0b1b52"}" class="${lock ? "lock" : ""}"><header><h3>Welt ${i + 1}: ${w.name}</h3><p>Boss: ${w.boss}</p></header><canvas width="180" height="180" data-boss="${i}" aria-hidden="true"></canvas><ol>${Array.from({ length: 10 }, (_, k) => {
-			const n = i * 10 + k + 1, open = n <= save.top;
-			return `<li><button id="level-${n}" data-n="${n}" ${open ? "" : "disabled"} class="${n === save.top && !save.stars[n] ? "now" : ""} ${k === 9 ? "boss" : ""}${save.found[n] ? " found" : ""}${save.hero[n] ? " hero" : ""}${save.dare[n] ? " dare" : ""}" aria-label="${levelText(n)}${save.found[n] ? ", Geheimgang gefunden" : ""}${save.hero[n] ? ", heldenhaft geschafft" : ""}${save.dare[n] ? ", Mutprobe geschafft" : ""}${open ? "" : ", noch gesperrt"}">${n}</button>${save.stars[n] ? starRow(save.stars[n]) : ""}</li>`;
+			const n = i * 10 + k + 1, open = flip ? !!save.stars[n] : n <= save.top, got = (flip ? save.flip : save.stars)[n];
+			return `<li><button id="level-${n}" data-n="${n}" ${open ? "" : "disabled"} class="${n === save.top && !save.stars[n] && !flip ? "now" : ""} ${k === 9 ? "boss" : ""}${save.found[n] ? " found" : ""}${save.hero[n] ? " hero" : ""}${save.dare[n] ? " dare" : ""}" aria-label="${levelText(n)}${save.found[n] ? ", Geheimgang gefunden" : ""}${save.hero[n] ? ", heldenhaft geschafft" : ""}${save.dare[n] ? ", Mutprobe geschafft" : ""}${open ? "" : ", noch gesperrt"}">${n}</button>${got ? starRow(got) : ""}</li>`;
 		}).join("")}</ol></article>`;
 	}).join("");
 	for (const c of document.querySelectorAll("[data-boss]")) { const x = c.getContext("2d"), i = +c.dataset.boss; const z = i > 9 ? 1.42 : 1.62; x.translate(88, 170); x.scale(z, z); drawMonster(x, i, i * 1.7, { dir: 1, open: 0.6, arm: 0.2 }); }
 	const now = $("level-" + save.top);
-	if (now) { now.scrollIntoView({ block: "center" }); now.focus({ preventScroll: true }); }
+	if (now && !flip) { now.scrollIntoView({ block: "center" }); now.focus({ preventScroll: true }); }
 }
 
 // Damage per second, so that all weapons can be compared. The list in WEAPONS rises with it.
@@ -1038,14 +1063,16 @@ const FREED = [
 function buildResult() {
 	const r = G.result, w = worldOf(r.n);
 	$("resTitle").textContent = r.n % 10 ? `Level ${r.n} geschafft` : `${WORLDS[w].boss} ist besiegt`;
+	if (r.mirror) $("resTitle").textContent = `Spiegelwelt: Level ${r.n} geschafft`;
 	$("resStars").innerHTML = starRow(r.stars);
 	$("resText").textContent = r.n % 10 ? FREED[(r.n * 5) % FREED.length].replace(/\{b\}/g, BLYS[(r.n * 4) % BLYS.length]) : `Die Welt ${WORLDS[w].name} gehört wieder den Blue Blys.`;
-	$("resList").innerHTML = [["Bis zum Käfig gekommen", true], ["80 % der Münzen gesammelt", r.many], ["Ohne Niederlage", r.clean], ...(r.secret ? [["Geheimgang gefunden", r.found]] : []), ...(r.dare ? [["Mutprobe: " + r.dare, r.daring]] : [])].map(([a, b]) => `<li class="${b ? "on" : ""}">${a}</li>`).join("");
-	$("resCoins").textContent = `${de(r.coins)} Münzen gesammelt, ${de(r.bonus)} als Belohnung` + (r.prize ? `, ${de(r.prize)} für die Mutprobe` : "");
+	$("resList").innerHTML = [["Bis zum Käfig gekommen", true], ["80 % der Münzen gesammelt", r.many], ["Ohne Niederlage", r.clean], ...(r.secret ? [["Geheimgang gefunden", r.found]] : []), ...(r.kid === null ? [] : [["Hasenkind heil nach Hause gebracht", r.kid]]), ...(r.gears === null ? [] : [["Hebelkammer gelöst", r.gears]]), ...(r.dare ? [["Mutprobe: " + r.dare, r.daring]] : [])].map(([a, b]) => `<li class="${b ? "on" : ""}">${a}</li>`).join("");
+	$("resCoins").textContent = `${de(r.coins)} Münzen gesammelt, ${de(r.bonus)} als Belohnung` + (r.prize ? `, ${de(r.prize)} für die Mutprobe` : "") + (r.sweets ? `, ${de(r.sweets)} vom Hasenkind` : "");
+	$("resCard").hidden = r.card === undefined; if (r.card !== undefined) $("resCard").innerHTML = `<b>Rudis Postkarte ${r.card + 1} von 30</b><p>${POSTCARDS[r.card]}</p>` + (r.gift ? `<p>${GRANNY}</p><p>Und Rudi schenkt dir seine Ersatzmütze.</p>` : "");
 	const k = nextBuy();
 	const can = k > 0 && save.coins >= cost(WEAPONS[k].price);
 	$("resShop").textContent = can ? `${WEAPONS[k].name} kaufen` : "Zum Laden";
-	$("next").textContent = `Weiter zu Level ${r.n + 1}`;
+	$("next").textContent = r.mirror && !save.stars[r.n + 1] ? "Zur Weltkarte" : `Weiter zu Level ${r.n + 1}`;
 	$("resSave").hidden = r.n % 10 > 0 || cloudOk; // once a world, if the save is on this device only
 }
 
@@ -1136,6 +1163,7 @@ function hints() {
 		else if (G.n < 12 && F.doors.some((d) => d.st === 0 && near(d))) s = "Da wackelt doch was. Schlag mal zu!";
 		else if (G.n < 9 && F.runners.some((r) => r.st === 1)) s = "Hinterher! Fang ihn ein!";
 	}
+	s = moreHint() || s;
 	if (!s) s = opening();
 	if ($("hint").textContent !== s) { $("hint").textContent = s; $("hint").hidden = !s; }
 }
@@ -1143,9 +1171,10 @@ function hints() {
 // Input ----------------------------------------------------------------------------
 
 // where Escape leads
-const BACK = { map: "title", shop: "title", more: "title", help: "more", saves: "more", album: "more", fair: "village", films: "more", mode: "more", duo: "more", build: "more" };
+const BACK = { finds: "more", hats: "shop", parade: "more", raids: "more", race: "more", map: "title", shop: "title", more: "title", help: "more", saves: "more", album: "more", fair: "village", films: "more", mode: "more", duo: "more", build: "more" };
 const KEYS = { ArrowLeft: "l", KeyA: "l", ArrowRight: "r", KeyD: "r", ArrowDown: "down", KeyS: "down", ArrowUp: "jump", KeyW: "jump", Space: "jump", KeyX: "atk", KeyJ: "atk", KeyK: "atk" };
 function press(k, on, to = inp) {
+	k = turned(k);
 	if (k === "jump" && on && !to.jump) to.jumpBuf = 0.13;
 	to[k] = on;
 }
@@ -1178,7 +1207,7 @@ addEventListener("touchstart", touchOn, { once: true, passive: true });
 // them, and the newest finger decides.
 const pad = $("pad"), KEYPADS = [["btnJump", "jump"], ["btnAtk", "atk"]];
 const side = (x) => { const r = pad.getBoundingClientRect(); return x < r.left + r.width / 2 ? "l" : "r"; };
-function steer(way) { inp.l = way === "l"; inp.r = way === "r"; pad.dataset.on = way; }
+function steer(way) { pad.dataset.on = way; way = turned(way); inp.l = way === "l"; inp.r = way === "r"; }
 function button(id, k, on) { if ($(id).classList.contains("on") === on && inp[k] === on) return; press(k, on); $(id).classList.toggle("on", on); }
 let touched = false;
 function touches(e) {
@@ -1211,7 +1240,12 @@ document.addEventListener("click", (e) => {
 	if (screen === "build" && benchClick(b)) return;
 	if (b.dataset.duo) { save.duo = +b.dataset.duo; store(); buildDuo(); }
 	else if (b.dataset.go) { if (b.dataset.go === "more" && screen === "build" && work) { work = null; show("build"); } else show(b.dataset.go); }
-	else if (b.dataset.n) enter(+b.dataset.n);
+	else if (b.dataset.n) enter(+b.dataset.n, flipMap && screen === "map");
+	else if (b.dataset.hat !== undefined || b.dataset.hatfor) hatClick(b);
+	else if (b.dataset.parade) paradeStart(b.dataset.parade);
+	else if (b.dataset.raid) raidStart(+b.dataset.raid);
+	else if (b.id === "flipBtn") { flipMap = !flipMap; buildMap(); $("flipBtn").focus({ preventScroll: true }); }
+	else if (screen === "race" && raceClick(b)) return;
 	else if (b.dataset.mode) { const first = !save.ts; setMode(+b.dataset.mode); if (first) playFilm(FILMS[0], () => enter(save.top)); else show("more"); }
 	else if (b.dataset.film) playFilm(FILMS[+b.dataset.film], () => show("films"));
 	else if (b.dataset.mini) playMini(b.dataset.mini);
@@ -1229,16 +1263,17 @@ $("dayShare").onclick = shareDay;
 $("bName").oninput = () => { work.name = cleanName($("bName").value); $("bCode").textContent = levelCode(work); const l = myLevels(); l[slot] = levelCode(work); keepLevels(l); };
 $("bWorld").onchange = () => { work.w = +$("bWorld").value; buildBench(); };
 $("bForm").onsubmit = (e) => { e.preventDefault(); askLevel($("bIn").value); };
-addEventListener("hashchange", linkLevel);
+addEventListener("hashchange", () => linkLevel() || linkRace());
 $("go").onclick = () => (save.ts ? enter(save.top) : show("mode"));
 for (const b of document.querySelectorAll(".lang")) { b.textContent = LANG === "en" ? "DE" : "EN"; b.setAttribute("aria-label", LANG === "en" ? "Deutsch" : "English"); b.onclick = () => { store(); setLang(LANG === "en" ? "de" : "en"); }; }
 $("modeBtn").onclick = () => { setMode((save.mode + 1) % MODES.length); $("modeBtn").textContent = `Schwierigkeit: ${MODES[save.mode].name}`; };
 $("endGo").onclick = () => (G && G.n < LEVELS ? enter(G.n + 1) : show("map"));
 $("start").onclick = () => play(picked);
-$("next").onclick = () => enter(G.n + 1);
-$("again").onclick = () => play(G.n, G.job);
+$("next").onclick = () => (G.mirror && !save.stars[G.n + 1] ? show("map") : enter(G.n + 1, G.mirror));
+$("again").onclick = () => play(G.n, G.job, G.mirror);
+$("raceSel").onchange = () => { raceN = +$("raceSel").value; raceBest(); };
 $("resume").onclick = () => setPause(false);
-$("restart").onclick = () => play(G.n, G.job);
+$("restart").onclick = () => play(G.n, G.job, G.mirror);
 // A phone sends no click while another finger holds a key, so these listen to the finger
 // itself. A click without a finger comes from the keyboard (detail 0).
 for (const [id, when, fn] of [["btnPause", "pointerup", () => setPause(true)], ["btnPot", "pointerdown", drink], ["swap", "pointerdown", nextWeapon]]) {
@@ -1301,7 +1336,8 @@ function start(data) {
 	if (data && data.save) { const s = cleanSave(data.save); if (better(s, save)) save = s; }
 	if (data && typeof data.code === "string") $("codeIn").value = data.code;
 	const at0 = save.ts;
-	show("title"); linkLevel();
+	try { $("raceName").value = localStorage.getItem(RACE_KEY + "-name") || ""; } catch { /* no name */ }
+	show("title"); linkLevel() || linkRace();
 	requestAnimationFrame(frame);
 	document.fonts?.ready.then(() => paint());
 	joinCloud(at0);

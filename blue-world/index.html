@@ -13,8 +13,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="stylesheet" href="stil.css?v=8">
-<script src="english.js?v=8"></script>
+<link rel="stylesheet" href="stil.css?v=9">
+<script src="english2.js?v=9"></script>
+<script src="english.js?v=9"></script>
 </head>
 <body data-screen="title">
 <div id="stage">
@@ -278,6 +279,47 @@
 			</div>
 		</section>
 
+		<section id="finds" class="page light" hidden>
+			<header class="bar"><button data-go="more" class="round" aria-label="Zurück"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Fundkiste</h2></header>
+			<div class="find">
+				<h3>Rudis Postkarten</h3><p id="cardText"></p><ul id="cardList" class="cards"></ul>
+				<h3>Angelbuch</h3><p id="fishText"></p><ul id="fishList" class="fishes"></ul>
+				<h3>Sonst noch</h3><ul id="findSum" class="sums"></ul>
+			</div>
+		</section>
+
+		<section id="hats" class="page" hidden>
+			<header class="bar"><button data-go="shop" class="round" aria-label="Zurück"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Hutladen</h2><div class="purse"><span class="coin"></span><b>0</b></div></header>
+			<p id="hatText" class="lead"></p><div id="hatWho" class="pair lead"></div>
+			<ul id="hatList" class="goods"></ul>
+		</section>
+
+		<section id="parade" class="page light" hidden>
+			<header class="bar"><button data-go="more" class="round" aria-label="Zurück"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Bossparade</h2></header>
+			<div class="find"><p id="paradeText" role="status"></p><div id="paradeList" class="picks"></div></div>
+		</section>
+
+		<section id="raids" class="page light" hidden>
+			<header class="bar"><button data-go="more" class="round" aria-label="Zurück"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Rudis Raubzüge</h2></header>
+			<div class="find"><p id="raidText" role="status"></p><div id="raidList" class="picks"></div></div>
+		</section>
+
+		<section id="race" class="page light" hidden>
+			<header class="bar"><button data-go="more" class="round" aria-label="Zurück"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Geisterrennen</h2></header>
+			<div class="find">
+				<p id="raceText" role="status"></p>
+				<div id="raceFoe" class="foe"><b>Eine Herausforderung!</b><p id="raceFoeT"></p><button id="raceFoeGo" class="main">Annehmen</button></div>
+				<p id="raceNone">Schaff erst ein Level, dann kannst du es auch als Rennen laufen.</p>
+				<div id="raceOwn">
+					<label>Level <select id="raceSel"></select></label>
+					<p id="raceBest"></p>
+					<button id="raceGo" class="main" data-first>Rennen starten</button>
+					<div id="raceShare"><label>Dein Name im Link <input id="raceName" maxlength="16" autocomplete="off" placeholder="Muss nicht sein"></label><button id="raceSend">Lauf verschicken</button></div>
+					<p id="raceMsg" role="status"></p>
+				</div>
+			</div>
+		</section>
+
 		<section id="map" class="page" hidden>
 			<header class="bar">
 				<button data-go="title" class="round" aria-label="Zurück"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -286,6 +328,7 @@
 				<button data-go="shop" class="main">Laden</button>
 			</header>
 			<p id="starSum"></p>
+			<button id="flipBtn"></button>
 			<div id="worlds"></div>
 		</section>
 
@@ -297,6 +340,7 @@
 				<button data-go="map" class="main" data-first>Karte</button>
 			</header>
 			<ul id="extras"></ul>
+			<p class="lead"><button data-go="hats">Zum Hutladen</button></p>
 			<h2 id="newHead">Neue Waffen</h2>
 			<ul id="weapons" class="goods"></ul>
 			<h2>Deine Waffen</h2>
@@ -323,6 +367,7 @@
 				<p id="resText"></p>
 				<ul id="resList"></ul>
 				<p id="resCoins"></p>
+				<div id="resCard" class="note" hidden></div>
 				<button id="next" class="main" data-first></button>
 				<button id="resSave" data-go="saves">Spielstand sichern</button>
 				<button id="resShop" data-go="shop"></button>
@@ -346,28 +391,30 @@
 	<button id="btnJump">Sprung</button>
 </div>
 
-<script src="welt.js?v=8"></script>
-<script src="welt2.js?v=8"></script>
-<script src="malen.js?v=8"></script>
-<script src="landschaft.js?v=8"></script>
-<script src="figuren.js?v=8"></script>
-<script src="figuren2.js?v=8"></script>
-<script src="musik.js?v=8"></script>
-<script src="musik2.js?v=8"></script>
-<script src="musik3.js?v=8"></script>
-<script src="ton.js?v=8"></script>
-<script src="regeln2.js?v=8"></script>
-<script src="regeln3.js?v=8"></script>
-<script src="leben.js?v=8"></script>
-<script src="album.js?v=8"></script>
-<script src="welt3.js?v=8"></script>
-<script src="figuren3.js?v=8"></script>
-<script src="dorf.js?v=8"></script>
-<script src="minispiele.js?v=8"></script>
-<script src="zuzweit.js?v=8"></script>
-<script src="bauen.js?v=8"></script>
-<script src="launen.js?v=8"></script>
-<script src="film.js?v=8"></script>
-<script src="spiel.js?v=8"></script>
+<script src="welt.js?v=9"></script>
+<script src="welt2.js?v=9"></script>
+<script src="malen.js?v=9"></script>
+<script src="landschaft.js?v=9"></script>
+<script src="figuren.js?v=9"></script>
+<script src="figuren2.js?v=9"></script>
+<script src="musik.js?v=9"></script>
+<script src="musik2.js?v=9"></script>
+<script src="musik3.js?v=9"></script>
+<script src="ton.js?v=9"></script>
+<script src="regeln2.js?v=9"></script>
+<script src="regeln3.js?v=9"></script>
+<script src="leben.js?v=9"></script>
+<script src="album.js?v=9"></script>
+<script src="welt3.js?v=9"></script>
+<script src="figuren3.js?v=9"></script>
+<script src="dorf.js?v=9"></script>
+<script src="minispiele.js?v=9"></script>
+<script src="zuzweit.js?v=9"></script>
+<script src="bauen.js?v=9"></script>
+<script src="launen.js?v=9"></script>
+<script src="zugaben.js?v=9"></script>
+<script src="spielarten.js?v=9"></script>
+<script src="film.js?v=9"></script>
+<script src="spiel.js?v=9"></script>
 </body>
 </html>
