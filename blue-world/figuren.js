@@ -17,7 +17,11 @@ function oval(c, x, y, rx, ry, fill) {
 }
 function box(c, x, y, w, h, r, fill) {
 	c.beginPath();
-	c.roundRect(x, y, w, h, r);
+	if (c.roundRect) c.roundRect(x, y, w, h, r);
+	else { // Safari before 16
+		r = Math.max(0, Math.min(r, w / 2, h / 2));
+		c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+	}
 	if (fill) { c.fillStyle = fill; c.fill(); }
 }
 function line(c, color, w) {

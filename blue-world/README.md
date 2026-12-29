@@ -23,5 +23,6 @@ Auf Handy und Tablet erscheinen Knöpfe auf dem Bildschirm.
 | --- | --- |
 | `welt.js` | Welten, Waffen, Preise und der Baukasten für die Level |
 | `figuren.js` | Zeichnungen: Lars, Blue Blys, Monster, Landschaften |
-| `spiel.js` | Spielregeln, Eingabe, Ton, Menüs, Spielstand |
+| `ton.js` | Musik, Geräusche und der Tontest |
+| `spiel.js` | Spielregeln, Eingabe, Menüs, Spielstand |
 | `stil.css` | Aussehen der Menüs |

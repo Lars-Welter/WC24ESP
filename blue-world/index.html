@@ -65,6 +65,12 @@
 				<p>Auf Handy und Tablet erscheinen Knöpfe auf dem Bildschirm. Am Ende jedes Levels bewacht ein Monster einen Käfig: Besiege es und befreie den Blue Bly.</p>
 				<button data-go="title" class="main" data-first>Zurück</button>
 				<button class="mute">Ton ist an</button>
+				<button id="soundTest">Ton testen</button>
+				<div id="testBox" class="sub" hidden>
+					<p id="testText" role="status"></p>
+					<button id="testYes">Ja, ich höre sie</button>
+					<button id="testNo">Nein</button>
+				</div>
 				<button id="codeOpen">Spielstand verschicken oder laden</button>
 				<div id="codeBox" class="sub" hidden>
 					<label for="codeOut">Dein Spielstand als Code</label>
@@ -145,6 +151,7 @@
 
 <script src="welt.js"></script>
 <script src="figuren.js"></script>
+<script src="ton.js"></script>
 <script src="spiel.js"></script>
 </body>
 </html>

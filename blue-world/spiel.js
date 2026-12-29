@@ -14,7 +14,7 @@ const KEY = "blue-world-save";
 const FRESH = { v: 1, ts: 0, top: 1, won: false, stars: {}, coins: 0, own: [0], eq: 0, hearts: 0, armor: 0, magnet: false, pot: 0, sound: true };
 
 function cleanSave(o) {
-	const s = structuredClone(FRESH), num = (v, a, b) => clamp(Math.floor(Number(v) || 0), a, b);
+	const s = JSON.parse(JSON.stringify(FRESH)), num = (v, a, b) => clamp(Math.floor(Number(v) || 0), a, b);
 	if (!o || typeof o !== "object") return s;
 	s.ts = num(o.ts, 0, 9e15);
 	s.top = num(o.top, 1, 100);
@@ -89,76 +89,6 @@ function fromCode(text) {
 	const stars = {};
 	for (let n = 1; n <= 100; n++) { stars[n] = Number(k % 4n); k /= 4n; }
 	return cleanSave({ top, won: won === 1, coins, own: WEAPONS.map((_, i) => i).filter((i) => (own >> i) & 1), eq, hearts, armor, magnet: magnet === 1, pot, stars });
-}
-
-// Sound ---------------------------------------------------------------------
-
-let ac = null, nextNote = 0, beat = 0;
-let asked = 0, still = null;
-// Safari starts sound only inside a tap or key press, puts it to sleep again
-// ("interrupted") and mutes it with the ring switch unless we ask for playback.
-function wake() {
-	if (!save.sound) return;
-	try {
-		if (navigator.audioSession) navigator.audioSession.type = "playback";
-		else if (!still && /iP(hone|ad|od)/.test(navigator.userAgent)) { still = new Audio(silence()); still.loop = true; still.setAttribute("playsinline", ""); still.play().catch(() => { still = null; }); }
-	} catch { /* the ring switch decides */ }
-	try {
-		if (ac && ac.state === "running") return;
-		// A context that did not wake up although we asked for it is replaced.
-		if (ac && asked && Date.now() - asked > 1500) { ac.close().catch(() => {}); ac = null; }
-		if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); nextNote = 0; asked = 0; }
-		if (!asked) asked = Date.now();
-		const now = ac, src = ac.createBufferSource();
-		src.buffer = ac.createBuffer(1, 1, 22050); src.connect(ac.destination); src.start(0);
-		now.resume().then(() => { if (now === ac && now.state === "running") asked = 0; }).catch(() => {});
-	} catch { ac = null; }
-}
-// A tenth of a second of silence as a WAV file.
-function silence() {
-	const n = 800, b = new Uint8Array(44 + n).fill(128), v = new DataView(b.buffer);
-	[..."RIFF"].forEach((c, k) => (b[k] = c.charCodeAt(0))); [..."WAVEfmt "].forEach((c, k) => (b[8 + k] = c.charCodeAt(0))); [..."data"].forEach((c, k) => (b[36 + k] = c.charCodeAt(0)));
-	v.setUint32(4, 36 + n, true); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); v.setUint32(40, n, true);
-	return "data:audio/wav;base64," + btoa(String.fromCharCode(...b));
-}
-// Every kind of touch or key may be the one that Safari accepts.
-for (const k of ["pointerup", "touchend", "keydown"]) addEventListener(k, wake, { capture: true, passive: true });
-function setSound(on) {
-	save.sound = on; store();
-	if (still && !on) { still.pause(); still = null; }
-	if (on) { wake(); setTimeout(() => sfx.win(), 150); }
-	soundLabel();
-}
-const soundLabel = () => document.querySelectorAll(".mute").forEach((m) => { m.textContent = save.sound ? "Ton ist an" : "Ton ist aus"; m.setAttribute("aria-pressed", save.sound); });
-function tone(f0, f1, len, type = "square", vol = 0.05, at = 0) {
-	if (!ac || !save.sound || ac.state !== "running") return;
-	const o = ac.createOscillator(), g = ac.createGain(), t = at || ac.currentTime;
-	o.type = type;
-	o.frequency.setValueAtTime(f0, t);
-	o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + len);
-	g.gain.setValueAtTime(vol, t);
-	g.gain.exponentialRampToValueAtTime(0.0001, t + len);
-	o.connect(g).connect(ac.destination);
-	o.start(t); o.stop(t + len);
-}
-const sfx = {
-	jump: () => tone(260, 520, 0.14), coin: () => { tone(980, 990, 0.05, "square", 0.03); tone(1320, 1330, 0.12, "square", 0.03, ac && ac.currentTime + 0.05); },
-	swing: () => tone(420, 160, 0.09, "triangle", 0.07), hit: () => tone(220, 90, 0.1, "square", 0.05), kill: () => tone(300, 50, 0.24, "sawtooth", 0.05),
-	hurt: () => tone(190, 60, 0.3, "sawtooth", 0.08), boom: () => tone(120, 30, 0.45, "sawtooth", 0.09), spring: () => tone(200, 900, 0.22, "triangle", 0.09),
-	flag: () => { tone(520, 525, 0.1); tone(780, 785, 0.18, "square", 0.05, ac && ac.currentTime + 0.1); },
-	win: () => { if (ac) [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.2, "square", 0.05, ac.currentTime + i * 0.11)); },
-};
-const TUNE = [0, 4, 7, 9, 7, 4, 2, 4, 5, 9, 12, 9, 7, 4, 2, -1], BASS = [0, 0, -3, -3, -7, -7, -5, -5];
-function music() {
-	if (!ac || !save.sound || ac.state !== "running" || screen !== "play" || paused) { nextNote = 0; return; }
-	if (!nextNote || nextNote < ac.currentTime - 0.5) nextNote = ac.currentTime + 0.05;
-	const boss = G && G.boss && G.boss.awake, step = boss ? 0.14 : 0.19, root = 262 * Math.pow(2, ((G.L.w * 2) % 7) / 12);
-	while (nextNote < ac.currentTime + 0.15) {
-		const f = (k) => root * Math.pow(2, (k - (boss && (k === 4 || k === 9) ? 1 : 0)) / 12);
-		if (beat % 8 !== 5) tone(f(TUNE[(beat + (beat >> 4) * 3) % 16]), f(TUNE[(beat + (beat >> 4) * 3) % 16]), step * 0.9, "triangle", 0.028, nextNote);
-		if (beat % 2 === 0) tone(f(BASS[(beat >> 2) % 8]) / 4, f(BASS[(beat >> 2) % 8]) / 4, step * 1.6, "triangle", 0.05, nextNote);
-		beat++; nextNote += step;
-	}
 }
 
 // Rules of play -------------------------------------------------------------
@@ -619,7 +549,7 @@ function cap(c, X, Y, W, th) {
 	const n = Math.max(1, Math.round(W / 16)), s = (W + 4) / n;
 	for (let i = 0; i < n; i++) { const r = X + W + 2 - i * s; c.quadraticCurveTo(r - s / 2, Y + 21 - (i % 2) * 4, r - s, Y + 8); }
 	c.closePath(); c.fillStyle = th.top; c.fill();
-	c.fillStyle = "rgba(255,255,255,.4)"; c.beginPath(); c.roundRect(X + 3, Y + 1.5, W - 6, 3, 1.5); c.fill();
+	c.fillStyle = "rgba(255,255,255,.4)"; box(c, X + 3, Y + 1.5, W - 6, 3, 1.5, c.fillStyle);
 }
 function drawPlat(c, q, th, t) {
 	if (q.gone > 0.25) return;
