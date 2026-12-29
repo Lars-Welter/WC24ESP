@@ -261,13 +261,10 @@ const filmOpen = (i) => [true, save.won, save.won2, save.won3][i];
 
 // The trip to the next world --------------------------------------------------------
 
-const TAUNT = { 1: "Huhu! Ich stehe NICHT hinter dem Kristall!", 2: "Kommst du baden? Das Wasser kocht gerade.", 3: "Hust. Komm nur her. Hust, hust.", 4: "Ich taue dir gleich die Stiefel weg!", 5: "Zack! Bumm! Ha, erschrocken?", 6: "Hatschi! Diese Asche überall.", 7: "Ich bin hart. Frag meinen Friseur.", 8: "Bitte klopfen. Oder am besten gar nicht kommen.", 9: "Wer hat gesagt, dass du reindarfst?",
-	11: "Vorsicht, frisch getropft!", 12: "Eintritt nur mit Dschungelpass!", 13: "Blubb. Das heißt: Verschwinde!", 14: "Buh! Das war nur die Probe.", 15: "Wachs du erst mal so schnell wie ich!", 16: "Ohne Sonnencreme kommst du hier nicht weit.", 17: "Schau nicht nach unten. Ich tu es auch nicht.", 18: "Aua, mein Rücken. Ich meine: ROAR!", 19: "Schon wieder du? Ich hatte doch gerade gewischt!",
-	21: "Dieser Käse gehört mir. Auch die Löcher.", 22: "Quietsch. Hat jemand Öl dabei?", 23: "Halt! Haben Sie dafür ein Formular?", 24: "B-b-bleib ste-ste-stehen!", 25: "Yo! Hier entscheidet der Bass!", 26: "Fass mich an und du hast eine neue Frisur.", 27: "Uaaah. Können wir das morgen machen?", 28: "Ah, Besuch! Und Nachtisch!", 29: "Hier gibt es keine Sonne. Ehrlich. Schau nicht hinter mich." };
 const gone = new Set(); // trips already seen since the game was opened
 function trip(w) {
 	const space = w > 19, ride = w > 9 && !space ? 1 + ((w - 1) % 4) : 0;
-	return { id: "w" + w, name: `Welt ${w + 1}: ${WORLDS[w].name}`, song: () => songFor(w * 10 + 1), scenes: [{ say: `Welt ${w + 1}: ${WORLDS[w].name}`, also: `${WORLDS[w].boss}: ${TAUNT[w]}`, big: true, min: 6.8, snd: [[1.9, "swing"], [3.4, "stomp"]], draw(c, t) {
+	return { id: "w" + w, name: `Welt ${w + 1}: ${WORLDS[w].name}`, song: () => songFor(w * 10 + 1), scenes: [{ say: `Welt ${w + 1}: ${WORLDS[w].name}`, also: `${WORLDS[w].boss}: ${BOSS_SAY[w][0]}`, big: true, min: 6.8, snd: [[1.9, "swing"], [3.4, "stomp"]], draw(c, t) {
 		const v = Math.min(t, 3.4 + ease(t, 3.4, 4.4) * 0.5) * 190, q = ease(t, 1.7, 2.7), { W, H } = FX, stand = t > 3.9;
 		const world = (n) => { fsky(c, n, 200 + v * 0.7, t); fland(c, n, v); for (let i = 0; i < 6; i++) { const x = ((i * 167 - v) % (W + 200) + W + 200) % (W + 200) - 100; at(c, x, fhill(x, v) + 4, () => drawDecor(c, WORLDS[n].decor, ((i * 37) % 10) / 10, t), 1, 1.3 * FX.k); } };
 		if (q < 1) world(w - 1);
@@ -280,7 +277,7 @@ function trip(w) {
 		if (space) at(c, lx, FX.g * 0.62 + Math.sin(t * 2.4) * 8, () => { c.rotate(1.45); c.translate(0, 56); rocket(c, t, stand ? 0.6 : 1.1, "lars"); }, 1, 1.15 * FX.k);
 		else if (ride) at(c, lx, y, () => { drawMount(c, ride, t, stand ? 0 : t * 14, false); c.translate(-1, -SEAT[ride] + 8); drawLars(c, { ...o, run: 0, ride: true }); }, 1, 1.75 * FX.k);
 		else at(c, lx, y, () => drawLars(c, { ...o, run: stand ? 0 : t * 13 }), 1, 1.95 * FX.k);
-		if (t > 4) roars(c, 0.75, 156, 200, TAUNT[w], WORLDS[w].boss, 62);
+		if (t > 4) roars(c, 0.75, 156, 200, BOSS_SAY[w][0], WORLDS[w].boss, 62);
 	} }] };
 }
 

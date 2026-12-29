@@ -124,7 +124,7 @@ function resist(e, dmg, x) {
 	if (e.type === "shield" && !(G.pow.freeze > 0) && Math.sign((G.by || G.p).x - e.x) === e.dir && G.p.y > e.y - e.h) { puff(x, e.y - 22, "#dfe6f5", 4, 90); return dmg * 0.45; }
 	return dmg;
 }
-const harmless = (e) => G.pow.freeze > 0 || (e.type === "worm" && !(e.out > 0.4)) || ((e.type === "mimic" || e.type === "gargoyle") && !e.woke);
+const harmless = (e) => G.pow.freeze > 0 || e.nap || (e.type === "worm" && !(e.out > 0.4)) || ((e.type === "mimic" || e.type === "gargoyle") && !e.woke);
 
 const FOE_STEP = {
 	imp(e, dt, m) { if (m.dist < 300 && Math.abs(m.dx) > 24 && m.level) e.dir = Math.sign(m.dx); m.walk(m.dist < 300 ? 118 : 52); },

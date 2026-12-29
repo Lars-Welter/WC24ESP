@@ -20,7 +20,7 @@ function miniRoom(L, kind, back) {
 	pad(4);
 	const R = { kind, x0: a * T, x1: (a + k) * T, y: 12 * T, top: 4 * T, back, exit: (a + k) * T - 34, start: a * T + 44, name: ROOMS[kind], calm: true, game: { st: "wait", t: 0, score: 0 } };
 	const at = (c) => ({ x: (a + c + 0.5) * T, y: R.y });
-	R.game.host = { ...at(kind === "race" ? 3.4 : kind === "dance" ? 12.5 : 1), dir: 1 };
+	R.game.host = { ...at(kind === "race" ? 3.4 : kind === "dance" ? 12.5 : kind === "quiz" ? 0.3 : 1), dir: 1 };
 	if (kind === "catch") R.game.hens = Array.from({ length: 7 }, (_, i) => newHen(R, (i + 1) / 8));
 	if (kind === "race") Object.assign(R.game, { from: at(6).x, to: at(k - 8).x, hare: { ...at(5), dir: 1 } });
 	if (kind === "dance") Object.assign(R.game, { mid: (R.x0 + R.x1) / 2, notes: [] });
@@ -35,8 +35,8 @@ const GAME_SAY = {
 };
 const judge = (kind, v) => {
 	if (kind === "race") return v ? vary("won", ["Gewonnen! Der Hase will Revanche.", "Erster! Der Hase bindet sich angeblich noch die Schuhe."]) : vary("lost", ["Knapp vorbei. Der Hase winkt.", "Der Hase isst schon Möhren im Ziel."]);
-	const u = v / (kind === "catch" ? 14 : DANCE_N);
-	return u >= 0.95 ? "Weltklasse!" : u >= 0.7 ? "Richtig stark!" : u >= 0.4 ? "Gar nicht schlecht!" : kind === "catch" ? "Die Hühner lachen noch." : "Zwei linke Füße. Üben!";
+	const u = v / { catch: 14, dance: DANCE_N, quiz: QUIZ_N }[kind];
+	return u >= 0.95 ? "Weltklasse!" : u >= 0.7 ? "Richtig stark!" : u >= 0.4 ? "Gar nicht schlecht!" : { catch: "Die Hühner lachen noch.", dance: "Zwei linke Füße. Üben!", quiz: "Die Eule hat geblinzelt. Vor Schreck." }[kind];
 };
 
 function gameOver(R, v, coins) {
@@ -51,7 +51,7 @@ function gameOver(R, v, coins) {
 function stepMini(R, dt) {
 	const Q = R.game, p = G.p, h = Q.host;
 	Q.t += dt; if (h.sayT > 0) h.sayT -= dt;
-	if (!Q.told) { Q.told = true; h.name = { catch: "Lotte Langohr", dance: "Knochen Knut", race: "Goldener Hase" }[R.kind]; mood(h, vary("game" + R.kind, GAME_SAY[R.kind]), 3.6); if (R.kind === "race") { h.sayT = 0; mood(Q.hare, h.say, 3.2); Q.hare.name = h.name; } }
+	if (!Q.told) { Q.told = true; h.name = { catch: "Lotte Langohr", dance: "Knochen Knut", race: "Goldener Hase", quiz: "Eule Eulalia" }[R.kind]; mood(h, vary("game" + R.kind, GAME_SAY[R.kind]), 3.6); if (R.kind === "race") { h.sayT = 0; mood(Q.hare, h.say, 3.2); Q.hare.name = h.name; } }
 	if (Q.hare && Q.hare.sayT > 0) Q.hare.sayT -= dt;
 	GAMES[R.kind](R, Q, p, dt);
 }
@@ -144,12 +144,13 @@ function drawMini(c, R, t, X, Y) {
 			c.globalAlpha = 1; oval(c, x0, y, 22, 22); line(c, "#ffe45c", 4);
 			big(c, mx, y - 34, `${Q.score} getroffen`, 15);
 		}
-	} else {
+	} else if (R.kind === "quiz") drawQuiz(c, R, Q, t, X, Y);
+	else {
 		for (const [x, s] of [[Q.from + 14, "Start"], [Q.to, "Ziel"]]) { box(c, x - 2, R.y - 84, 4, 85, 2, "#fff"); line(c, INK, 1.6); for (let i = 0; i < 8; i++) { c.fillStyle = (i + (i >> 2)) % 2 ? INK : "#fff"; c.fillRect(x + 2 + (i % 4) * 9, R.y - 82 + (i >> 2) * 9, 9, 9); } c.strokeStyle = INK; c.lineWidth = 1.6; c.strokeRect(x + 2, R.y - 82, 36, 18); big(c, x + 20, R.y - 92, s, 14); }
 		at(c, Q.hare.x, Q.hare.y, () => drawRunner(c, { kind: "gold", run: Q.hare.run && Q.st !== "wait" && Q.st !== "count", dir: 1 }, t), Q.hare.run || Q.st === "wait" ? 1 : -1, 1.05);
 		if (Q.st === "run") big(c, mx, top, clockText(Q.t * 1000).replace(" min", ""));
 	}
-	for (const h of [Q.host, Q.hare]) if (h && h.sayT > 0 && h.say) bubble(c, h.x, h.y - 52, h.say, X, h.name || "");
+	for (const h of [Q.host, Q.hare]) if (h && h.sayT > 0 && h.say) bubble(c, h.x, h.y - (R.kind === "quiz" && Q.a ? 116 : 52), h.say, X, h.name || "");
 }
 // Lars on the dance floor: every key is a move.
 function danceMove(p) {

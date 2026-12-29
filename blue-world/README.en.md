@@ -39,6 +39,7 @@ the first place?
 | ![Rabbits dance under a disco ball](docs/pictures/bunny-party.png) Secret bunny party | ![A fire monster sits in the bathtub](docs/pictures/bathroom.png) Occupied! |
 | ![Lars at night with moon and fireflies](docs/pictures/night.png) Night walk, level 4 | ![Lars falls through a trapdoor](docs/pictures/trapdoor.png) Crack! A trapdoor |
 | ![Clothes in the shop](docs/pictures/clothes.png) Clothes with benefits | ![Fight against Flamm Grudo](docs/pictures/flamm-grudo.png) Flamm Grudo, level 100 |
+| ![A guard dressed up as a giant chicken](docs/pictures/giant-chicken.png) There is no guard here. Cluck. | ![Eulalia the Owl asks a riddle](docs/pictures/riddle-owl.png) The Riddle Owl |
 | ![Flamm Grudo grabs the carrot cake in the opening film](docs/pictures/film-beginning.png) The opening film | ![Rudi pulls the sun from the sky with a rope](docs/pictures/film-sun.png) Rudi steals the sun |
 
 ## The weapons
@@ -103,7 +104,11 @@ Prices and special features are in the [player's guide](docs/GUIDE.en.md#weapons
 
 ## What is in it
 
-- 300 levels, 30 bosses and a guard at the end of every level
+- 300 levels, 30 bosses and a guard at the end of every level. The guards have names and moods: some are
+  late, some are asleep, and one claims to be a chicken
+- **58 special days** such as Slippery Day, Sleepy Day, Windy Day or Chicken Day, each with its own rules
+- **Dares** from level 3 on: one extra task per level, with coins and ten ranks from Scaredy-hare to
+  Legend with Long Ears
 - Three difficulties: Cosy, Normal and Heroic, to be changed at any time
 - **Rabbit Village:** every Blue Bly you free moves in. Twelve houses to build, from the wishing well to
   the observatory, and Grandpa Rabbit always has a task for you
@@ -114,11 +119,11 @@ Prices and special features are in the [player's guide](docs/GUIDE.en.md#weapons
   world. The **cinema** shows the big films again
 - **30 landscapes** with sunbeams, pollen, snow and fireflies, and simple graphics for older
   devices
-- **Album** with 99 cards and three **mini games** at the fairground
-- Secret passages in almost every level and trapdoors that lead into eleven different rooms, from the
+- **Album** with 101 cards and four **mini games** at the fairground
+- Secret passages in almost every level and trapdoors that lead into twelve different rooms, from the
   monster cellar to the secret bunny party
-- 15 kinds of animals, 8 fairies and 14 odd characters with more than 160 sayings
-- 260 level titles, and every rescued Blue Bly has a name and an opinion
+- 15 kinds of animals, 8 fairies and 14 odd characters with more than 200 sayings
+- 270 level titles, and every rescued Blue Bly has a name and an opinion
 - 26 different enemies, from the little ember to the raccoon bandit
 - 23 weapons, 10 sets of clothes, 6 mounts, armour, hearts and potions
 - 13 power-ups in bubbles and chests

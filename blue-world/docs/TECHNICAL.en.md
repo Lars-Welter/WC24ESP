@@ -21,6 +21,7 @@ they share one namespace. The texts in the code are German, the comments are Eng
 | `minispiele.js` | catching chickens, dancing, race |
 | `zuzweit.js` | Lotte Longear, second keyboard and gamepads |
 | `bauen.js` | daily level, level builder, codes and links for your own levels |
+| `launen.js` | special days, names and moods of the guards, dares, the riddle owl, more sayings |
 | `film.js` | the films, the trips between the worlds and the cinema |
 | `spiel.js` | rules of the game, input, menus, saves |
 | `stil.css` | look of the menus |
@@ -51,6 +52,12 @@ behaves the same on slow and fast devices.
 **A weapon:** add an entry to `WEAPONS` and draw it in `ARMS`, with the tip pointing up. New weapons belong at
 the end of the list, because saves remember the position. Weapons get stronger with their position. The shop
 and the button for changing weapons rely on that.
+
+**A special day:** entry in `QUIRKS`, effect in `addQuirk` or with `dayIs(...)` at the right place. The levels
+themselves do not change.
+
+**A riddle:** a line in `QUIZ` with the question, the right answer and two wrong ones, separately for German and
+English.
 
 **An enemy:** values in `KIND2` (life, width, height, coins), behaviour in `FOE_STEP`, drawing in `FOES2`. Then
 add the name to a world under `foes`.

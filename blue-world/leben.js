@@ -5,13 +5,13 @@
 
 // Titles by day, one for every world.
 const MOTTOS_1 = [
-	[],
+	["Ab auf die Wiese", "Splitter, überall Splitter", "Sand in den Schuhen", "Wo bin ich hier?", "Zieh dich warm an", "Kopf in den Wolken", "Trockene Kehle", "Abwärts", "Heiße Füße", "Die Burg brennt"],
 	["Besuch am Wegrand", "Opa wartet schon", "Leute gibt es hier", "Kaffeeklatsch", "Kalte Nachbarn", "Gäste aus den Wolken", "Plausch im Staub", "Stimmen im Stollen", "Heiße Gespräche", "Letzte Freunde"],
 	["Hühnerchaos", "Gack im Wald", "Strandhühner", "Gegacker im Nebel", "Tiefkühlhühner", "Hühner können fliegen", "Staubige Federn", "Hühner unter Tage", "Grillgefahr", "Huhn im Schloss"],
 	["Nachtwanderung", "Funkelnde Nacht", "Mond über dem Meer", "Irrlichter", "Polarnacht", "Zu den Sternen", "Wüstennacht", "Schicht im Dunkeln", "Rote Nacht", "Mitternacht"],
 	["Diebesbande", "Rudi war hier", "Strandräuber", "Lange Finger", "Taschen zuhalten!", "Luftpiraten", "Haltet den Dieb!", "Rudi gräbt mit", "Heiße Ware", "Rudis großer Coup"],
 	["Feenflug", "Glitzer im Wald", "Feen am Strand", "Licht im Nebel", "Feenstaub im Schnee", "Flügel, überall Flügel", "Oase der Feen", "Glitzer im Gestein", "Funkelnde Hilfe", "Letzter Feenstaub"],
-	["Hasenritt", "Galopp im Wald", "Strandgalopp", "Hopp durchs Moor", "Schlittenfahrt ohne Schlitten", "Über den Wolken", "Staubwolke", "Ritt durch den Stollen", "Heiße Hufe", "Sturm auf die Festung"],
+	["Hasenritt", "Galopp im Wald", "Strandgalopp", "Hopp durchs Moor", "Schlittenfahrt ohne Schlitten", "Regenschirm zwecklos", "Staubwolke", "Ritt durch den Stollen", "Heiße Hufe", "Sturm auf die Festung"],
 	["Hinterhalt", "Hinter jedem Kristall", "Angriff der Krabben", "Schatten im Nebel", "Frostige Falle", "Überfall von oben", "Sie kommen aus der Asche", "Lauernde Glut", "Umzingelt", "Grudos Leibgarde"],
 	["Goldrausch", "Goldene Pfoten", "Piratenschatz", "Gold im Schlamm", "Gold auf Eis", "Münzregen", "Wüstengold", "Goldader", "Flüssiges Gold", "Grudos Schatz"],
 	[],
@@ -124,7 +124,7 @@ function addLife(L, n, seed) {
 	// one secret passage in every level with room for it
 	if (n > 2) {
 		const c = place(4, (k) => k > 16);
-		if (c > 0) F.doors.push({ ...spot(c), in: inside(c), st: 0, t: rnd() * 3, room: room(["treasure", "dance", "grotto", "mole", "race", "treasure", "catch"][(n * 3 + w) % 7], spot(c)) });
+		if (c > 0) F.doors.push({ ...spot(c), in: inside(c), st: 0, t: rnd() * 3, room: room(["treasure", "dance", "grotto", "mole", "race", "quiz", "catch"][(n * 3 + w) % 7], spot(c)) });
 	}
 	// people
 	const dim = two && w !== 10 || w === 7 || w === 9, who = Object.keys(FOLK).filter((k) => !(FOLK[k].from > n));
@@ -241,7 +241,7 @@ function stepLife(dt) {
 		if (Math.abs(dx) < 300) q.dir = Math.sign(dx) || 1;
 		if (close && !q.near) {
 			const f = FOLK[q.who]; q.near = true; q.line++; meet("k:" + q.who); if (!q.met) { q.met = true; tally("talk"); }
-			mood(q, (q.party && !q.gave ? f.lines[5] : vary(q.who, f.lines)).replace("{n}", G.n).replace("{welt}", WORLDS[G.L.w].name).replace("{boss}", WORLDS[G.L.w].boss).replace("{waffe}", WEAPONS[save.eq].name), 5.5); sfx.talk();
+			mood(q, (q.party && !q.gave ? f.lines[5] : folkLine(q.who)).replace("{n}", G.n).replace("{welt}", WORLDS[G.L.w].name).replace("{boss}", WORLDS[G.L.w].boss).replace("{waffe}", WEAPONS[save.eq].name), 5.5); sfx.talk();
 			if (!q.gave) {
 				q.gave = true;
 				if (q.potion && save.pot < maxPot(save)) { save.pot++; say(q.x, q.y - 90, "+1 Blautrank", "#8ff0ff"); } else if (f.gift) spill(q.x, q.y - 12, f.gift);
@@ -572,7 +572,7 @@ function bubble(c, x, y, s, X, name = "") {
 
 // The back wall of a room, painted before the ground.
 function drawRoomBack(c, t) {
-	const R = G.room, th = WORLDS[G.L.w], col = { party: ["#4a2a8a", "#2a1a5a"], grotto: ["#2a6a9a", "#1a3a6a"], bath: ["#8fd8e8", "#5fb0cc"], hens: ["#c98a4b", "#8f5a2a"], sleeper: ["#2a2f5e", "#1a1c40"], treasure: ["#6a4a7a", "#3a2a52"], mole: ["#7a5a3e", "#4a3424"], foes: ["#5e2a3a", "#331626"], catch: ["#c98a4b", "#8f5a2a"], dance: ["#4a2a8a", "#2a1a5a"], race: ["#8fd6f5", "#3f94dc"] }[R.kind];
+	const R = G.room, th = WORLDS[G.L.w], col = { party: ["#4a2a8a", "#2a1a5a"], grotto: ["#2a6a9a", "#1a3a6a"], bath: ["#8fd8e8", "#5fb0cc"], hens: ["#c98a4b", "#8f5a2a"], sleeper: ["#2a2f5e", "#1a1c40"], treasure: ["#6a4a7a", "#3a2a52"], mole: ["#7a5a3e", "#4a3424"], foes: ["#5e2a3a", "#331626"], catch: ["#c98a4b", "#8f5a2a"], dance: ["#4a2a8a", "#2a1a5a"], race: ["#8fd6f5", "#3f94dc"], quiz: ["#4a3a7e", "#241a4c"] }[R.kind];
 	const g = c.createLinearGradient(0, R.top, 0, R.y); g.addColorStop(0, col[1]); g.addColorStop(1, col[0]); c.fillStyle = g; c.fillRect(R.x0, R.top, R.x1 - R.x0, R.y - R.top + 8);
 	c.save(); c.beginPath(); c.rect(R.x0, R.top, R.x1 - R.x0, R.y - R.top + 8); c.clip();
 	const w = R.x1 - R.x0, mid = R.x0 + w / 2;

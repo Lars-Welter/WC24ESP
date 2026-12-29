@@ -21,6 +21,7 @@ Reihenfolge als einfache Skripte, sie teilen sich einen Namensraum.
 | `minispiele.js` | Hühner fangen, Tanzen, Wettrennen |
 | `zuzweit.js` | Lotte Langohr, zweite Tastatur und Gamepads |
 | `bauen.js` | Level des Tages, Baukasten, Codes und Links für eigene Level |
+| `launen.js` | besondere Tage, Namen und Launen der Wächter, Mutproben, die Rätseleule, mehr Sprüche |
 | `film.js` | die Filme, die Reisen zwischen den Welten und das Kino |
 | `spiel.js` | Spielregeln, Eingabe, Menüs, Spielstand |
 | `stil.css` | Aussehen der Menüs |
@@ -52,6 +53,12 @@ Das Spiel rechnet in festen Schritten von 1/120 Sekunde (`step`) und zeichnet da
 
 **Eine Waffe:** Eintrag in `WEAPONS` anhängen und in `ARMS` zeichnen, mit der Spitze nach oben.
 Neue Waffen gehören ans Ende der Liste, denn die Spielstände merken sich die Position.
+
+**Ein besonderer Tag:** Eintrag in `QUIRKS`, Wirkung in `addQuirk` oder mit `dayIs(...)` an der passenden Stelle.
+Die Level selbst ändern sich dabei nicht.
+
+**Ein Rätsel:** Zeile in `QUIZ` mit Frage, richtiger und zwei falschen Antworten, für Deutsch und Englisch
+getrennt.
 
 **Ein Gegner:** Werte in `KIND2` (Leben, Breite, Höhe, Münzen), Verhalten in `FOE_STEP`, Zeichnung in
 `FOES2`. Danach den Namen bei einer Welt unter `foes` eintragen.

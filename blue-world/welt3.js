@@ -77,7 +77,7 @@ Object.assign(POWERS, { cow: ["Mondkuh!", 0], ufo: ["Untertasse!", 0] });
 	["Invasion der Glibber", "Alles rollt", "Aufstand der Toaster", "Großeinsatz", "Eiszeit", "Der Bass muss raus", "Donnerwetter", "Kissenschlacht", "Kein Zurück", "Alle für Rudi"],
 ].forEach((l, day) => MOTTOS[day].push(...l));
 
-const gravity = () => (G.room ? 1 : WORLDS[G.L.w].grav || 1);
+const gravity = () => (G.room ? 1 : (WORLDS[G.L.w].grav || 1) * (G.quirk === "moon" ? 0.72 : 1));
 // How many columns a jump crosses, for parts that depend on the gravity.
 const leapOf = (w) => Math.max(3, Math.min(6, Math.floor((1130 / (1500 * (WORLDS[w].grav || 1))) * 6.25) - 2));
 

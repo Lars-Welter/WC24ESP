@@ -40,6 +40,7 @@ Sonne überhaupt genommen?
 | ![Hasen tanzen unter einer Discokugel](docs/bilder/hasenparty.png) Geheime Hasenparty | ![Ein Feuermonster sitzt in der Badewanne](docs/bilder/badezimmer.png) Besetzt! |
 | ![Lars bei Nacht mit Mond und Glühwürmchen](docs/bilder/nacht.png) Nachtwanderung, Level 4 | ![Lars fällt durch eine Falltür](docs/bilder/falltuer.png) Knack! Eine Falltür |
 | ![Kleidung im Laden](docs/bilder/kleidung.png) Kleidung mit Vorteilen | ![Kampf gegen Flamm Grudo](docs/bilder/flamm-grudo.png) Flamm Grudo, Level 100 |
+| ![Ein Wächter hat sich als riesiges Huhn verkleidet](docs/bilder/riesenhuhn.png) Hier gibt es keinen Wächter. Gack. | ![Eule Eulalia stellt ein Rätsel](docs/bilder/raetseleule.png) Die Rätseleule |
 | ![Flamm Grudo reißt im Vorspann den Möhrenkuchen an sich](docs/bilder/film-anfang.png) Der Film am Anfang | ![Rudi zieht im Film die Sonne am Seil vom Himmel](docs/bilder/film-sonne.png) Rudi klaut die Sonne |
 
 ## Die Waffen
@@ -103,7 +104,11 @@ Preise und Besonderheiten stehen in der [Spielanleitung](docs/ANLEITUNG.md#waffe
 
 ## Das steckt drin
 
-- 300 Level, 30 Bosse und ein Wächter am Ende jedes Levels
+- 300 Level, 30 Bosse und ein Wächter am Ende jedes Levels. Die Wächter haben Namen und Launen: Manche
+  kommen zu spät, manche schlafen, und einer behauptet, er sei ein Huhn
+- **58 besondere Tage** wie Rutschtag, Schlaftag, Windtag oder Hühnertag, an denen andere Regeln gelten
+- **Mutproben** ab Level 3: eine Zusatzaufgabe je Level, mit Münzen und zehn Rängen vom Angsthasen bis zur
+  Legende mit langen Löffeln
 - Drei Schwierigkeiten: Gemütlich, Normal und Heldenhaft, jederzeit umschaltbar
 - **Hasendorf:** Jeder befreite Blue Bly zieht ein. Zwölf Häuser zum Bauen, vom Wunschbrunnen bis zur
   Sternwarte, und Opa Hase hat immer eine Aufgabe
@@ -114,11 +119,11 @@ Preise und Besonderheiten stehen in der [Spielanleitung](docs/ANLEITUNG.md#waffe
   Im **Kino** kann man die großen Filme noch einmal ansehen
 - **30 Landschaften** mit Sonnenstrahlen, Pollen, Schnee und Glühwürmchen, für ältere
   Geräte auch als einfache Grafik
-- **Album** mit 99 Karten und drei **Minispiele** auf der Festwiese
-- Geheimgänge in fast jedem Level und Falltüren, die in elf verschiedene Räume führen, vom
+- **Album** mit 101 Karten und vier **Minispiele** auf der Festwiese
+- Geheimgänge in fast jedem Level und Falltüren, die in zwölf verschiedene Räume führen, vom
   Monsterkeller bis zur geheimen Hasenparty
-- 15 Tierarten, 8 Feen und 14 schräge Figuren mit über 160 Sprüchen
-- 260 Leveltitel, und jeder befreite Blue Bly hat einen Namen und seine eigene Meinung
+- 15 Tierarten, 8 Feen und 14 schräge Figuren mit über 200 Sprüchen
+- 270 Leveltitel, und jeder befreite Blue Bly hat einen Namen und seine eigene Meinung
 - 26 verschiedene Gegner, vom kleinen Feuerling bis zum Waschbärbanditen
 - 23 Waffen, 10 Kleidungen, 6 Reittiere, Rüstungen, Herzen und Tränke
 - 13 Power-ups in Blasen und Truhen

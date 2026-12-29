@@ -137,6 +137,43 @@ In every seventh level of a world it is dark inside. The lamp of the Cave Explor
 
 ![A dark level in the Dripstone Caves](pictures/dark.png)
 
+## Special days
+
+On 58 days the rules are different, twice in every world from world 2 on. The start of the level tells you what
+is going on.
+
+| Day | What is different |
+| --- | --- |
+| Slippery Day | everything is icy, so brake earlier |
+| Uprising of the Tiny | small monsters, but a lot of them |
+| Golden Minute | for sixty seconds every coin counts double |
+| Sleepy Day | all monsters are asleep until somebody strikes |
+| Windy Day | at times it pushes you, at times it holds you back |
+| Big Fellows | half as many monsters, but huge |
+| Chicken Day | every monster has a chicken inside |
+| Bouncy Day | you jump higher and fall more slowly |
+
+## The cage guards
+
+Every guard has a name and something to say. And some of them have moods:
+
+- The **coward** gives up once you have hit him often enough.
+- The **latecomer** has only left a note.
+- The **sleeper** snores. The first hit counts three times.
+- One **shrinks** with every hit, another one **grows**.
+- And one claims to be a perfectly normal **chicken**.
+
+If you lose to the same guard several times, it gets easier: after the third defeat he no longer recovers.
+
+![A guard dressed up as a giant chicken](pictures/giant-chicken.png)
+
+## Dares
+
+From level 3 on every level has a dare, such as “Beat the guard without being hit” or “Collect 90 percent of
+the coins”. It is shown at the start and in the pause menu. You do not have to do it, but it earns you coins and
+an orange dot on the map. The more dares you do, the higher your rank, from Scaredy-hare to Legend with Long
+Ears.
+
 ## Secrets and encounters
 
 **Secret passages** are in almost every level from level 3 on. Look out for bushes that wobble and stare at
@@ -156,7 +193,7 @@ lose nothing and land in a room. The ladder on the right leads back up.
 | Sleeping monster | you get a reward if you don't wake it |
 | The Bathroom | occupied |
 | Manny's Workshop | a blue potion |
-| Chicken Game, Dance Cellar, Rabbit Racetrack | a mini game |
+| Chicken Game, Dance Cellar, Rabbit Racetrack, Riddle Owl | a mini game |
 
 **Fairies** float at jumping height. Touch them:
 
@@ -293,6 +330,7 @@ pays in coins.
 | Chicken Catching | as many chickens as possible in twenty seconds |
 | Dance to the Beat | press the right button when the sign is in the ring |
 | Race | reach the flag before the golden rabbit |
+| Riddle Owl | five questions, three answers each: step onto the right one and stand still |
 
 They are hidden behind trapdoors and secret passages. Once the fairground stands in Rabbit Village, you can
 play them as often as you like.
@@ -326,7 +364,7 @@ code. Whoever opens it can play your level right away.
 
 ## Album
 
-There is a card for every animal, fairy, character and enemy, 99 in all. Every full set earns you coins. The
+There is a card for every animal, fairy, character and enemy, 101 in all. Every full set earns you coins. The
 library in Rabbit Village tells you where the missing ones are hiding.
 
 ## Films and cinema
@@ -353,4 +391,4 @@ type it in on another device. Before loading you see both saves side by side, an
 brought back.
 
 The code holds level, stars, coins, equipment, difficulty and Rabbit Village. The album, the secret passages
-you found and your own levels stay on the device.
+you found, the dares and your own levels stay on the device.

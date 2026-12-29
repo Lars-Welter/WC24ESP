@@ -138,6 +138,43 @@ In jedem siebten Level einer Welt ist es drinnen dunkel. Die Lampe des Höhlenfo
 
 ![Ein dunkles Level in den Tropfsteinhöhlen](bilder/dunkel.png)
 
+## Besondere Tage
+
+An 58 Tagen gelten andere Regeln, ab Welt 2 zweimal je Welt. Am Anfang des Levels steht, was los ist.
+
+| Tag | Was anders ist |
+| --- | --- |
+| Rutschtag | alles ist glatt, brems lieber früher |
+| Zwergenaufstand | kleine Monster, aber viele |
+| Goldene Minute | sechzig Sekunden lang zählt jede Münze doppelt |
+| Schlaftag | alle Monster schlafen, bis jemand zuschlägt |
+| Windtag | mal schiebt er dich, mal bremst er dich |
+| Dicke Dinger | halb so viele Monster, dafür riesig |
+| Hühnertag | in jedem Monster steckt ein Huhn |
+| Hüpftag | du springst höher und fällst langsamer |
+
+## Die Käfigwächter
+
+Jeder Wächter hat einen Namen und etwas zu sagen. Und manche haben Launen:
+
+- Der **Feigling** gibt auf, wenn du ihn oft genug getroffen hast.
+- Der **Zuspätkommer** hat nur einen Zettel dagelassen.
+- Der **Schläfer** schnarcht. Der erste Schlag zählt dreimal.
+- Einer **schrumpft** mit jedem Treffer, ein anderer **wächst**.
+- Und einer behauptet, er sei ein ganz normales **Huhn**.
+
+Wer mehrmals gegen denselben Wächter verliert, hat es leichter: Nach der dritten Niederlage erholt er sich
+nicht mehr.
+
+![Ein Wächter hat sich als riesiges Huhn verkleidet](bilder/riesenhuhn.png)
+
+## Mutproben
+
+Ab Level 3 gibt es in jedem Level eine Mutprobe, zum Beispiel „Besiege den Wächter ohne einen Treffer“ oder
+„Sammle 90 Prozent der Münzen“. Sie steht am Anfang da und in der Pause. Du musst sie nicht schaffen, aber es
+gibt Münzen dafür und einen orangen Punkt auf der Karte. Mit der Zahl der Mutproben steigt dein Rang, vom
+Angsthasen bis zur Legende mit langen Löffeln.
+
 ## Geheimnisse und Begegnungen
 
 **Geheimgänge** gibt es ab Level 3 in fast jedem Level. Achte auf Büsche, die wackeln und dich
@@ -157,7 +194,7 @@ hineinfällt, verliert nichts und landet in einem Raum. Die Leiter rechts führt
 | Schlafendes Monster | wer es nicht weckt, wird belohnt |
 | Badezimmer | besetzt |
 | Mannis Werkstatt | ein Blautrank |
-| Hühnerspiel, Tanzkeller, Hasenrennbahn | ein Minispiel |
+| Hühnerspiel, Tanzkeller, Hasenrennbahn, Rätseleule | ein Minispiel |
 
 **Feen** schweben in Sprunghöhe. Berühre sie:
 
@@ -294,6 +331,7 @@ es Münzen.
 | Hühner fangen | in zwanzig Sekunden so viele Hühner wie möglich |
 | Tanzen im Takt | die richtige Taste drücken, wenn das Zeichen im Ring ist |
 | Wettrennen | vor dem goldenen Hasen an der Fahne sein |
+| Rätseleule | fünf Fragen, je drei Antworten: Stell dich auf die richtige und bleib stehen |
 
 Sie stecken hinter Falltüren und Geheimgängen. Mit der Festwiese im Hasendorf spielst du sie, sooft du
 willst.
@@ -327,7 +365,7 @@ Link oder ein Code. Wer ihn öffnet, kann dein Level sofort spielen.
 
 ## Album
 
-Für jedes Tier, jede Fee, jede Figur und jeden Gegner gibt es eine Karte, zusammen 99. Für jede volle
+Für jedes Tier, jede Fee, jede Figur und jeden Gegner gibt es eine Karte, zusammen 101. Für jede volle
 Sammlung gibt es Münzen. Die Bibliothek im Hasendorf verrät, wo die fehlenden stecken.
 
 ## Filme und Kino
@@ -354,4 +392,4 @@ kopiere ihn, und gib ihn auf einem anderen Gerät ein. Vor dem Laden siehst du b
 Vergleich, und der ersetzte Stand lässt sich zurückholen.
 
 Im Code stecken Level, Sterne, Münzen, Ausrüstung, Schwierigkeit und das Hasendorf. Das Album, die
-gefundenen Geheimgänge und eigene Level bleiben auf dem Gerät.
+gefundenen Geheimgänge, die Mutproben und eigene Level bleiben auf dem Gerät.

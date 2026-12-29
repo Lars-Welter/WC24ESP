@@ -12,7 +12,7 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
 const KEY = "blue-world-save", OLD_KEY = "blue-world-previous";
 const FRESH = { v: 1, ts: 0, era: 0, top: 1, won: false, stars: {}, coins: 0, own: [0], eq: 0, hearts: 0, armor: 0, magnet: false, pot: 0, sound: true, won2: false, clothes: [0], wear: 0, mounts: [], mount: 0, found: {},
-	won3: false, mode: 1, hero: {}, met: {}, built: [], task: { k: 0, n: 0 }, crop: 0, well: 0, mini: { catch: 0, dance: 0, race: 0 }, day: { d: 0, t: 0, k: 0 }, duo: 0 };
+	won3: false, mode: 1, hero: {}, met: {}, built: [], task: { k: 0, n: 0 }, crop: 0, well: 0, mini: { catch: 0, dance: 0, race: 0, quiz: 0 }, day: { d: 0, t: 0, k: 0 }, duo: 0, dare: {} };
 
 const maxPot = (s) => MAX_POTIONS + (s.won ? 2 : 0);
 function cleanSave(o) {
@@ -41,6 +41,7 @@ function cleanSave(o) {
 	for (let n = 1; n <= LEVELS; n++) if (o.found && o.found[n]) s.found[n] = 1; // secret passages
 	s.mode = o.mode === undefined ? 1 : num(o.mode, 0, 2);
 	for (let n = 1; n <= LEVELS; n++) if (o.hero && o.hero[n]) s.hero[n] = 1; // won the heroic way
+	for (let n = 1; n <= LEVELS; n++) if (o.dare && o.dare[n]) s.dare[n] = 1; // the extra goal
 	if (o.met && typeof o.met === "object") for (const k in o.met) if (/^([a-z]:[a-z0-9]{1,12}|set\d)$/.test(k)) s.met[k] = 1;
 	oldBosses(s);
 	if (Array.isArray(o.built)) s.built = HOUSES.map((h) => h.id).filter((k) => o.built.includes(k));
@@ -195,6 +196,8 @@ function newGame(n, job = null) {
 		shots: [], haz: [], loose: [], parts: [], texts: [], boss: null, open: false, won: 0, shake: 0, cam: 0, dead: 0, stop: 0,
 	};
 	L.enemies.forEach((e, i) => initEnemy(e, i));
+	addQuirk();
+	if (!job && n > 2) G.dare = dareOf(L, n);
 	makeBoss();
 	if (save.duo && !(job && job.fair)) G.q = newLotte();
 	if (L.boss && perk("garten")) G.pow.shield = 1;
@@ -217,12 +220,13 @@ function makeBoss() {
 		x: L.guard.x, y: L.guard.y, dir: -1, vx: 0, vy: 0, size, w: 56 * size, h: 66 * size, hp, max: hp, st: "sleep", t: 0, atks: big ? WORLDS[L.w].atk : n > 200 ? GUARDS3[(n * 5) % GUARDS3.length] : two ? GUARDS2[(n * 5) % GUARDS2.length] : GUARDS[(n * 5) % pool],
 		i: 0, flash: 0, awake: false, big, name: big ? WORLDS[L.w].boss : "Käfigwächter", look: L.w, open: 0, arm: 0, n: 0, id: -1,
 	};
+	newGuard(G.boss);
 }
 
 const groundRow = (x) => { const g = G.L.g, c = Math.floor(x / T); return c < 0 || c >= g.length ? 0 : g[c]; };
 const groundY = (x) => groundRow(x) * T;
 const foeDmg = () => {
-	const w = G.L.w, m = mode(), raw = Math.max(1, (w > 19 ? 10 + Math.floor((w - 19) / 4) : w > 9 ? 5 + Math.floor((w - 9) / 2) : 1 + Math.floor((w + 1) / 2.2) + (w > 3 ? 1 : 0)) - save.armor - (wears(7) ? 1 : 0));
+	const w = G.L.w, m = mode(), raw = Math.max(1, (w > 19 ? (w > 26 ? 12 : 11) : w > 15 ? 5 + Math.floor((w - 9) / 2) : w > 9 ? 5 + Math.ceil((w - 9) / 2) : 1 + Math.floor((w + 1) / 2.2) + (w > 3 ? 1 : 0)) - save.armor - (wears(7) ? 1 : 0));
 	return m.dmg > 1 ? Math.ceil(raw * m.dmg) : Math.max(1, Math.floor(raw * m.dmg));
 };
 const hitBox = (a, b) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 && a.y > b.y - b.h && a.y - a.h < b.y;
@@ -240,7 +244,7 @@ function spill(x, y, n) {
 	for (let i = 0; i < n; i++) G.loose.push({ x, y: y - 16, vx: (Math.random() - 0.5) * 220, vy: -220 - Math.random() * 200, t: 0 });
 }
 function gain(x, y) {
-	const v = Math.ceil(coinValue(G.L.w) * (wears(4) ? 1.5 : 1) * (G.room ? 0.5 : 1) * mode().coins); // small change in the cellars
+	const v = Math.ceil(coinValue(G.L.w) * (wears(4) ? 1.5 : 1) * (G.room ? 0.5 : 1) * (goldNow() ? 2 : 1) * mode().coins); // small change in the cellars
 	G.coins += v; if (!G.job) { save.coins += v; tally("coins", v); }
 	sfx.coin(); say(x, y - 8, "+" + v, "#ffe45c");
 }
@@ -251,6 +255,7 @@ function hurt(from, amount = foeDmg()) {
 	if (p.inv > 0 || G.won || G.dead) return false;
 	const held = guarded(from);
 	if (held !== null) return held;
+	G.hurts = (G.hurts || 0) + 1; if (G.boss && G.boss.awake && G.boss.hp > 0) G.hurtBoss = true;
 	p.hp -= amount; p.inv = mode().dmg < 1 ? 1.9 : 1.3; G.shake = 0.25; sfx.hurt();
 	p.vx = (p.x < from ? -1 : 1) * 210; p.vy = -230; p.ground = false; p.on = null;
 	puff(p.x, p.y - 24, "#fff", 8);
@@ -265,14 +270,17 @@ function respawn() {
 	G.shots = []; G.haz = []; G.dead = 0; G.room = G.warp = null; G.angel = false; G.trail = [];
 	G.texts.push({ x: G.spawn.x, y: G.spawn.y - 62, s: call("again"), col: "#fff", t: 1.5 });
 	G.L.enemies = G.L.enemies.filter((e) => !e.minion);
-	// The guardian recovers only a little, so every attempt brings you closer.
-	if (G.boss && G.boss.hp > 0) { const hp = G.boss.hp; makeBoss(); G.boss.hp = Math.min(G.boss.max, hp + G.boss.max * mode().back); }
+	// The guardian recovers only a little, so every attempt brings you closer. After three defeats not at all.
+	if (G.boss && G.boss.hp > 0) { const hp = G.boss.hp; makeBoss(); G.boss.hp = Math.min(G.boss.max, hp + G.boss.max * (G.deaths > 2 ? 0 : mode().back)); if (G.boss.hp < G.boss.max / 2) G.boss.said = G.boss.bare = true; }
 }
 
 function strike(e, dmg, x) {
 	dmg = resist(e, dmg * strength() * mode().hit * luckyHit(), x);
 	if (dmg <= 0) return;
+	noise(e.x);
+	if (e === G.boss && e.st === "nap") dmg *= 3;
 	e.hp -= dmg; e.flash = 0.12;
+	if (e === G.boss && e.hp > 0 && givesUp(e)) e.hp = 0;
 	if (e !== G.boss) e.stun = 0.2;
 	say(e.x, e.y - e.h - 6, String(Math.round(dmg)));
 	puff(x, e.y - e.h * 0.5, "#c8f4ff", 5, 110);
@@ -282,10 +290,10 @@ function strike(e, dmg, x) {
 	if (e === G.boss) {
 		G.open = true; G.shots = []; G.haz = []; G.shake = 0.6; G.stop = 0.12; sfx.boom();
 		G.L.enemies.forEach((q) => { if (q.minion) { q.hp = 0; puff(q.x, q.y - 14, "#ff8a1f"); } });
-		spill(e.x, e.y, e.big ? 20 : 8);
+		spill(e.x, e.y, e.big ? 20 : 8); guardFalls(e);
 		if (e.big) meet("b:" + e.look);
 	} else {
-		sfx.kill(); G.kills++; tally("foe"); meet("e:" + e.type); foeGone(e);
+		sfx.kill(); G.kills++; if (!G.by) G.mine = (G.mine || 0) + 1; tally("foe"); meet("e:" + e.type); foeGone(e); henOut(e);
 		if (!e.minion) spill(e.x, e.y, e.drop);
 		if (Math.random() < 0.14) G.loose.push({ x: e.x, y: e.y - 20, vx: 0, vy: -260, t: 0, heart: true });
 	}
@@ -309,9 +317,9 @@ function attack() {
 
 function movePlayer(dt) {
 	const p = G.p, L = G.L;
-	const want = (inp.r ? 1 : 0) - (inp.l ? 1 : 0), acc = p.ground ? 2000 : 1350;
+	const want = (inp.r ? 1 : 0) - (inp.l ? 1 : 0), acc = p.ground ? (!dayIs("ice") ? 2000 : want ? 900 : 420) : 1350;
 	if (want) p.dir = want;
-	const goal = want * runSpeed();
+	const goal = want * runSpeed() + (want || !p.ground ? windNow() : 0);
 	p.vx += clamp(goal - p.vx, -acc * dt, acc * dt);
 	if (p.on && p.on.vx) p.x += p.on.vx * dt;
 	inp.jumpBuf -= dt; p.coyote -= dt; p.drop -= dt;
@@ -368,7 +376,7 @@ function movePlayer(dt) {
 		puff(p.x, LAVA, (WORLDS[L.w].pool || ["", "#ff8a1f"])[1], 18, 220);
 		if (p === G.q) { toBubble(p); return; }
 		p.inv = 0; hurt(p.x + 1, Math.max(1, foeDmg()));
-		if (!G.dead) { Object.assign(p, { x: G.safe.x, y: G.safe.y, vx: 0, vy: 0, inv: 1.6 }); }
+		if (!G.dead) { Object.assign(p, { x: G.safe.x, y: G.safe.y, vx: 0, vy: 0, inv: 2.2 }); for (const e of L.enemies) if (Math.abs(e.x - p.x) < 130) e.stun = Math.max(e.stun, 2); } // nobody waits at the edge to push him in again
 	}
 }
 
@@ -390,7 +398,7 @@ function stepPlats(dt) {
 function stepEnemy(e, dt) {
 	const p = G.p, dx = p.x - e.x;
 	e.flash -= dt;
-	if (Math.abs(dx) > 760 || G.pow.freeze > 0) return;
+	if (Math.abs(dx) > 760 || G.pow.freeze > 0 || e.nap) return;
 	e.t += dt;
 	if ((e.stun -= dt) > 0) return;
 	const fast = 1 + Math.min(G.n, 100) / 120;
@@ -438,9 +446,10 @@ function stepBoss(b, dt) {
 	if (b.hp <= 0) return;
 	if (G.pow.freeze > 0) dt *= 0.4;
 	if (!b.awake) {
-		if (p.x > A.x0 + 46 && !G.dead && !G.room) { b.awake = true; b.st = "rest"; b.t = b.big ? 1.5 : 0.8; if (b.big) banner(b.name); }
+		if (p.x > A.x0 + 46 && !G.dead && !G.room) { b.awake = true; b.st = "rest"; b.t = b.big ? 1.5 : 0.8; if (b.big) banner(b.name); guardWakes(b); }
 		return;
 	}
+	if (stepGuard(b, dt)) return;
 	const rage = b.hp / b.max < 0.33 ? 2 : b.hp / b.max < 0.66 ? 1 : 0, lo = A.x0 + b.w / 2, hi = A.x1 - b.w / 2;
 	const face = () => { b.dir = Math.sign(p.x - b.x) || b.dir; };
 	const rest = (s) => { b.st = "rest"; b.t = Math.max(0.45, s * mode().rest * (G.n < 4 ? 1 : 0.88) - rage * 0.18 - Math.min(G.n, 110) / 400); };
@@ -513,7 +522,7 @@ const geyserOn = (g) => { const k = (G.t + g.off) % 3.3; return k > 2.2 ? 2 : k 
 function step(dt) {
 	if (G.stop > 0) { G.stop -= dt; return; }
 	const L = G.L, p = G.p;
-	G.t += dt; G.shake -= dt;
+	G.t += dt; G.shake -= dt; stepBye(dt); stepDare();
 	stepPlats(dt);
 	for (const a of G.parts) { a.t -= dt; a.x += a.vx * dt; a.y += a.vy * dt; a.vy += 420 * dt; }
 	for (const a of G.texts) { a.t -= dt; a.y -= 38 * dt; }
@@ -618,7 +627,7 @@ function drink() {
 	const p = G && G.p;
 	if (!p || G.dead || G.won) return;
 	if (save.pot < 1 || p.hp >= maxHp()) { say(p.x, p.y - 50, save.pot < 1 ? "Kein Trank mehr" : "Herzen sind voll", "#fff"); return; }
-	save.pot--; p.hp = Math.min(maxHp(), p.hp + 6); say(p.x, p.y - 50, "+3 Herzen", "#8ff0ff"); sfx.flag(); puff(p.x, p.y - 24, "#8ff0ff", 12); store();
+	G.drunk = true; save.pot--; p.hp = Math.min(maxHp(), p.hp + 6); say(p.x, p.y - 50, "+3 Herzen", "#8ff0ff"); sfx.flag(); puff(p.x, p.y - 24, "#8ff0ff", 12); store();
 }
 function nextWeapon() {
 	const best = save.own.slice().sort((a, b) => b - a).slice(0, 5); // the five strongest, strongest first
@@ -630,7 +639,9 @@ function finish() {
 	const { n, L } = G, first = !save.stars[n];
 	const bonus = (L.boss ? 60 : 10) * coinValue(L.w);
 	const many = G.picked >= G.total * 0.8, stars = 1 + (many ? 1 : 0) + (G.deaths ? 0 : 1);
-	save.coins += bonus;
+	const daring = !!G.dare && !G.dare.lost && dareOk(G.dare, true), prize = daring && !save.dare[n] ? dareGift(n) : 0;
+	if (daring) save.dare[n] = 1;
+	save.coins += bonus + prize;
 	save.stars[n] = Math.max(save.stars[n] || 0, stars);
 	if (G.low === 2) save.hero[n] = 1;
 	if (!G.deaths) tally("clean");
@@ -640,7 +651,7 @@ function finish() {
 	else if (n === save.top && n < LEVELS) save.top++;
 	if (n === LEVELS) save.won3 = true;
 	store();
-	G.result = { n, first, bonus, many, stars, coins: G.coins, clean: !G.deaths, secret: L.life.doors.length > 0, found: !!save.found[n] };
+	G.result = { n, first, bonus, many, stars, coins: G.coins, clean: !G.deaths, secret: L.life.doors.length > 0, found: !!save.found[n], dare: G.dare ? dareText(G.dare) : "", daring, prize };
 	if (first && n % 100 === 0) playFilm(FILMS[n / 100], () => show("end")); else show(n % 100 ? "result" : "end");
 }
 
@@ -782,12 +793,13 @@ function drawGame() {
 	if (b.awake && b.hp > 0 && seen(L.arena.x0, 100)) for (let i = 0; i < 2; i++) pillar(c, L.arena.x0 - 12 - i * 12, L.arena.y + 3, 140, t + i);
 
 	for (const e of L.enemies) if (seen(e.x)) {
-		at(c, e.x + (e.stun > 0 ? Math.sin(t * 70) * 2 : 0), e.y, () => { if (e.flash > 0) c.globalAlpha = 0.45; drawEnemy(c, e, G.pow.freeze > 0 ? 1 : t); });
+		at(c, e.x + (e.stun > 0 ? Math.sin(t * 70) * 2 : 0), e.y, () => { if (e.flash > 0) c.globalAlpha = 0.45; drawEnemy(c, e, G.pow.freeze > 0 || e.nap ? 1 : t); }, 1, e.size || 1); if (e.nap) drawNap(c, e, t);
 		if (G.pow.freeze > 0) drawFrozen(c, e, t);
 		if (e.hp < e.max || e.captain) { box(c, e.x - 16, e.y - e.h - 14, 32, 5, 2.5, INK); box(c, e.x - 15, e.y - e.h - 13, (30 * Math.max(0, e.hp)) / e.max, 3, 1.5, "#7ff0ff"); }
 	}
 	if (b.st === "dive" && b.leg) oval(c, b.x, L.arena.y, b.w * 0.6, 8, "rgba(20,5,40,.5)");
-	if (b.hp > 0 && !(b.fade && b.leg === 0) && seen(b.x, 190)) at(c, b.x + (b.st === "tele" ? Math.sin(t * 50) * 2 : 0), b.y, () => { if (b.flash > 0) c.globalAlpha = 0.8; drawMonster(c, b.look, t, b); }, 1, b.size);
+	if (b.hp > 0 && !(b.fade && b.leg === 0) && seen(b.x, 190)) drawBoss(c, b, t);
+	drawBye(c, t);
 
 	for (const h of G.haz) if (h.beam) drawBeam(c, h, t); else if (h.t > 0) pillar(c, h.x, h.y + 3, 135 * Math.min(1, h.t * 8), t); else { oval(c, h.x, h.y, 22, 5, "rgba(255,216,74,.85)"); oval(c, h.x, h.y, 12, 3, "#ff5a1f"); }
 
@@ -808,7 +820,8 @@ function drawGame() {
 	c.globalAlpha = 1;
 	c.setTransform(scale, 0, 0, scale, 0, 0);
 	drawNight(c, X, Y);
-	c.save(); c.translate(-X, -Y); drawTalk(c, t, X, seen); c.restore();
+	drawQuirk(c, X, Y);
+	c.save(); c.translate(-X, -Y); drawTalk(c, t, X, seen); if (!G.room) drawGuardTalk(c, X, Y); c.restore();
 	drawWarp(c, X, Y);
 }
 
@@ -929,18 +942,19 @@ function setPause(on) {
 	paused = on; $("pause").hidden = !on; document.body.classList.toggle("paused", on);
 	release();
 	$("modeBtn").textContent = `Schwierigkeit: ${MODES[save.mode].name}`;
+	$("pauseDare").hidden = !G.dare; if (G.dare) $("pauseDare").textContent = "Mutprobe: " + dareText(G.dare) + (G.dare.lost ? " (verpasst)" : "");
 	if (on) { store(); $("resume").focus(); } else cv.focus({ preventScroll: true });
 }
 
 function buildMap() {
 	const known = Object.keys(save.found).length;
-	$("starSum").textContent = `${de(starSum())} von ${starMax()} Sternen` + (known ? `, ${known} ${known > 1 ? "Geheimgänge" : "Geheimgang"}` : "");
+	$("starSum").textContent = `${de(starSum())} von ${starMax()} Sternen` + (known ? `, ${known} ${known > 1 ? "Geheimgänge" : "Geheimgang"}` : "") + (dareSum() ? `. Mutproben: ${dareSum()}, du bist: ${rank()}` : "");
 	$("worlds").innerHTML = WORLDS.slice(0, opened()).map((w, i) => {
 		const white = [7, 8, 9, 11, 12, 13, 14, 15, 18, 19, 20, 22, 23, 25, 26, 27, 28, 29].includes(i), two = i > 9 && white, pale = [1, 6, 21, 24].includes(i);
 		const lock = i * 10 + 1 > save.top;
 		return `<article style="--a:${i === 27 ? w.dark : two ? w.hills[2] : pale ? w.hills[0] : w.sky[0]};--b:${two ? w.dark : pale ? w.hills[1] : w.hills[2]};--on:${white ? "#fff" : "#0b1b52"}" class="${lock ? "lock" : ""}"><header><h3>Welt ${i + 1}: ${w.name}</h3><p>Boss: ${w.boss}</p></header><canvas width="180" height="180" data-boss="${i}" aria-hidden="true"></canvas><ol>${Array.from({ length: 10 }, (_, k) => {
 			const n = i * 10 + k + 1, open = n <= save.top;
-			return `<li><button id="level-${n}" data-n="${n}" ${open ? "" : "disabled"} class="${n === save.top && !save.stars[n] ? "now" : ""} ${k === 9 ? "boss" : ""}${save.found[n] ? " found" : ""}${save.hero[n] ? " hero" : ""}" aria-label="${levelText(n)}${save.found[n] ? ", Geheimgang gefunden" : ""}${save.hero[n] ? ", heldenhaft geschafft" : ""}${open ? "" : ", noch gesperrt"}">${n}</button>${save.stars[n] ? starRow(save.stars[n]) : ""}</li>`;
+			return `<li><button id="level-${n}" data-n="${n}" ${open ? "" : "disabled"} class="${n === save.top && !save.stars[n] ? "now" : ""} ${k === 9 ? "boss" : ""}${save.found[n] ? " found" : ""}${save.hero[n] ? " hero" : ""}${save.dare[n] ? " dare" : ""}" aria-label="${levelText(n)}${save.found[n] ? ", Geheimgang gefunden" : ""}${save.hero[n] ? ", heldenhaft geschafft" : ""}${save.dare[n] ? ", Mutprobe geschafft" : ""}${open ? "" : ", noch gesperrt"}">${n}</button>${save.stars[n] ? starRow(save.stars[n]) : ""}</li>`;
 		}).join("")}</ol></article>`;
 	}).join("");
 	for (const c of document.querySelectorAll("[data-boss]")) { const x = c.getContext("2d"), i = +c.dataset.boss; const z = i > 9 ? 1.42 : 1.62; x.translate(88, 170); x.scale(z, z); drawMonster(x, i, i * 1.7, { dir: 1, open: 0.6, arm: 0.2 }); }
@@ -1026,8 +1040,8 @@ function buildResult() {
 	$("resTitle").textContent = r.n % 10 ? `Level ${r.n} geschafft` : `${WORLDS[w].boss} ist besiegt`;
 	$("resStars").innerHTML = starRow(r.stars);
 	$("resText").textContent = r.n % 10 ? FREED[(r.n * 5) % FREED.length].replace(/\{b\}/g, BLYS[(r.n * 4) % BLYS.length]) : `Die Welt ${WORLDS[w].name} gehört wieder den Blue Blys.`;
-	$("resList").innerHTML = [["Bis zum Käfig gekommen", true], ["80 % der Münzen gesammelt", r.many], ["Ohne Niederlage", r.clean], ...(r.secret ? [["Geheimgang gefunden", r.found]] : [])].map(([a, b]) => `<li class="${b ? "on" : ""}">${a}</li>`).join("");
-	$("resCoins").textContent = `${de(r.coins)} Münzen gesammelt, ${de(r.bonus)} als Belohnung`;
+	$("resList").innerHTML = [["Bis zum Käfig gekommen", true], ["80 % der Münzen gesammelt", r.many], ["Ohne Niederlage", r.clean], ...(r.secret ? [["Geheimgang gefunden", r.found]] : []), ...(r.dare ? [["Mutprobe: " + r.dare, r.daring]] : [])].map(([a, b]) => `<li class="${b ? "on" : ""}">${a}</li>`).join("");
+	$("resCoins").textContent = `${de(r.coins)} Münzen gesammelt, ${de(r.bonus)} als Belohnung` + (r.prize ? `, ${de(r.prize)} für die Mutprobe` : "");
 	const k = nextBuy();
 	const can = k > 0 && save.coins >= cost(WEAPONS[k].price);
 	$("resShop").textContent = can ? `${WEAPONS[k].name} kaufen` : "Zum Laden";
@@ -1122,6 +1136,7 @@ function hints() {
 		else if (G.n < 12 && F.doors.some((d) => d.st === 0 && near(d))) s = "Da wackelt doch was. Schlag mal zu!";
 		else if (G.n < 9 && F.runners.some((r) => r.st === 1)) s = "Hinterher! Fang ihn ein!";
 	}
+	if (!s) s = opening();
 	if ($("hint").textContent !== s) { $("hint").textContent = s; $("hint").hidden = !s; }
 }
 
