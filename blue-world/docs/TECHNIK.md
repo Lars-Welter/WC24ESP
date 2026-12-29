@@ -44,6 +44,12 @@ Neue Waffen gehören ans Ende der Liste, denn die Spielstände merken sich die P
 **Ein Lied:** Der Notentext ist oben in `musik.js` erklärt. Jede Welt hat zwei Lieder, die sich von
 Level zu Level abwechseln.
 
+## Online stellen
+
+Alle Dateien in einen Ordner auf dem Webspace laden, `docs` und `README.md` werden dort nicht
+gebraucht. Die Datei `.htaccess` gilt nur für Apache. Sie leitet `www` und die frühere Adresse
+`/blue-world/` auf die Hauptadresse, denn der Browser merkt sich den Spielstand je Adresse.
+
 ## Spielstand
 
 Er liegt im `localStorage` unter `blue-world-save`. Beim Laden prüft `cleanSave` jeden Wert.

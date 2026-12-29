@@ -1,0 +1,9 @@
+# Only for web space with Apache, for example lerex.org. GitHub Pages ignores this file.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# One address only: the browser keeps a separate save for every address.
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^(.*)$ https://%1/$1 [R=302,L]
+# The game used to live in this subfolder.
+RewriteRule ^blue-world(/.*)?$ https://%{HTTP_HOST}/ [R=302,L]
+</IfModule>

@@ -5,6 +5,8 @@
 Ein Spring- und Kampfspiel mit **200 Leveln in 20 Welten**, direkt im Browser. Ohne
 Installation, ohne Anmeldung, für Computer, Tablet und Handy.
 
+**[Jetzt spielen: lerex.org](https://lerex.org)**
+
 ![Titelbild von Teil 2: Lars steht mit blauem Schwert vor dem Dämonenkönig Zornak](docs/bilder/titel-teil-2.png)
 
 ## Die Geschichte
@@ -40,7 +42,7 @@ Alles Weitere steht in der [Spielanleitung](docs/ANLEITUNG.md).
 
 ## Spielen
 
-`index.html` im Browser öffnen, fertig. Es gibt nichts zu bauen und nichts zu installieren.
+Online unter [lerex.org](https://lerex.org), oder `index.html` im Browser öffnen, fertig. Es gibt nichts zu bauen und nichts zu installieren.
 
 | Aktion | Taste | Handy und Tablet |
 | --- | --- | --- |
