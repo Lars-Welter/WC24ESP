@@ -1,3 +1,5 @@
+@font-face { font-family: "Titan One"; src: url("fonts/titan-one.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: Nunito; src: url("fonts/nunito.woff2") format("woff2"); font-weight: 200 1000; font-display: swap; }
 :root {
 	--ink: #0b1b52; --deep: #1746c4; --sky: #bfe6ff; --fire: #d93a08; --gold: #ffc933;
 	--show: "Titan One", "Arial Black", Impact, sans-serif;
