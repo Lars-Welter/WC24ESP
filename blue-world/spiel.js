@@ -668,7 +668,7 @@ function drawGame() {
 
 	if (!G.dead && !(p.inv > 0 && Math.floor(t * 14) % 2)) {
 		c.save(); c.globalAlpha = 0.22; if (p.ground) oval(c, p.x, p.y + 1, 14, 3, "#00104a"); c.restore();
-		at(c, p.x, p.y + 1, () => drawLars(c, { run: p.run, air: !p.ground, t, swing: p.atk, weapon: save.eq, armor: save.armor }), p.dir);
+		at(c, p.x, p.y + 1, () => drawLars(c, { run: p.run, air: !p.ground, vy: p.vy, t, swing: p.atk, weapon: save.eq, armor: save.armor }), p.dir);
 		const k = WEAPONS[save.eq];
 		if (p.atk >= 0 && k.reach && save.eq !== 4) at(c, p.x, p.y - 22, () => { c.globalAlpha = 0.75 * (1 - p.atk); c.beginPath(); c.arc(4, 0, k.reach * 0.86, -1.5 + p.atk, -0.6 + p.atk * 1.7); line(c, save.eq > 2 ? "#c8f6ff" : "#fff", 9 * (1 - p.atk) + 1); }, p.dir);
 	}
@@ -798,7 +798,7 @@ function buildShop() {
 		const power = k.dmg * (k.shot ? k.shot.n : 1) + (k.reach && k.shot ? k.shot.dmg : 0);
 		return `<li class="${eq ? "eq" : ""}${i === next ? " next" : ""}"><canvas width="150" height="170" data-w="${i}" aria-hidden="true"></canvas><h3>${k.name}</h3><p>${k.text}</p><p class="pow">Stärke ${power}<span><i style="width:${(100 * Math.log(power / 6)) / Math.log(375 / 6)}%"></i></span></p>${eq ? '<button disabled class="worn">In der Hand</button>' : own ? `<button data-eq="${i}" class="alt">Nehmen</button>` : buy("w" + i, k.price)}</li>`;
 	}).join("");
-	for (const c of document.querySelectorAll("[data-w]")) { const x = c.getContext("2d"); x.translate(62, 138); x.rotate(0.32); x.scale(1.95, 1.95); drawWeapon(x, +c.dataset.w); }
+	for (const c of document.querySelectorAll("[data-w]")) { const x = c.getContext("2d"); const bow = c.dataset.w === "7"; x.translate(bow ? 88 : 62, bow ? 88 : 138); x.rotate(0.32); x.scale(1.95, 1.95); drawWeapon(x, +c.dataset.w); }
 	const pp = potionPrice(save.top), done = '<button disabled class="worn">Gekauft</button>';
 	$("extras").innerHTML = [
 		["Blautrank", `Heilt drei Herzen im Kampf. Du hast ${save.pot} von ${MAX_POTIONS}.`, save.pot < MAX_POTIONS ? buy("pot", pp) : '<button disabled class="worn">Tasche voll</button>'],
