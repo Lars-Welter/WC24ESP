@@ -159,7 +159,7 @@ function makeBoss() {
 	const { L, n } = G, big = L.boss, end = n === 100;
 	const size = end ? 2.15 : big ? 1.7 : 1.05;
 	const pool = Math.min(GUARDS.length, 1 + Math.floor((n + 4) / 7));
-	const hp = enemyHp(n) * (end ? 50 : big ? 24 : 5.5) * (n < 4 ? 0.75 : 1);
+	const hp = enemyHp(n) * (end ? 54 : big ? 26 : 6.2) * (n < 4 ? 0.75 : 1);
 	G.boss = {
 		x: L.guard.x, y: L.guard.y, dir: -1, vx: 0, vy: 0, size, w: 56 * size, h: 66 * size, hp, max: hp, st: "sleep", t: 0, atks: big ? WORLDS[L.w].atk : GUARDS[(n * 5) % pool],
 		i: 0, flash: 0, awake: false, big, name: big ? WORLDS[L.w].boss : "Käfigwächter", look: L.w, open: 0, arm: 0, n: 0, id: -1,
@@ -205,7 +205,7 @@ function respawn() {
 	G.shots = []; G.haz = []; G.dead = 0;
 	G.L.enemies = G.L.enemies.filter((e) => !e.minion);
 	// The guardian recovers only a little, so every attempt brings you closer.
-	if (G.boss && G.boss.hp > 0) { const hp = G.boss.hp; makeBoss(); G.boss.hp = Math.min(G.boss.max, hp + G.boss.max * 0.3); }
+	if (G.boss && G.boss.hp > 0) { const hp = G.boss.hp; makeBoss(); G.boss.hp = Math.min(G.boss.max, hp + G.boss.max * 0.33); }
 }
 
 function strike(e, dmg, x) {
@@ -279,7 +279,7 @@ function movePlayer(dt) {
 			if (q.gone > 0 || p.x + half - 2 < q.x || p.x - half + 2 > q.x + q.w) continue;
 			if (old <= q.y + 3 && p.y >= q.y) {
 				p.y = q.y; p.vy = 0; p.ground = true; p.on = q;
-				if (q.kind === "crumble" && !q.fall) q.fall = 0.75;
+				if (q.kind === "crumble" && !q.fall) q.fall = 0.6;
 				break;
 			}
 		}
@@ -314,7 +314,7 @@ function stepEnemy(e, dt) {
 	if (Math.abs(dx) > 760) return;
 	e.t += dt;
 	if ((e.stun -= dt) > 0) return;
-	const fast = 1 + G.n / 170;
+	const fast = 1 + G.n / 120;
 	const walk = (v) => {
 		const ax = e.x + e.dir * (e.w / 2 + 4), row = groundRow(e.x);
 		if (groundRow(ax) !== row || (e.minion && (ax < G.L.arena.x0 || ax > G.L.arena.x1))) e.dir *= -1;
@@ -339,11 +339,11 @@ function stepEnemy(e, dt) {
 			break;
 		case "fly": e.dir = Math.sign(dx) || 1; e.x = e.x0 + Math.sin(e.t * 0.9 * fast) * 74; e.y = e.y0 + Math.cos(e.t * 2.1) * 26; break;
 		case "spit":
-			e.dir = Math.sign(dx) || 1; e.warn = e.t > 1.9;
-			if (e.t > 2.4) {
+			e.dir = Math.sign(dx) || 1; { const wait = 2.4 - G.n / 130; e.warn = e.t > wait - 0.5;
+			if (e.t > wait) {
 				e.t = 0;
 				if (Math.abs(dx) < 420) { fireball(e.x, e.y - 34, clamp(dx * 0.95, -260, 260), -330, 620); sfx.swing(); }
-			}
+			} }
 			break;
 		default:
 			e.dir = Math.sign(dx) || 1;
@@ -362,7 +362,7 @@ function stepBoss(b, dt) {
 	}
 	const rage = b.hp / b.max < 0.33 ? 2 : b.hp / b.max < 0.66 ? 1 : 0, lo = A.x0 + b.w / 2, hi = A.x1 - b.w / 2;
 	const face = () => { b.dir = Math.sign(p.x - b.x) || b.dir; };
-	const rest = (s) => { b.st = "rest"; b.t = Math.max(0.55, s - rage * 0.18 - G.n / 400); };
+	const rest = (s) => { b.st = "rest"; b.t = Math.max(0.45, s * (G.n < 4 ? 1 : 0.88) - rage * 0.18 - G.n / 400); };
 	b.t -= dt;
 	b.arm += ((b.st === "tele" || b.st === "leap" ? 1 : 0) - b.arm) * Math.min(1, dt * 10);
 	b.open += ((b.st === "volley" || b.st === "breath" || b.st === "tele" ? 1 : 0.1) - b.open) * Math.min(1, dt * 10);
@@ -370,7 +370,7 @@ function stepBoss(b, dt) {
 		case "rest":
 			face();
 			if (Math.abs(p.x - b.x) > b.w * 0.5) b.x += b.dir * 38 * dt;
-			if (b.t <= 0) { b.act = b.atks[b.i++ % b.atks.length]; b.st = "tele"; b.t = (G.n < 10 ? 0.8 : 0.6) - rage * 0.08; }
+			if (b.t <= 0) { b.act = b.atks[b.i++ % b.atks.length]; b.st = "tele"; b.t = (G.n < 10 ? 0.8 : 0.54) - rage * 0.07; }
 			break;
 		case "tele":
 			if (b.t <= 0) startAttack(b, rage, face, rest);

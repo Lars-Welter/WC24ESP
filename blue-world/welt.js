@@ -60,7 +60,7 @@ const MAGNET_PRICE = 250;
 const MAX_POTIONS = 3;
 
 const worldOf = (n) => Math.floor((n - 1) / 10);
-const enemyHp = (n) => 18 * Math.pow(1.036, n - 1);
+const enemyHp = (n) => 18 * Math.pow(1.036, n - 1) * (1 + Math.min(0.25, Math.max(0, n - 3) / 60));
 const potionPrice = (top) => 15 + 10 * worldOf(top);
 
 function rng(seed) {
@@ -271,6 +271,18 @@ function makeLevel(n) {
 	L.cage = { x: (a + aw + 3) * T, y: h * T };
 	flat(8);
 	L.width = g.length * T;
+
+	// Extra monsters on long quiet stretches. They have their own dice, so the
+	// ground, the coins and the traps of every level stay as they are.
+	if (n > 3) {
+		const dice = rng(n * 3571 + 7), end = boss ? a - 4 : a - 5;
+		for (let c = 14; c < end; c++) {
+			const level = [-3, -2, -1, 1, 2, 3].every((k) => g[c + k] === g[c]) && g[c] !== PIT, x = (c + 0.5) * T;
+			const near = (list, d) => list.some((o) => Math.abs(o.x + (o.w || 0) / 2 - x) < d * T);
+			if (!level || near(L.enemies, 6) || near(L.flags, 5) || near(L.spikes, 4) || near(L.springs, 4)) continue;
+			if (dice() < 0.1 + n / 700) L.enemies.push({ type: pool[Math.floor(dice() * pool.length)], x, y: g[c] * T });
+		}
+	}
 
 	for (let c = 1; c < g.length - 1; c++) {
 		if (g[c] !== PIT && rnd() < 0.3) L.decor.push({ x: (c + rnd()) * T, y: g[c] * T, s: 0.7 + rnd() * 0.6, v: rnd(), col: c });
