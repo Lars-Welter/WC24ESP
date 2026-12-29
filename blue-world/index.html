@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Blue World</title>
-<meta name="claude:search" content="Blue World is a German side-scrolling jump and fight game with 200 levels in twenty worlds. The hero Lars runs, jumps, collects coins, buys weapons, clothes and mounts in a shop and frees the Blue Blys, round blue rabbits. In part one he faces the fire monster Flamm Grudo, in part two caves, temples and castles full of traps and the demon king Zornak. Bright blue cartoon look. A platformer, jump and run or arcade adventure for keyboard and touch.">
+<meta name="claude:search" content="Blue World is a German side-scrolling jump and fight game with 300 levels in thirty worlds, in German and English. The hero Lars runs, jumps, collects coins, buys weapons, clothes and mounts in a shop and frees the Blue Blys, round blue rabbits. In part one he faces the fire monster Flamm Grudo, in part two caves, temples and castles full of traps and the demon king Zornak, in part three he flies into space, where Rudi the raccoon has hidden the stolen sun. Village to build up, two player mode, daily level, level editor. Bright blue cartoon look. A platformer, jump and run or arcade adventure for keyboard and touch.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1746c4">
 <meta name="apple-mobile-web-app-title" content="Blue World">
@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="stylesheet" href="stil.css?v=4">
+<link rel="stylesheet" href="stil.css?v=5">
 </head>
 <body data-screen="title">
 <div id="stage">
@@ -31,10 +31,16 @@
 		</div>
 		<p id="banner" role="status"></p>
 		<p id="hint" hidden></p>
+		<div id="deal" class="card" role="status" hidden>
+			<b id="dealH"></b>
+			<p id="dealT"></p>
+			<button id="dealB" class="main"></button>
+		</div>
 		<div id="pause" class="card" role="dialog" aria-labelledby="pauseT" hidden>
 			<h2 id="pauseT">Pause</h2>
 			<button id="resume" class="main">Weiterspielen</button>
 			<button id="restart">Level neu starten</button>
+			<button id="modeBtn">Schwierigkeit</button>
 			<button data-go="map">Weltkarte</button>
 			<button data-go="title">Hauptmenü</button>
 			<button class="mute">Ton ist an</button>
@@ -53,11 +59,135 @@
 				<div>
 					<button data-go="map">Weltkarte</button>
 					<button data-go="shop">Laden</button>
-					<button data-go="saves">Spielstand</button>
-					<button data-go="help">Hilfe und Ton</button>
+					<button data-go="village">Hasendorf</button>
+					<button data-go="more">Mehr</button>
 				</div>
 			</nav>
 			<claude-share></claude-share>
+		</section>
+
+		<section id="more" class="page light" hidden>
+			<header class="bar">
+				<button data-go="title" class="round" aria-label="Zurück"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+				<h2>Mehr</h2>
+			</header>
+			<div id="moreList" class="tiles"></div>
+		</section>
+
+		<section id="mode" hidden>
+			<div class="card">
+				<h2>Wie schwer soll es sein?</h2>
+				<div id="modes" class="picks"></div>
+				<p>Du kannst das jederzeit unter „Mehr“ ändern.</p>
+			</div>
+		</section>
+
+		<section id="duo" hidden>
+			<div class="card">
+				<h2>Zu zweit</h2>
+				<div id="duos" class="picks"></div>
+				<dl id="duoKeys" hidden>
+					<dt class="keysOnly">Lars</dt><dd class="keysOnly"><kbd>A</kbd> <kbd>D</kbd> laufen, <kbd>W</kbd> oder <kbd>Leertaste</kbd> springen, <kbd>F</kbd> schlagen</dd>
+					<dt class="keysOnly">Lotte</dt><dd class="keysOnly"><kbd>←</kbd> <kbd>→</kbd> laufen, <kbd>↑</kbd> springen, <kbd>Enter</kbd> schlagen</dd>
+					<dt>Gamepad</dt><dd>Eines gehört Lotte. Bei zweien steuert das erste Lars.</dd>
+				</dl>
+				<button data-go="more" class="main" data-first>Fertig</button>
+			</div>
+		</section>
+
+		<section id="fair" hidden>
+			<div class="card">
+				<h2>Festwiese</h2>
+				<div id="fairList" class="picks"></div>
+				<button data-go="village">Zurück ins Dorf</button>
+			</div>
+		</section>
+
+		<section id="day" class="page light" hidden>
+			<header class="bar">
+				<button data-go="more" class="round" aria-label="Zurück"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+				<h2>Level des Tages</h2>
+			</header>
+			<div class="cols">
+				<canvas id="dayPic" width="640" height="400" aria-hidden="true"></canvas>
+				<div>
+					<h3 id="dayDate"></h3>
+					<p id="dayText"></p>
+					<p id="dayBest"></p>
+					<button id="dayGo" class="main" data-first>Los geht's</button>
+					<button id="dayShare">Zeit verschicken</button>
+					<p id="dayMsg" role="status"></p>
+				</div>
+			</div>
+		</section>
+
+		<section id="album" class="page light" hidden>
+			<header class="bar">
+				<button data-go="more" class="round" aria-label="Zurück"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+				<h2>Album</h2>
+			</header>
+			<p id="albumSum"></p>
+			<div id="cards"></div>
+		</section>
+
+		<section id="build" class="page light" hidden>
+			<header class="bar">
+				<button data-go="more" class="round" aria-label="Zurück"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+				<h2>Baukasten</h2>
+				<button id="bTry" class="main" data-first>Ausprobieren</button>
+			</header>
+			<div id="bHome" class="cols">
+				<div>
+					<h3>Deine Level</h3>
+					<p id="bNews" class="news" role="status"></p>
+					<p id="bNone">Setz Wiesen, Fallen, Türen und Schätze zu einem eigenen Level zusammen.</p>
+					<button id="bNew" class="main">Neues Level bauen</button>
+					<ul id="bMine"></ul>
+				</div>
+				<div>
+					<h3><label for="bIn">Level bekommen?</label></h3>
+					<form id="bForm">
+						<input id="bIn" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Level-Code eintippen">
+						<button>Code prüfen</button>
+					</form>
+					<p id="bMsg" role="status"></p>
+					<div id="bAsk" class="sub" hidden>
+						<p id="bAskT"></p>
+						<button id="bPlayGot" class="main">Spielen</button>
+						<button id="bGot">Zu meinen Leveln legen</button>
+					</div>
+				</div>
+			</div>
+			<div id="bEdit" hidden>
+				<div class="bench">
+					<canvas id="bPic" width="832" height="430" role="img" aria-label="Vorschau des gewählten Teils"></canvas>
+					<ol id="bRow"></ol>
+					<div class="row"><button id="bLeft">Nach links</button><button id="bRight">Nach rechts</button><button id="bDel">Entfernen</button></div>
+					<p id="bFull">Mehr als 24 Teile passen nicht.</p>
+				</div>
+				<h3>Teil dazustellen</h3>
+				<div id="bAdd"></div>
+				<div class="cols">
+					<div>
+						<h3>Einstellungen</h3>
+						<label for="bName">Name</label>
+						<input id="bName" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+						<label for="bWorld">Welt</label>
+						<select id="bWorld"></select>
+						<button id="bBoss"></button>
+						<button id="bDark"></button>
+						<button id="bDice">Neu würfeln</button>
+					</div>
+					<div>
+						<h3>Verschicken</h3>
+						<p id="bCode"></p>
+						<button id="bLink" class="main">Link verschicken</button>
+						<button id="bCopy">Code kopieren</button>
+						<p id="bShareMsg" role="status"></p>
+						<button id="bWipe" class="quiet">Level wegwerfen</button>
+					</div>
+				</div>
+			</div>
 		</section>
 
 		<section id="help" hidden>
@@ -85,13 +215,13 @@
 					<button id="testYes">Ja, ich höre sie</button>
 					<button id="testNo">Nein</button>
 				</div>
-				<button data-go="title" class="main" data-first>Zurück</button>
+				<button data-go="more" class="main" data-first>Zurück</button>
 			</div>
 		</section>
 
 		<section id="saves" class="page" hidden>
 			<header class="bar">
-				<button data-go="title" class="round" aria-label="Zurück"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+				<button data-go="more" class="round" aria-label="Zurück"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 				<h2>Spielstand</h2>
 			</header>
 			<div class="cols">
@@ -99,6 +229,7 @@
 					<h3>Dein Code</h3>
 					<p id="saveNow"></p>
 					<div id="codeOut" role="img"></div>
+					<p class="small">Im Code stecken Level, Münzen, Ausrüstung und Dorf. Album und Geheimgänge bleiben auf diesem Gerät.</p>
 					<button id="codeCopy" class="main" data-first>Code kopieren</button>
 					<p id="codeMsg" role="status"></p>
 					<p id="savePlace"></p>
@@ -197,15 +328,24 @@
 	<button id="btnJump">Sprung</button>
 </div>
 
-<script src="welt.js?v=4"></script>
-<script src="welt2.js?v=4"></script>
-<script src="figuren.js?v=4"></script>
-<script src="figuren2.js?v=4"></script>
-<script src="musik.js?v=4"></script>
-<script src="musik2.js?v=4"></script>
-<script src="ton.js?v=4"></script>
-<script src="regeln2.js?v=4"></script>
-<script src="leben.js?v=4"></script>
-<script src="spiel.js?v=4"></script>
+<script src="welt.js?v=5"></script>
+<script src="welt2.js?v=5"></script>
+<script src="figuren.js?v=5"></script>
+<script src="figuren2.js?v=5"></script>
+<script src="musik.js?v=5"></script>
+<script src="musik2.js?v=5"></script>
+<script src="musik3.js?v=5"></script>
+<script src="ton.js?v=5"></script>
+<script src="regeln2.js?v=5"></script>
+<script src="regeln3.js?v=5"></script>
+<script src="leben.js?v=5"></script>
+<script src="album.js?v=5"></script>
+<script src="welt3.js?v=5"></script>
+<script src="figuren3.js?v=5"></script>
+<script src="dorf.js?v=5"></script>
+<script src="minispiele.js?v=5"></script>
+<script src="zuzweit.js?v=5"></script>
+<script src="bauen.js?v=5"></script>
+<script src="spiel.js?v=5"></script>
 </body>
 </html>

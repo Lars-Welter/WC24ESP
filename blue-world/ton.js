@@ -169,9 +169,9 @@ function playSound(key) {
 // Called with every picture. Bosses have their own song; the guardians only speed things up.
 let piece = null, pieceId = "";
 function music() {
-	const on = save.sound && screen === "play" && !paused && G, b = on && G.boss, awake = !!(b && b.awake && b.hp > 0), rush = awake && !b.big ? 1.12 : 1;
+	const on = save.sound && screen === "play" && !paused && G && !G.hush, b = on && G.boss, awake = !!(b && b.awake && b.hp > 0), rush = awake && !b.big ? 1.12 : 1;
 	if (on) {
-		const s = songFor(G.n, awake && b.big);
+		const s = songFor(G.song || G.n, awake && b.big);
 		if (s.id !== pieceId) { pieceId = s.id; piece = compose(s.song, s.shift); beat = s.from * 16; nextNote = 0; }
 	}
 	if (way === "b") {

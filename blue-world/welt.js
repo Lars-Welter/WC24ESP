@@ -60,8 +60,8 @@ const MAGNET_PRICE = 250;
 const MAX_POTIONS = 3;
 
 const worldOf = (n) => Math.floor((n - 1) / 10);
-const LEVELS = 200;
-const enemyHp = (n) => n > 100 ? enemyHp(100) * Math.pow(1.022, n - 100) : 18 * Math.pow(1.036, n - 1) * (1 + Math.min(0.25, Math.max(0, n - 3) / 60));
+const LEVELS = 300;
+const enemyHp = (n) => n > 200 ? enemyHp(200) * Math.pow(1.0125, n - 200) : n > 100 ? enemyHp(100) * Math.pow(1.022, n - 100) : 18 * Math.pow(1.036, n - 1) * (1 + Math.min(0.25, Math.max(0, n - 3) / 60));
 const potionPrice = (top) => 15 + 10 * worldOf(top);
 
 function rng(seed) {
@@ -74,9 +74,10 @@ function rng(seed) {
 	};
 }
 
-function makeLevel(n) {
-	if (n > 100) return makeLevel2(n);
-	const rnd = rng(n * 7919 + 13);
+// opt: only for levels outside the story. seed: other dice; more in makeLevel2.
+function makeLevel(n, opt = {}) {
+	if (n > 100 || opt.list) return makeLevel2(n, opt);
+	const rnd = rng(opt.seed || n * 7919 + 13);
 	const int = (a, b) => a + Math.floor(rnd() * (b - a + 1));
 	const w = worldOf(n);
 	const boss = n % 10 === 0;
@@ -277,7 +278,7 @@ function makeLevel(n) {
 	// Extra monsters on long quiet stretches. They have their own dice, so the
 	// ground, the coins and the traps of every level stay as they are.
 	if (n > 3) {
-		const dice = rng(n * 3571 + 7), end = boss ? a - 4 : a - 5;
+		const dice = rng((opt.seed || n * 3571) + 7), end = boss ? a - 4 : a - 5;
 		for (let c = 14; c < end; c++) {
 			const level = [-3, -2, -1, 1, 2, 3].every((k) => g[c + k] === g[c]) && g[c] !== PIT, x = (c + 0.5) * T;
 			const near = (list, d) => list.some((o) => Math.abs(o.x + (o.w || 0) / 2 - x) < d * T);

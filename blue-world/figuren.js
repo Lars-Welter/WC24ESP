@@ -391,6 +391,7 @@ const LOOKS = [
 	{ cols: ["#c0103a", "#ff4a2a", "#ffc94a"], horns: 3, claws: 1, crown: 1 }, { cols: ["#b50d24", "#f5401a", "#ffc531"], horns: 2, claws: 1, crown: 1, crust: 1, grudo: 1 },
 ];
 function drawMonster(c, look, t, o) {
+	if (look > 19) { drawAlien(c, look - 20, t, o); return; }
 	if (look > 9) { drawDemon(c, look - 10, t, o); return; }
 	const k = LOOKS[look], d = o.dir || 1, open = o.open || 0, arm = o.arm || 0;
 	// Drawn about 74 wide and 78 high at size 1.
@@ -501,10 +502,13 @@ function drawBackdrop(c, w, camX, vw, vh, t, fire = 0) {
 	g.addColorStop(0, th.sky[0]); g.addColorStop(1, th.sky[1]);
 	c.fillStyle = g; c.fillRect(0, 0, vw, vh);
 	const sx = vw * 0.78 - camX * 0.02, r = Math.min(46, vh * 0.1);
-	oval(c, sx, vh * 0.2, r * 1.7, r * 1.7, "rgba(255,255,255,.12)");
-	oval(c, sx, vh * 0.2, r * 1.3, r * 1.3, "rgba(255,255,255,.16)");
-	oval(c, sx, vh * 0.2, r, r, th.sun ? th.sun : w >= 8 ? "#ffd27a" : w === 7 ? "#dfe4ff" : "#fffbe6");
-	for (let i = 0; i < 5; i++) {
+	if (!th.space || w === 29) { // in part 3 someone has taken the sun
+		oval(c, sx, vh * 0.2, r * 1.7, r * 1.7, "rgba(255,255,255,.12)");
+		oval(c, sx, vh * 0.2, r * 1.3, r * 1.3, "rgba(255,255,255,.16)");
+		oval(c, sx, vh * 0.2, r, r, th.sun ? th.sun : w >= 8 ? "#ffd27a" : w === 7 ? "#dfe4ff" : "#fffbe6");
+	}
+	if (th.space) drawSpace(c, w, camX, vw, vh, t);
+	else for (let i = 0; i < 5; i++) {
 		const x = ((i * 271 - camX * 0.06 - t * 5) % (vw + 220) + vw + 220) % (vw + 220) - 110, y = vh * (0.1 + ((i * 37) % 23) / 80);
 		c.fillStyle = th.night || w === 6 || w === 7 || w === 8 || w === 9 ? "rgba(255,220,210,.2)" : "rgba(255,255,255,.72)";
 		c.beginPath(); c.ellipse(x, y, 42, 9, 0, 0, 7); c.ellipse(x - 12, y - 8, 17, 13, 0, 0, 7); c.ellipse(x + 12, y - 6, 21, 11, 0, 0, 7); c.fill();

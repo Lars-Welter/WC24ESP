@@ -8,11 +8,11 @@ const KIND2 = {
 	beetle: [0.9, 28, 22, 3], worm: [1.4, 26, 44, 3], golem: [3.6, 48, 54, 8], wisp: [0.7, 24, 24, 2], mimic: [1.8, 32, 28, 8], gargoyle: [1.3, 30, 36, 4],
 };
 const GUARDS2 = [["charge", "quake"], ["blades", "leap"], ["orbs", "charge"], ["laser", "leap"], ["volley", "blades"], ["dive", "charge"], ["pillars", "orbs"], ["blink", "volley"]];
-const EXTRAS = ["items", "chests", "axes", "stamps", "drips", "bars", "darts", "rolls", "halls", "doors"];
+const EXTRAS = ["items", "chests", "axes", "stamps", "drips", "bars", "darts", "rolls", "halls", "doors", "fences", "belts", "beams", "ports"];
 
 const wears = (i) => save.wear === i;
-const runSpeed = () => RUN * (wears(1) ? 1.12 : 1) * (G.ride === 3 ? 1.3 : 1);
-const jumpSpeed = () => JUMP * (wears(3) || G.bunny > 0 ? 1.07 : 1) * (G.ride === 1 ? 1.14 : 1);
+const runSpeed = () => RUN * (wears(1) ? 1.12 : 1) * (G.ride === 3 ? 1.3 : G.ride === 6 ? 1.18 : 1);
+const jumpSpeed = () => JUMP * (wears(3) || G.bunny > 0 ? 1.07 : 1) * (G.ride === 1 ? 1.14 : G.ride === 5 ? 1.18 : 1);
 const strength = () => (G.pow.fury > 0 ? 2 : 1) * (G.pow.giant > 0 ? 1.5 : 1);
 const roofY = (x) => { if (G.room) return G.room.top; const r = G.L.roof, v = r && r[Math.floor(x / T)]; return v > 0 ? v * T : -1e9; };
 const freshPower = () => ({ star: 0, fury: 0, wings: 0, giant: 0, shield: 0, freeze: 0 });
@@ -89,6 +89,7 @@ function stepExtras(dt) {
 	for (const b of L.bars) if (Math.abs(b.x - p.x) < 130) for (let i = 1; i <= b.n; i++) { const a = t * b.sp + b.off; if (Math.hypot(b.x + Math.cos(a) * i * 19 - p.x, b.y + Math.sin(a) * i * 19 - (p.y - 19)) < 19) hurt(b.x); }
 	for (const d of L.darts) if (p.x < d.x && d.x - p.x < 520 && (d.off -= dt) <= 0) { d.off = d.per; G.shots.push({ x: d.x - 20, y: d.y, w: 24, h: 10, vx: -290, vy: 0, kind: "arrow", t: 2.4 }); sfx.swing(); }
 	for (const r of L.rolls) if (p.x > r.x0 - 120 && p.x < r.x1 && (r.t -= dt) <= 0) { r.t = r.per; G.shots.push({ x: r.x1, y: r.y, w: 34, h: 34, vx: -170 - G.n * 0.2, vy: 0, kind: "ball", floor: r.y, x0: r.x0, t: 6 }); }
+	stepSpace(dt, slim);
 	for (const h of L.halls) {
 		if (h.st === 2) { h.up = Math.min(1, h.up + dt * 1.6); continue; }
 		if (h.st === 0 && p.x > h.x0 + 40 && p.x < h.x1) { h.st = 1; banner("Die Wache greift an"); sfx.boom(); }
@@ -120,7 +121,7 @@ function resist(e, dmg, x) {
 	if (e === G.boss) return dmg;
 	if (e.type === "worm" && !(e.out > 0.4)) return 0;
 	if (e.type === "mimic" || e.type === "gargoyle") e.woke = true;
-	if (e.type === "shield" && !(G.pow.freeze > 0) && Math.sign(G.p.x - e.x) === e.dir && G.p.y > e.y - e.h) { puff(x, e.y - 22, "#dfe6f5", 4, 90); return dmg * 0.45; }
+	if (e.type === "shield" && !(G.pow.freeze > 0) && Math.sign((G.by || G.p).x - e.x) === e.dir && G.p.y > e.y - e.h) { puff(x, e.y - 22, "#dfe6f5", 4, 90); return dmg * 0.45; }
 	return dmg;
 }
 const harmless = (e) => G.pow.freeze > 0 || (e.type === "worm" && !(e.out > 0.4)) || ((e.type === "mimic" || e.type === "gargoyle") && !e.woke);
@@ -199,6 +200,7 @@ function stepShot2(s, dt) {
 		if (s.back) { const d = Math.max(1, Math.hypot(p.x - s.x, p.y - 20 - s.y)); s.vx = ((p.x - s.x) / d) * 620; s.vy = ((p.y - 20 - s.y) / d) * 620; if (d < 22) s.t = 0; }
 		return false;
 	}
+	if (s.kind === "rocket") { const d = Math.max(1, Math.hypot(p.x - s.x, p.y - 20 - s.y)); s.vx += (((p.x - s.x) / d) * 172 - s.vx) * dt * 1.9; s.vy += (((p.y - 20 - s.y) / d) * 172 - s.vy) * dt * 1.9; if (s.t < 0.1) { puff(s.x, s.y, "#ffb02e", 14, 160); s.t = 0; } }
 	if (s.y - s.h / 2 < roofY(s.x) && !s.gy) { if (s.kind === "bomb") boom(s.x, s.y, 84, s.dmg, true); s.t = 0; return true; }
 	return false;
 }
@@ -208,6 +210,8 @@ function stepShot2(s, dt) {
 function startAttack2(b, rage, rest) {
 	const A = G.L.arena, p = G.p, more = b.big ? 1 : 0;
 	switch (b.act) {
+		case "rockets": case "zaps": b.st = b.act; b.n = 2 + more + rage; b.t = 0.1; return true;
+		case "suck": b.st = "suck"; b.t = 1.7 + rage * 0.3; sfx.orb(); return true;
 		case "quake": case "orbs": case "blades": b.st = b.act; b.n = (b.act === "orbs" ? 2 : 1) + more + rage; b.t = 0; return true;
 		case "laser":
 			for (let i = 0; i < 1 + (rage > 0 ? 1 : 0) + (rage > 1 ? 1 : 0); i++) G.haz.push({ beam: true, x: b.x, y: A.y - 8, dir: b.dir, t: -0.8 - i * 1.15 });
@@ -221,6 +225,9 @@ function stepBoss2(b, dt, rage, face, rest) {
 	const p = G.p, A = G.L.arena, wave = () => { for (const s of [-1, 1]) G.shots.push({ x: b.x + s * b.w * 0.45, y: b.y, w: 20, h: 24, vx: s * (215 + rage * 25), vy: 0, kind: "ground", t: 1.9 }); };
 	b.fade = b.st === "blink" ? 1 : 0;
 	switch (b.st) {
+		case "rockets": face(); if (b.t <= 0) { G.shots.push({ x: b.x, y: b.y - b.h * 0.95, w: 18, h: 14, vx: b.dir * 40, vy: -190, kind: "rocket", t: 3.2 }); sfx.swing(); b.t = 0.5; if (--b.n <= 0) rest(2); } break;
+		case "zaps": face(); if (b.t <= 0) { const low = b.n % 2; G.shots.push({ x: b.x + b.dir * b.w * 0.5, y: b.y - (low ? 15 : 62), w: 30, h: 12, vx: b.dir * (300 + rage * 20), vy: 0, kind: "zap", t: 3 }); sfx.swing(); b.t = 0.56; if (--b.n <= 0) rest(1.5); } break;
+		case "suck": face(); if (Math.abs(p.x - b.x) > b.w * 0.4) p.x = clamp(p.x + Math.sign(b.x - p.x) * 112 * dt, A.x0 + 12, A.x1 - 12); if (Math.random() < dt * 40) { const s = Math.random() < 0.5 ? 1 : -1; G.parts.push({ x: b.x + s * 260, y: b.y - Math.random() * 130, vx: -s * 520, vy: 0, t: 0.45, r: 3, col: "#c9a0ff" }); } if (b.t <= 0) { G.shake = 0.3; sfx.boom(); wave(); rest(1.7); } break;
 		case "quake": if (b.t <= 0) { G.shake = 0.25; sfx.stomp(); puff(b.x, b.y, "#ffb53a", 12, 200); wave(); b.t = 0.72; if (--b.n <= 0) rest(1.6); } break;
 		case "orbs": face(); if (b.t <= 0) { G.shots.push({ x: b.x + b.dir * b.w * 0.4, y: b.y - b.h * 0.8, w: 16, h: 16, vx: b.dir * 120, vy: -90, kind: "orb", t: 3.4 }); sfx.orb(); b.t = 0.45; if (--b.n <= 0) rest(1.9); } break;
 		case "blades": if (b.t <= 0) { const high = b.n % 2 === 0; G.shots.push({ x: b.x + b.dir * b.w * 0.5, y: b.y - (high ? 74 : 17), w: 24, h: 24, vx: b.dir * (285 + rage * 20), vy: 0, kind: "blade", t: 3 }); sfx.swing(); b.t = 0.62; if (--b.n <= 0) rest(1.5); } break;
@@ -250,10 +257,11 @@ function drawBeam(c, h, t) {
 function drawHero(c, t) {
 	const { p, pow } = G, big = pow.giant > 0 ? 1.55 : 1, seat = G.ride ? SEAT[G.ride] : 0;
 	const o = { run: G.ride ? 0 : p.run, air: !p.ground && !G.ride, vy: p.vy, t, swing: p.atk, weapon: save.eq, armor: save.armor, fit: G.bunny > 0 ? 3 : save.wear, ride: !!G.ride };
-	const hop = G.ride === 1 && p.run && p.ground ? -Math.abs(Math.sin(p.run * 0.8)) * 9 : 0;
+	const hop = (G.ride === 1 || G.ride === 5) && p.run && p.ground ? -Math.abs(Math.sin(p.run * 0.8)) * 9 : 0;
 	if (pow.wings > 0) at(c, p.x - p.dir * 4, p.y - 26 - seat, () => { const f = Math.sin(t * (p.ground ? 5 : 20)) * 0.5 - 0.3; for (const s of [-1, 1]) { c.save(); c.rotate(s * f); c.scale(s, 1); c.beginPath(); c.moveTo(2, 6); c.quadraticCurveTo(8, -24, 34, -22); c.quadraticCurveTo(32, -12, 27, -9); c.quadraticCurveTo(29, -2, 20, 0); c.quadraticCurveTo(18, 8, 2, 6); c.closePath(); c.fillStyle = "#fff"; c.fill(); line(c, INK, 1.7); c.restore(); } });
 	if (pow.star > 0) for (let i = 0; i < 5; i++) { const a = t * 4 + i * 1.257; star(c, p.x + Math.cos(a) * 30, p.y - 24 + Math.sin(a) * 30, 5, i % 2 ? "#ffe45c" : "#8ff0ff"); }
 	if (pow.fury > 0) at(c, p.x, p.y + 2, () => { c.globalAlpha = 0.45; flameBody(c, 46, 58, t * 1.6, FIRE); });
+	const dance = danceMove(p); if (dance) { at(c, p.x + dance.x, p.y + 1 + dance.y, () => { c.translate(0, -24); c.rotate(dance.turn); c.translate(0, 24); drawLars(c, { ...o, weapon: -1, swing: -1 }); }, dance.dir); return; }
 	at(c, p.x, p.y + 1, () => { if (G.ride) { drawMount(c, G.ride, t, p.run, !p.ground); c.translate(-1, -seat + hop + 8); } drawLars(c, o); }, p.dir, big);
 	if (pow.shield > 0) { c.save(); c.globalAlpha = 0.28; oval(c, p.x, p.y - 22 - seat / 2, 32 + seat / 3, 34 + seat / 2, "#8ff0ff"); c.globalAlpha = 0.9; oval(c, p.x, p.y - 22 - seat / 2, 32 + seat / 3, 34 + seat / 2); line(c, "#d8f8ff", pow.shield > 1 ? 3.5 : 1.6); c.restore(); }
 	// what is active and how long it lasts
@@ -262,7 +270,7 @@ function drawHero(c, t) {
 }
 function drawNight(c, X, Y) {
 	if (!(G.night > 0.02)) return;
-	const p = G.p, x = p.x - X, y = p.y - 26 - Y, r = wears(2) ? 330 : G.L.nightfall ? 235 : 190, g = c.createRadialGradient(x, y, r * 0.35, x, y, r), a = G.night * 0.9;
+	const p = G.p, x = p.x - X, y = p.y - 26 - Y, r = (perk("sternwarte") ? 70 : 0) + (wears(2) ? 330 : G.L.nightfall ? 235 : 190), g = c.createRadialGradient(x, y, r * 0.35, x, y, r), a = G.night * 0.9;
 	g.addColorStop(0, "rgba(4,6,26,0)"); g.addColorStop(1, `rgba(4,6,26,${a})`);
 	c.fillStyle = g; c.fillRect(-20, -20, VW + 40, VH + 40);
 	if (G.L.nightfall) drawNightSky(c, X, Y);

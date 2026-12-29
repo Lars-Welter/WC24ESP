@@ -179,6 +179,41 @@ input::placeholder { text-transform: none; color: #55629a; }
 input:focus-visible { outline: 4px solid var(--gold); }
 .copy { position: fixed; top: 0; left: 0; width: 2em; height: 2em; opacity: 0; font-size: 16px; }
 
+/* More, album, building kit */
+.light { background: #8fd2ff; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; padding: 20px max(16px, calc(50% - 480px)); }
+.tiles button { display: grid; justify-items: center; align-content: start; gap: 5px; padding: 12px 10px 14px; border-radius: 22px; }
+.tiles canvas { width: 98px; height: 77px; } .tiles b, .picks b { font-weight: 400; font-size: 19px; }
+.tiles span, .picks span, .picks em { font: 600 15px/1.3 Nunito, sans-serif; }
+@media (max-width: 380px) { .tiles { grid-template-columns: 1fr 1fr; gap: 10px; } .tiles b { font-size: 17px; } }
+.picks { display: grid; gap: 10px; } .picks button { display: grid; gap: 3px; text-align: left; height: auto; }
+.picks em { font-style: normal; font-weight: 800; color: #0c6b38; }
+@media (max-height: 460px) { #mode .card, #duo .card, #fair .card { width: min(640px, 94%); } #mode .picks, #duo .picks, #fair .picks { grid-template-columns: repeat(3, 1fr); } .picks button { padding: 8px 10px; align-content: start; } .picks span { font-size: 14px; } }
+#albumSum { padding: 18px max(16px, calc(50% - 560px)) 0; font-weight: 800; }
+#cards h2 { padding: 22px max(16px, calc(50% - 560px)) 8px; font-size: 26px; } #cards small { font: 800 16px Nunito, sans-serif; }
+#cards ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 12px; padding: 0 max(16px, calc(50% - 560px)); }
+#cards li { background: #fff; border-radius: 18px; box-shadow: inset 0 0 0 2.5px var(--ink); padding: 8px 10px 12px; text-align: center; font-size: 14px; line-height: 1.3; }
+#cards canvas { width: 112px; height: 100px; } #cards li h3 { font-size: 17px; margin-bottom: 4px; }
+#cards .un { background: #cfe6f7; } #cards .un canvas { filter: brightness(0); opacity: .22; }
+#dayPic { width: 100%; border-radius: 20px; box-shadow: 0 0 0 3px var(--ink); } #dayText, #dayBest { font-weight: 700; }
+#dayMsg:empty, #bMsg:empty, #bShareMsg:empty, #dayBest:empty { display: none; } #dayMsg, #bMsg, #bShareMsg, .news { font-weight: 800; }
+#bForm { display: grid; gap: 12px; } #bMine { display: grid; gap: 12px; } #bMine li { display: grid; gap: 6px; background: #fff; border-radius: 18px; padding: 12px 14px; box-shadow: inset 0 0 0 2.5px var(--ink); } #bMine b { font: 400 19px var(--show); }
+.bench { background: var(--deep); color: #fff; padding: 12px max(16px, calc(50% - 480px)) 14px; display: grid; gap: 10px; justify-items: center; }
+#bPic { width: 100%; max-width: 560px; border-radius: 16px; box-shadow: 0 0 0 3px var(--ink); }
+#bRow { display: flex; gap: 8px; overflow-x: auto; max-width: 100%; padding: 4px 4px 10px; position: relative; } #bRow button { white-space: nowrap; font-size: 15px; padding: 8px 13px; }
+.row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; } .row button { font-size: 15px; padding: 8px 12px; }
+#bEdit > h3 { padding: 18px max(16px, calc(50% - 480px)) 0; font-size: 24px; }
+#bAdd { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; padding: 12px max(16px, calc(50% - 480px)); } #bAdd button { display: grid; justify-items: center; gap: 5px; padding: 6px 4px 9px; font-size: 15px; } #bAdd canvas { width: 100%; max-width: 118px; border-radius: 10px; }
+#bCode { font: 800 19px/1.35 Nunito, sans-serif; letter-spacing: .06em; background: #fff; border-radius: 16px; padding: 12px 14px; box-shadow: inset 0 0 0 2.5px var(--ink); overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+select { width: 100%; min-height: 48px; font: 600 16px/1.3 Nunito, sans-serif; color: var(--ink); background: #fff; border: 2.5px solid var(--ink); border-radius: 12px; padding: 8px 10px; }
+#worlds li .hero { box-shadow: 0 4px 0 #0b1b5266, inset 0 0 0 2.5px var(--ink), 0 0 0 4px #ffe14a; }
+
+/* The sign in the village */
+#deal { inset: auto; left: 50%; top: calc(66px + env(safe-area-inset-top)); transform: translateX(-50%); margin: 0; width: min(420px, calc(100% - 28px)); padding: 10px 16px 12px; gap: 6px; border-radius: 18px; color: var(--ink); text-align: center; box-shadow: 0 0 0 3px var(--ink); font-size: 15px; line-height: 1.35; }
+#deal b { font: 400 20px var(--show); } #deal button { justify-self: center; }
+.paused #deal { visibility: hidden; }
+@media (orientation: landscape) and (max-height: 460px) { #deal { top: 8px; left: calc(12px + env(safe-area-inset-left)); transform: none; width: min(330px, 46%); padding: 8px 12px; font-size: 14px; } #deal b { font-size: 17px; } #deal button { font-size: 15px; padding: 6px 12px; } }
+
 /* Saved game */
 #saves { background: #8fd2ff; }
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 34px 48px; padding: 20px max(16px, calc(50% - 500px)); }
@@ -190,3 +225,8 @@ input:focus-visible { outline: 4px solid var(--gold); }
 #codeMsg:empty, #loadMsg:empty { display: none; }
 .cols .sub { background: #fff; }
 @media (prefers-reduced-motion: reduce) { #banner { transition: none; } }
+.calm #hearts, .calm .tools { visibility: hidden; }
+.touch .keysOnly { display: none; }
+.small { font-size: 14px; opacity: .8; }
+#pause .mute { grid-column: 1/-1; }
+@media (max-width: 400px) { #hud #pause { gap: 7px; padding: 12px 18px; } #pause button { font-size: 16px; min-height: 44px; } }

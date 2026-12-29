@@ -1,5 +1,5 @@
 "use strict";
-// Blue World: life in all 200 levels. Trapdoors with cellars, secret passages, animals,
+// Blue World: life in all levels. Trapdoors with cellars, secret passages, animals,
 // fairies, odd people who talk, thieves and ambushes. addLife(L, n) puts them on top of a
 // finished level with dice of their own, so the ground of every level stays as it is.
 
@@ -69,8 +69,8 @@ const PIG_TEXT = ["Lars vor!", "Heute frei", "Grüße an Mama", "Bitte lächeln"
 
 // Placing --------------------------------------------------------------------------------
 
-function addLife(L, n) {
-	const rnd = rng(n * 9973 + 71), int = (a, b) => a + Math.floor(rnd() * (b - a + 1)), pick = (l) => l[int(0, l.length - 1)];
+function addLife(L, n, seed) {
+	const rnd = rng(seed ? seed + 71 : n * 9973 + 71), int = (a, b) => a + Math.floor(rnd() * (b - a + 1)), pick = (l) => l[int(0, l.length - 1)];
 	const g = L.g, w = L.w, day = (n - 1) % 10, two = n > 100, end = Math.floor(L.arena.x0 / T) - 5;
 	const F = (L.life = { folk: [], pets: [], fairies: [], lids: [], doors: [], runners: [], ambush: [], pig: null });
 	L.rooms = [];
@@ -83,8 +83,8 @@ function addLife(L, n) {
 	for (let c = 11; c < end; c++) {
 		const x = (c + 0.5) * T;
 		if (g[c] === PIT || [-2, -1, 1, 2].some((k) => g[c + k] !== g[c])) continue;
-		if (near(L.flags, x, 2.5) || near(L.springs, x, 3) || near(L.spikes, x, 2.5) || near(L.geysers, x, 2) || near(L.crates, x, 1.5) || near(L.chests, x, 2) || near(L.stamps, x, 2) || near(L.axes, x, 2.5) || near(L.bars, x, 4) || near(L.doors, x, 3) || near(L.items, x, 1.5)) continue;
-		if (zone(L.rain, x) || zone(L.rolls, x) || zone(L.halls, x, 1) || L.darts.some((d) => x < d.x + T && x > d.x - 15 * T)) continue;
+		if (near(L.flags, x, 2.5) || near(L.springs, x, 3) || near(L.spikes, x, 2.5) || near(L.geysers, x, 2) || near(L.crates, x, 1.5) || near(L.chests, x, 2) || near(L.stamps, x, 2) || near(L.axes, x, 2.5) || near(L.bars, x, 4) || near(L.doors, x, 3) || near(L.items, x, 1.5) || near(L.fences, x, 2) || near(L.ports, x, 2)) continue;
+		if (zone(L.rain, x) || zone(L.rolls, x) || zone(L.halls, x, 1) || zone(L.belts, x, 3) || zone(L.beams, x, 1) || L.darts.some((d) => x < d.x + T && x > d.x - 15 * T)) continue;
 		free.push(c);
 	}
 	const inside = (c) => !!(L.wall && L.wall[c]);
@@ -94,10 +94,11 @@ function addLife(L, n) {
 		const c = pick(ok); used.push([c, gap]); return c;
 	};
 	const spot = (c) => ({ x: (c + 0.5) * T, y: g[c] * T });
-	const calmTypes = L.enemies.map((e) => e.type).filter((k) => ["glut", "frog", "spit", "rock", "imp", "shield", "lancer", "mage", "beetle", "golem"].includes(k));
+	const calmTypes = L.enemies.map((e) => e.type).filter((k) => ["glut", "frog", "spit", "rock", "imp", "shield", "lancer", "mage", "beetle", "golem", "robo", "wheel", "bandit", "blob"].includes(k));
 
 	// A room of its own, far to the right of the level. back: where one comes out again.
 	const room = (kind, back) => {
+		if (MINI[kind]) return miniRoom(L, kind, back);
 		const pad = (k) => { for (let i = 0; i < k; i++) { g.push(0); if (L.roof) { L.roof.push(0); L.wall.push(0); } } };
 		pad(30);
 		const a = g.length, k = kind === "foes" ? 22 : kind === "treasure" ? 16 : 18;
@@ -123,7 +124,7 @@ function addLife(L, n) {
 	// one secret passage in every level with room for it
 	if (n > 2) {
 		const c = place(4, (k) => k > 16);
-		if (c > 0) F.doors.push({ ...spot(c), in: inside(c), st: 0, t: rnd() * 3, room: room(["treasure", "party", "grotto", "mole", "bath", "treasure", "hens"][(n * 3 + w) % 7], spot(c)) });
+		if (c > 0) F.doors.push({ ...spot(c), in: inside(c), st: 0, t: rnd() * 3, room: room(["treasure", "dance", "grotto", "mole", "race", "treasure", "catch"][(n * 3 + w) % 7], spot(c)) });
 	}
 	// people
 	const dim = two && w !== 10 || w === 7 || w === 9, who = Object.keys(FOLK).filter((k) => !(FOLK[k].from > n));
@@ -215,11 +216,13 @@ function stepLife(dt) {
 	if (R) {
 		if (R.host) {
 			const h = R.host; h.t += dt; if (h.awake > 0) h.awake -= dt;
-			if (!R.told && Math.abs(p.x - h.x) < 130) { R.told = true; mood(h, call(R.kind === "bath" ? "bath" : "bed"), 3); }
+			if (!R.told && Math.abs(p.x - h.x) < 130) { R.told = true; meet("x:" + R.kind); mood(h, call(R.kind === "bath" ? "bath" : "bed"), 3); }
 			if (h.sayT > 0) h.sayT -= dt;
 		}
 		if (R.kind === "party" && !R.told) { R.told = true; sfx.win(); }
-		if (Math.abs(p.x - R.exit) < 16 && p.ground) {
+		if (R.game) stepMini(R, dt);
+		if (p.x > R.exit - 16 && p.ground) { // also when he has jumped past it
+			G.hush = false; if (R.out) { R.out(); return; }
 			if (R.kind === "sleeper" && !R.woke && !R.paid) { R.paid = true; G.bonusSpill = 12; }
 			goTo(R.back.x, R.back.y, null, false); return;
 		}
@@ -237,7 +240,7 @@ function stepLife(dt) {
 		if (q.sayT > 0) q.sayT -= dt;
 		if (Math.abs(dx) < 300) q.dir = Math.sign(dx) || 1;
 		if (close && !q.near) {
-			const f = FOLK[q.who]; q.near = true; q.line++;
+			const f = FOLK[q.who]; q.near = true; q.line++; meet("k:" + q.who); if (!q.met) { q.met = true; tally("talk"); }
 			mood(q, (q.party && !q.gave ? f.lines[5] : vary(q.who, f.lines)).replace("{n}", G.n).replace("{welt}", WORLDS[G.L.w].name).replace("{boss}", WORLDS[G.L.w].boss).replace("{waffe}", WEAPONS[save.eq].name), 5.5); sfx.talk();
 			if (!q.gave) {
 				q.gave = true;
@@ -252,10 +255,11 @@ function stepLife(dt) {
 	for (const r of F.runners) stepRunner(r, dt);
 	F.runners = F.runners.filter((r) => r.st < 3);
 	for (const a of F.ambush) if (!a.done && !R && Math.abs(p.x - a.x) < 30 && Math.abs(p.y - a.y) < 70) { a.done = true; ambush(a); }
-	if (F.pig) { const q = F.pig; if (q.t < 0) { if (p.x > q.at && !R) { q.t = 0; sfx.oink(); } } else q.t += dt; }
+	if (F.pig) { const q = F.pig; if (q.t < 0) { if (p.x > q.at && !R) { q.t = 0; sfx.oink(); meet("x:pig"); } } else q.t += dt; }
 }
 
 function fairyGift(kind, x, y) {
+	meet("f:" + kind); tally("fairy");
 	const p = G.p; sfx.fairy(); puff(x, y, FAIRIES[kind][0], 18, 150);
 	if (kind === "heal") p.hp = Math.min(maxHp(), p.hp + 4);
 	else if (kind === "luck") spill(p.x, p.y - 40, 9);
@@ -278,9 +282,9 @@ function henRain(m) {
 // The boss guards rooms where nobody may be too loud, chickens have a long memory.
 function hitLife(r, hits) {
 	const F = G.L.life; if (!F) return;
-	for (const d of F.doors) if (d.st === 0 && hitBox(r, { x: d.x, y: d.y, w: 34, h: 40 })) { d.st = 1; sfx.chest(); banner(call("secret")); puff(d.x, d.y - 18, d.in ? "#b9b4c8" : "#4fc47a", 22, 190); spill(d.x, d.y - 10, 3); if (save.found) save.found[G.n] = 1; G.found = true; }
+	for (const d of F.doors) if (d.st === 0 && hitBox(r, { x: d.x, y: d.y, w: 34, h: 40 })) { d.st = 1; sfx.chest(); banner(call("secret")); puff(d.x, d.y - 18, d.in ? "#b9b4c8" : "#4fc47a", 22, 190); spill(d.x, d.y - 10, 3); if (!G.job) save.found[G.n] = 1; G.found = true; tally("secret"); }
 	for (const a of F.pets) if (!hits.has(a) && hitBox(r, { x: a.x, y: a.y, w: 26, h: 24 })) {
-		hits.add(a); a.vy = -260; a.drop = true; a.scare = 1.6; a.dir = Math.sign(a.x - G.p.x) || 1; mood(a, a.kind === "hen" ? "GACK!" : vary(a.kind, PET_TALK[a.kind]), 1.2); puff(a.x, a.y - 14, "#fff", 6);
+		hits.add(a); a.vy = -260; a.drop = true; a.scare = 1.6; a.dir = Math.sign(a.x - G.p.x) || 1; mood(a, a.kind === "hen" ? "GACK!" : a.kind === "bly" ? vary("ouch", OUCH) : vary(a.kind, PET_TALK[a.kind]), 1.2); puff(a.x, a.y - 14, "#fff", 6);
 		if (a.kind === "hen") { sfx.cluck(); if ((G.henHits = (G.henHits || 0) + 1) === 5) { banner("Die Rache der Hühner"); henRain(14); spill(G.p.x, G.p.y - 60, 10); } } else sfx.boing();
 	}
 	for (const q of F.folk) if (!hits.has(q) && hitBox(r, { x: q.x, y: q.y, w: 26, h: 44 })) { hits.add(q); q.ouch = (q.ouch || 0) + 1; mood(q, vary("ouch", OUCH), 3); sfx.boing(); q.shake = 0.3; }
@@ -304,17 +308,17 @@ function popCrate(c) {
 	if (!c.pop) return;
 	if (c.pop === "hens") { for (const d of [1, -1]) G.L.life.pets.push({ kind: "hen", x: c.x, y: c.y - 10, x0: c.x, dir: d, vy: -300, drop: true, scare: 2 }); sfx.cluck(); say(c.x, c.y - 44, "Gack?!", "#fff"); }
 	else if (c.pop === "fairy") G.L.life.fairies.push({ x: c.x + 50, y: c.y - 74, kind: ["heal", "luck", "guard"][G.n % 3] });
-	else { sfx.boing(); G.L.life.clowns = [...(G.L.life.clowns || []), { x: c.x, y: c.y, t: 0 }]; say(c.x, c.y - 90, "Überraschung!", "#ffe45c"); spill(c.x, c.y - 20, 5); }
+	else { sfx.boing(); meet("x:clown"); G.L.life.clowns = [...(G.L.life.clowns || []), { x: c.x, y: c.y, t: 0 }]; say(c.x, c.y - 90, "Überraschung!", "#ffe45c"); spill(c.x, c.y - 20, 5); }
 }
 
 function stepPet(a, dt) {
 	const p = G.p, dx = p.x - a.x, d = Math.abs(dx);
 	if (d > 700) return;
 	a.t = (a.t || (a.x % 7)) + dt; if (a.sayT > 0) a.sayT -= dt; if (a.scare > 0) a.scare -= dt; if (a.life) a.life -= dt;
-	const close = d < 78 && Math.abs(p.y - a.y) < 60 && !a.drop;
+	const close = d < (a.kind === "bly" ? 46 : 78) && Math.abs(p.y - a.y) < 60 && !a.drop;
 	const floor = softY(a.x, a.y);
 	if (a.drop) { a.vy += 1000 * dt; a.y += a.vy * dt; if (a.y >= floor && a.vy > 0) { a.y = floor; a.vy = 0; a.drop = false; } }
-	if (close && !a.met) { a.met = true; if (G.t > (G.petT || 0)) { G.petT = G.t + 0.4; mood(a, vary(a.kind, PET_TALK[a.kind]), 1.7); } if (a.kind === "hen") sfx.cluck(); else if (a.kind === "duck") sfx.quack(); else sfx.pet(); if (!a.life && !G.room && Math.floor(a.x0) % 2) spill(a.x, a.y - 8, 1); } else if (d > 260) a.met = a.met && a.kind === "duck";
+	if (close && !a.met) { a.met = true; meet("p:" + a.kind); tally("pet"); if (G.t > (G.petT || 0)) { G.petT = G.t + 0.4; if (a.kind === "bly") { mood(a, vary("chat", CHAT), 4); sfx.talk(); } else mood(a, vary(a.kind, PET_TALK[a.kind]), 1.7); } if (a.kind === "hen") sfx.cluck(); else if (a.kind === "duck") sfx.quack(); else if (a.kind !== "bly") sfx.pet(); if (!a.life && !G.job && !G.room && Math.floor(a.x0) % 2) spill(a.x, a.y - 8, 1); } else if (d > 260) a.met = a.met && a.kind === "duck";
 	// ducks and cats come along for a while
 	if (a.follow > 0) { a.follow -= dt; const q = G.trail[Math.min(G.trail.length - 1, 9 + (a.slot || 0) * 14)]; if (q) { a.run = Math.abs(q[0] - a.x) > 1; if (a.run) a.dir = Math.sign(q[0] - a.x); a.x += clamp(q[0] - a.x, -420 * dt, 420 * dt); a.y += clamp(q[1] - a.y, -520 * dt, 520 * dt); } if (a.follow <= 0) { a.x0 = a.x; a.y = softY(a.x, a.y); a.met = true; } return; }
 	if (close && (a.kind === "duck" || a.kind === "cat") && !a.been && !G.room) { a.been = true; a.follow = 16; a.slot = G.slot = ((G.slot || 0) + 1) % 3; return; }
@@ -341,8 +345,8 @@ function stepRunner(a, dt) {
 		a.dir = Math.sign(dx) || 1;
 		if (a.kind === "thief" && Math.abs(dx) < 210 && Math.abs(p.y - a.y) < 80) { const nx = a.x + a.dir * 120 * dt; if (groundRow(nx) * T === a.y) a.x = nx; a.run = true; }
 		if (Math.abs(dx) < (a.kind === "thief" ? 24 : 170) && Math.abs(p.y - a.y) < 60) {
-			a.st = 1; a.t = 0; a.dir = 1;
-			if (a.kind === "thief") { a.loot = Math.min(save.coins, 6 * Math.round(coinValue(G.L.w))); save.coins -= a.loot; mood(a, call("thief"), 2); sfx.steal(); if (a.loot) say(p.x, p.y - 56, "-" + a.loot, "#ff8a8a"); } else { mood(a, call("gold"), 2); sfx.fairy(); }
+			a.st = 1; a.t = 0; a.dir = 1; meet("x:" + a.kind);
+			if (a.kind === "thief") { a.loot = G.job ? 0 : Math.min(save.coins, 6 * Math.round(coinValue(G.L.w))); save.coins -= a.loot; mood(a, call("thief"), 2); sfx.steal(); if (a.loot) say(p.x, p.y - 56, "-" + a.loot, "#ff8a8a"); } else { mood(a, call("gold"), 2); sfx.fairy(); }
 		}
 		return;
 	}
@@ -354,7 +358,7 @@ function stepRunner(a, dt) {
 	else if (a.t > 13 || a.x > G.L.arena.x0 - 60 || far < -700) { a.st = 3; puff(a.x, a.y - 10, "#c9b48a", 16); }
 }
 function caught(a) {
-	a.st = 3; sfx.chest(); puff(a.x, a.y - 14, a.kind === "thief" ? "#9aa3b8" : "#ffe45c", 20, 200);
+	a.st = 3; tally(a.kind); sfx.chest(); puff(a.x, a.y - 14, a.kind === "thief" ? "#9aa3b8" : "#ffe45c", 20, 200);
 	if (a.kind === "thief") { save.coins += a.loot; spill(a.x, a.y - 14, 10); say(a.x, a.y - 50, call("got"), "#8ff0ff"); } else { spill(a.x, a.y - 14, 12); say(a.x, a.y - 50, call("goldGot"), "#ffe45c"); }
 }
 
@@ -375,6 +379,7 @@ const PET_ART = {
 	pig(c, a, t, s) { const q = a.squash > 0 ? 0.7 : 1; c.save(); c.scale(1 / q, q); feet(c, [-9, -5, 6, 10], -7, "#ff9ec2", s); c.beginPath(); c.arc(-17, -16, 3.4, 0, 5); line(c, "#e8709a", 2); oval(c, -1, -14, 15, 10.5, "#ffb3cd"); line(c, INK, 1.7); path(c, [6, -22, 8, -30, 14, -24]); c.fillStyle = "#ff8fb4"; c.fill(); line(c, INK, 1.3); oval(c, 12, -17, 8.5, 8, "#ffb3cd"); line(c, INK, 1.5); oval(c, 18.5, -15, 4, 4.6, "#ff8fb4"); line(c, INK, 1.3); dot(c, 17.6, -15, 0.9); dot(c, 20, -15, 0.9); dot(c, 12, -20); c.restore(); },
 	owl(c, a, t) { path(c, [-14, -0.5, 14, -0.5], false); line(c, "#8f5a2a", 4); oval(c, 0, -14, 11, 13, "#a9784a"); line(c, INK, 1.6); oval(c, 0, -9, 7, 8, "#e8cfa6"); c.save(); c.translate(0, -21); c.rotate(a.hide ? Math.sin(t * 3) * 0.5 : 0); path(c, [-10, -3, -9, -11, -3, -7, 3, -7, 9, -11, 10, -3]); c.fillStyle = "#a9784a"; c.fill(); line(c, INK, 1.4); for (const k of [-1, 1]) { oval(c, k * 4.6, 0, 5, 5.4, "#fff"); line(c, INK, 1.3); if (Math.sin(t * 1.3) > 0.96) { path(c, [k * 4.6 - 4, 0, k * 4.6 + 4, 0], false); line(c, INK, 2); } else dot(c, k * 4.6, 0, 2.4); } path(c, [-2, 2, 2, 2, 0, 6]); c.fillStyle = "#ffa53a"; c.fill(); line(c, INK, 1); c.restore(); },
 	squirrel(c, a, t, s) { c.beginPath(); c.moveTo(-6, -3); c.quadraticCurveTo(-24, -6, -18, -24); c.quadraticCurveTo(-14, -34, -5, -28); c.quadraticCurveTo(-10, -20, -4, -10); c.closePath(); c.fillStyle = "#d9692a"; c.fill(); line(c, INK, 1.5); feet(c, [-2, 5], -5, "#b9521a", s); oval(c, 1, -10, 7, 8.5, "#e87a3a"); line(c, INK, 1.5); oval(c, 3.5, -8, 4, 6, "#ffe0bd"); path(c, [2, -22, 4, -30, 8, -23]); c.fillStyle = "#e87a3a"; c.fill(); line(c, INK, 1.2); oval(c, 6.5, -20, 6.5, 5.6, "#e87a3a"); line(c, INK, 1.5); dot(c, 8, -21.5); dot(c, 13, -19.5, 1.2); oval(c, 9, -11, 3, 3.6, "#8f5a2a"); line(c, INK, 1); },
+	bly(c, a, t, s) { c.save(); c.translate(0, a.run ? -Math.abs(s) * 7 : 0); c.scale(a.size || 1, a.size || 1); drawBly(c, t, a.col, 1); c.restore(); },
 	turtle(c, a, t, s) { if (!a.hide) { feet(c, [-8, 7], -4, "#7ad08a", s); oval(c, 15, -12, 5.6, 5, "#7ad08a"); line(c, INK, 1.4); dot(c, 17, -13.4); c.beginPath(); c.arc(16, -10.5, 2.4, 0.3, 2.2); line(c, INK, 1.1); } c.beginPath(); c.moveTo(-14, -3); c.quadraticCurveTo(-13, -22, 0, -22); c.quadraticCurveTo(13, -22, 14, -3); c.closePath(); c.fillStyle = "#3f9e6a"; c.fill(); line(c, INK, 1.7); for (const [x, y] of [[-6, -9], [5, -9], [0, -16]]) { oval(c, x, y, 3.8, 3.2, "#6fd09a"); line(c, "#23694a", 1.1); } box(c, -15, -4.5, 30, 4.5, 2, "#e8d29a"); line(c, INK, 1.3); if (a.hide) for (const x of [6, 10]) oval(c, x, -7, 1.4, 1.8, "#fff"); },
 };
 function drawPet(c, a, t) { PET_ART[a.kind](c, a, t, a.run || a.drop ? Math.sin(t * 18) : 0); }
@@ -434,14 +439,15 @@ function bubble(c, x, y, s, X, name = "") {
 
 // The back wall of a room, painted before the ground.
 function drawRoomBack(c, t) {
-	const R = G.room, th = WORLDS[G.L.w], col = { party: ["#4a2a8a", "#2a1a5a"], grotto: ["#2a6a9a", "#1a3a6a"], bath: ["#8fd8e8", "#5fb0cc"], hens: ["#c98a4b", "#8f5a2a"], sleeper: ["#2a2f5e", "#1a1c40"], treasure: ["#6a4a7a", "#3a2a52"], mole: ["#7a5a3e", "#4a3424"], foes: ["#5e2a3a", "#331626"] }[R.kind];
+	const R = G.room, th = WORLDS[G.L.w], col = { party: ["#4a2a8a", "#2a1a5a"], grotto: ["#2a6a9a", "#1a3a6a"], bath: ["#8fd8e8", "#5fb0cc"], hens: ["#c98a4b", "#8f5a2a"], sleeper: ["#2a2f5e", "#1a1c40"], treasure: ["#6a4a7a", "#3a2a52"], mole: ["#7a5a3e", "#4a3424"], foes: ["#5e2a3a", "#331626"], catch: ["#c98a4b", "#8f5a2a"], dance: ["#4a2a8a", "#2a1a5a"], race: ["#8fd6f5", "#3f94dc"] }[R.kind];
 	const g = c.createLinearGradient(0, R.top, 0, R.y); g.addColorStop(0, col[1]); g.addColorStop(1, col[0]); c.fillStyle = g; c.fillRect(R.x0, R.top, R.x1 - R.x0, R.y - R.top + 8);
 	c.save(); c.beginPath(); c.rect(R.x0, R.top, R.x1 - R.x0, R.y - R.top + 8); c.clip();
 	const w = R.x1 - R.x0, mid = R.x0 + w / 2;
 	if (R.kind === "bath") for (let x = R.x0; x < R.x1; x += 32) for (let y = R.y - 96; y < R.y; y += 32) { box(c, x + 1, y + 1, 30, 30, 3, (x / 32 + y / 32) % 2 ? "#e8fbff" : "#c4eef6"); }
-	else if (R.kind === "hens") { for (let y = R.top; y < R.y; y += 26) { path(c, [R.x0, y, R.x1, y], false); line(c, "rgba(60,30,10,.4)", 2); } for (let i = 0; i < 4; i++) { const x = R.x0 + 90 + i * 118; box(c, x - 34, R.y - 142, 68, 34, 5, "#6b3f1f"); line(c, INK, 1.8); for (let j = -3; j < 4; j++) { path(c, [x + j * 8, R.y - 110, x + j * 9, R.y - 122], false); line(c, "#ffd76a", 4); } oval(c, x - 6, R.y - 122, 7, 9, "#fff"); line(c, INK, 1.2); oval(c, x + 8, R.y - 121, 7, 9, "#fff3d6"); line(c, INK, 1.2); } }
+	else if (R.kind === "hens" || R.kind === "catch") { for (let y = R.top; y < R.y; y += 26) { path(c, [R.x0, y, R.x1, y], false); line(c, "rgba(60,30,10,.4)", 2); } for (let i = 0; i < 4; i++) { const x = R.x0 + 90 + i * 118; box(c, x - 34, R.y - 142, 68, 34, 5, "#6b3f1f"); line(c, INK, 1.8); for (let j = -3; j < 4; j++) { path(c, [x + j * 8, R.y - 110, x + j * 9, R.y - 122], false); line(c, "#ffd76a", 4); } oval(c, x - 6, R.y - 122, 7, 9, "#fff"); line(c, INK, 1.2); oval(c, x + 8, R.y - 121, 7, 9, "#fff3d6"); line(c, INK, 1.2); } }
 	else for (let i = 0; i < 26; i++) { const x = R.x0 + ((i * 97) % w), y = R.top + ((i * 61) % (R.y - R.top)); oval(c, x, y, 10 + (i % 4) * 4, 6 + (i % 3) * 3, "rgba(255,255,255,.05)"); }
-	if (R.kind === "party") {
+	if (R.kind === "race") for (let i = 0; i < 24; i++) { const x = R.x0 + 60 + i * 98; at(c, x, R.y - 6 - (i % 2) * 14, () => { drawBly(c, t * 1.4 + i, ["#2d9bff", "#ff9ec2", "#28c3f0", "#8fd36a"][i % 4], 1); }, i % 2 ? 1 : -1, 0.6); path(c, [x - 49, R.top + 8, x, R.top + 26, x + 49, R.top + 8], false); line(c, "#fff", 2); for (let k = 0; k < 4; k++) { path(c, [x - 38 + k * 22, R.top + 14, x - 24 + k * 22, R.top + 16, x - 31 + k * 22, R.top + 32]); c.fillStyle = ["#ff7aa8", "#ffe45c", "#5fd36a", "#ff8a2a"][k]; c.fill(); } }
+	if (R.kind === "party" || R.kind === "dance") {
 		for (let i = 0; i < 7; i++) { const a = t * 0.7 + i * 0.9, x = mid + Math.sin(a) * w * 0.6; path(c, [mid - 4, R.top + 44, x - 40, R.y + 8, x + 40, R.y + 8, mid + 4, R.top + 44]); c.fillStyle = `hsla(${i * 51},95%,70%,.2)`; c.fill(); }
 		path(c, [mid, R.top, mid, R.top + 26], false); line(c, "#fff", 2); oval(c, mid, R.top + 42, 17, 17, "#dfe8ff"); line(c, INK, 1.8); for (let i = 0; i < 9; i++) box(c, mid - 13 + (i % 3) * 9, R.top + 30 + Math.floor(i / 3) * 9, 7, 7, 1, `hsl(${(i * 70 + t * 200) % 360},85%,75%)`);
 		for (let i = 0; i < 6; i++) { const x = R.x0 + 120 + i * 62; if (Math.abs(i - 4) < 0.5) continue; at(c, x, R.y - Math.abs(Math.sin(t * 6 + i)) * 18, () => { c.rotate(Math.sin(t * 6 + i) * 0.18); drawBly(c, t + i, ["#2d9bff", "#4a7dff", "#28c3f0", "#6f8bff"][i % 4], 1); path(c, [-7, -28, 0, -44, 7, -28]); c.fillStyle = `hsl(${i * 60},90%,62%)`; c.fill(); line(c, INK, 1.2); }, 1, 1.05); }
@@ -459,13 +465,14 @@ function drawRoomFront(c, t, X, Y) {
 	c.save(); c.beginPath(); c.rect(X - 30, Y - 30, VW + 60, VH + 60); c.rect(R.x0 - 1, R.top - 1, R.x1 - R.x0 + 2, R.y - R.top + 8); c.clip("evenodd");
 	for (let i = 0; i < 46; i++) { const x = R.x0 - 260 + ((i * 173) % (R.x1 - R.x0 + 520)), y = R.top - 150 + ((i * 97) % 640); oval(c, x, y, 9 + (i % 4) * 4, 6 + (i % 3) * 2, "rgba(255,255,255,.07)"); }
 	c.restore();
-	c.beginPath(); c.rect(R.x0, R.top, R.x1 - R.x0, R.y - R.top + 4); line(c, INK, 4); cap(c, R.x0, R.y, R.x1 - R.x0, th);
+	c.beginPath(); c.rect(R.x0, R.top, R.x1 - R.x0, R.y - R.top + 4); line(c, INK, 4); if (R.kind !== "race") cap(c, R.x0, R.y, R.x1 - R.x0, th);
 	// the way out: a ladder in a beam of light
 	const x = R.exit, g = c.createLinearGradient(0, R.top, 0, R.y); g.addColorStop(0, "rgba(255,255,220,.8)"); g.addColorStop(1, "rgba(255,255,220,.05)"); path(c, [x - 12, R.top, x + 12, R.top, x + 27, R.y, x - 27, R.y]); c.fillStyle = g; c.fill();
 	for (const k of [-10, 10]) { path(c, [x + k, R.top, x + k, R.y], false); line(c, INK, 6); path(c, [x + k, R.top, x + k, R.y], false); line(c, "#d59a5b", 3.4); }
 	for (let y = R.y - 14; y > R.top + 6; y -= 22) { path(c, [x - 10, y, x + 10, y], false); line(c, INK, 5.4); path(c, [x - 10, y, x + 10, y], false); line(c, "#f0c088", 3); }
 	path(c, [x - 6, R.y - 58 + Math.sin(t * 5) * 4, x, R.y - 70 + Math.sin(t * 5) * 4, x + 6, R.y - 58 + Math.sin(t * 5) * 4]); c.fillStyle = "#5fd36a"; c.fill(); line(c, INK, 1.6);
 	if (R.host) drawHost(c, R, t);
+	if (R.game) drawMini(c, R, t, X, Y);
 }
 function drawHost(c, R, t) {
 	const h = R.host, up = h.awake > 0;
@@ -514,7 +521,9 @@ function drawTalk(c, t, X, seen) {
 	for (const q of F.folk) if (seen(q.x) && q.sayT > 0) bubble(c, q.x, q.y - (q.who === "detlef" || q.who === "fredi" || q.who === "zausel" ? 72 : 52), q.say, X, FOLK[q.who].name);
 	const h = G.room && G.room.host; if (h && h.sayT > 0) bubble(c, h.x, h.y - 84, h.say, X);
 	c.textAlign = "center"; c.font = "15px 'Titan One', 'Arial Black', sans-serif"; c.lineJoin = "round";
-	for (const a of [...F.pets, ...F.runners]) if (a.sayT > 0 && seen(a.x)) { c.globalAlpha = Math.min(1, a.sayT * 3); c.strokeStyle = INK; c.lineWidth = 4; c.strokeText(a.say, a.x, a.y - 44); c.fillStyle = "#fff"; c.fillText(a.say, a.x, a.y - 44); c.globalAlpha = 1; }
+	for (const a of F.pets) if (a.kind === "bly" && a.sayT > 0 && seen(a.x)) bubble(c, a.x, a.y - 44, a.say, X, a.name);
+	c.textAlign = "center"; c.font = "15px 'Titan One', 'Arial Black', sans-serif"; c.lineJoin = "round";
+	for (const a of [...F.pets, ...F.runners]) if (a.sayT > 0 && a.kind !== "bly" && seen(a.x)) { c.globalAlpha = Math.min(1, a.sayT * 3); c.strokeStyle = INK; c.lineWidth = 4; c.strokeText(a.say, a.x, a.y - 44); c.fillStyle = "#fff"; c.fillText(a.say, a.x, a.y - 44); c.globalAlpha = 1; }
 }
 // A night walk: moon, stars and fireflies shine through the dark.
 function drawNightSky(c, X, Y) {

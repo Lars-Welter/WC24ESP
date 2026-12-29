@@ -11,7 +11,8 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 // Saved game ----------------------------------------------------------------
 
 const KEY = "blue-world-save", OLD_KEY = "blue-world-previous";
-const FRESH = { v: 1, ts: 0, era: 0, top: 1, won: false, stars: {}, coins: 0, own: [0], eq: 0, hearts: 0, armor: 0, magnet: false, pot: 0, sound: true, won2: false, clothes: [0], wear: 0, mounts: [], mount: 0, found: {} };
+const FRESH = { v: 1, ts: 0, era: 0, top: 1, won: false, stars: {}, coins: 0, own: [0], eq: 0, hearts: 0, armor: 0, magnet: false, pot: 0, sound: true, won2: false, clothes: [0], wear: 0, mounts: [], mount: 0, found: {},
+	won3: false, mode: 1, hero: {}, met: {}, built: [], task: { k: 0, n: 0 }, crop: 0, well: 0, mini: { catch: 0, dance: 0, race: 0 }, day: { d: 0, t: 0, k: 0 }, duo: 0 };
 
 const maxPot = (s) => MAX_POTIONS + (s.won ? 2 : 0);
 function cleanSave(o) {
@@ -21,7 +22,8 @@ function cleanSave(o) {
 	s.era = num(o.era, 0, 9e15);
 	s.won = o.won === true;
 	s.won2 = s.won && o.won2 === true;
-	s.top = s.won ? num(o.top, 101, LEVELS) : num(o.top, 1, 100); // part 2 opens after level 100
+	s.won3 = s.won2 && o.won3 === true;
+	s.top = s.won2 ? num(o.top, 201, LEVELS) : s.won ? num(o.top, 101, 200) : num(o.top, 1, 100); // a part opens when the one before is won
 	for (let n = 1; n <= LEVELS; n++) if (o.stars && o.stars[n]) s.stars[n] = num(o.stars[n], 1, 3);
 	s.coins = num(o.coins, 0, 9999999);
 	s.own = [0];
@@ -37,13 +39,20 @@ function cleanSave(o) {
 	s.mount = s.mounts.includes(o.mount) ? o.mount : 0;
 	s.sound = o.sound !== false;
 	for (let n = 1; n <= LEVELS; n++) if (o.found && o.found[n]) s.found[n] = 1; // secret passages
+	s.mode = o.mode === undefined ? 1 : num(o.mode, 0, 2);
+	for (let n = 1; n <= LEVELS; n++) if (o.hero && o.hero[n]) s.hero[n] = 1; // won the heroic way
+	if (o.met && typeof o.met === "object") for (const k in o.met) if (/^([a-z]:[a-z0-9]{1,12}|set\d)$/.test(k)) s.met[k] = 1;
+	oldBosses(s);
+	if (Array.isArray(o.built)) s.built = HOUSES.map((h) => h.id).filter((k) => o.built.includes(k));
+	for (const k of ["task", "mini", "day"]) if (o[k] && typeof o[k] === "object") for (const i in s[k]) s[k][i] = num(o[k][i], 0, 99999999);
+	s.crop = num(o.crop, 0, 99999); s.well = num(o.well, 0, 99999999); s.duo = num(o.duo, 0, 2);
 	return s;
 }
 const starSum = (s = save) => Object.values(s.stars).reduce((a, b) => a + b, 0);
 // Which of two saves is kept: a later deliberate choice (era: code loaded, old save fetched
 // back, save deleted) wins, then the one that got further, and only then the newer one.
 function better(a, b) {
-	for (const d of [a.era - b.era, a.won2 - b.won2, a.won - b.won, a.top - b.top, starSum(a) - starSum(b)]) if (d) return d > 0;
+	for (const d of [a.era - b.era, a.won3 - b.won3, a.won2 - b.won2, a.won - b.won, a.top - b.top, starSum(a) - starSum(b)]) if (d) return d > 0;
 	return a.ts > b.ts;
 }
 const readLocal = (key) => { try { const t = localStorage.getItem(key); return t ? cleanSave(JSON.parse(t)) : null; } catch { return null; } };
@@ -51,15 +60,23 @@ const writeLocal = (key, s) => { try { localStorage.setItem(key, JSON.stringify(
 let save = readLocal(KEY) || cleanSave(null), localOk = true;
 let cloudDoc = null, cloudBusy = false, cloudAgain = false, cloudOk = false;
 
+// In levels that people compare Lars gets the same things as everybody else. His own
+// ones wait here meanwhile, and only they are saved.
+let loan = null;
+function lend(kit) { giveBack(); loan = {}; for (const k in kit) loan[k] = save[k]; Object.assign(save, kit); }
+function giveBack() { if (loan) Object.assign(save, loan); loan = null; }
+const kept = () => (loan ? { ...save, ...loan } : save);
+
 function store() {
 	save.ts = Date.now();
 	const other = readLocal(KEY); // a second tab may have got further meanwhile
-	if (other && better(other, save)) save = other;
-	localOk = writeLocal(KEY, save);
+	if (!loan && other && better(other, save)) save = other;
+	localOk = writeLocal(KEY, kept());
 	pushCloud();
 }
 // Replaces the save on purpose and keeps the one before, so that this can be undone.
 function replaceSave(s) {
+	giveBack();
 	if (save.ts) writeLocal(OLD_KEY, save);
 	s.sound = save.sound; s.era = Math.max(Date.now(), save.era + 1);
 	save = s; store();
@@ -68,7 +85,7 @@ async function pushCloud() {
 	if (!cloudDoc) return;
 	if (cloudBusy) { cloudAgain = true; return; }
 	cloudBusy = true;
-	try { await cloudDoc.set({ json: JSON.stringify(save) }); cloudOk = true; } catch { cloudOk = false; /* the copy in this browser stays */ }
+	try { await cloudDoc.set({ json: JSON.stringify(kept()) }); cloudOk = true; } catch { cloudOk = false; /* the copy in this browser stays */ }
 	cloudBusy = false;
 	if (screen === "saves") savePlace();
 	if (cloudAgain) { cloudAgain = false; pushCloud(); }
@@ -86,8 +103,8 @@ async function joinCloud(bootTs) {
 		if (snap.exists) {
 			const other = cleanSave(JSON.parse(snap.data().json));
 			if (better(other, { ...save, ts: bootTs })) {
-				if (save.ts && better(save, { ...other, era: save.era })) writeLocal(OLD_KEY, save);
-				save = other; cloudOk = true;
+				if (save.ts && better(save, { ...other, era: save.era })) writeLocal(OLD_KEY, kept());
+				loan = null; save = other; cloudOk = true;
 				localOk = writeLocal(KEY, save);
 				if (screen !== "play") show(screen);
 				return;
@@ -102,34 +119,47 @@ async function joinCloud(bootTs) {
 // how many stars there are, not in which level. Letters that look like digits are left out.
 const SIGNS = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 const FIELDS = [7, 1, 24, 9, 4, 3, 2, 1, 2, 9]; // bits, 62 in all; 18 more bits check for typos
+const FIELDS3 = [9, 2, 24, 22, 5, 4, 3, 1, 3, 10, 10, 6, 4, 3, 12, 2]; // 120 bits and 20 for typos
 const FIELDS2 = [8, 1, 24, 18, 5, 4, 3, 1, 3, 10, 8, 4, 8, 3]; // 100 bits and 20 for typos
 const codeCheck = (v) => ((v * 0x9e3779b97f4a7c15n) & 0xffffffffffffffffn) >> 46n;
 const codeMask = (c) => ((c + 1n) * 0x2545f4914f6cdd1dn) & 0x3fffffffffffffffn;
 const packBits = (all, fields) => all.reduce((v, x, i) => (v << BigInt(fields[i])) | BigInt(x), 0n);
 function unpackBits(v, fields) { const f = []; for (let i = fields.length - 1; i >= 0; i--) { const b = BigInt(fields[i]); f[i] = Number(v & ((1n << b) - 1n)); v >>= b; } return f; }
 const check2 = (v) => (((v ^ (v >> 53n)) * 0x9e3779b97f4a7c15f39cc0605cedc835n) & ((1n << 128n) - 1n)) >> 108n;
+const mask3 = (c) => ((c + 1n) * 0x2545f4914f6cdd1d5851f42d4c957f2dn) & ((1n << 120n) - 1n);
 const mask2 = (c) => ((c + 1n) * 0x2545f4914f6cdd1d5851f42d4c957f2dn) & ((1n << 100n) - 1n);
 const bitsOf = (list) => list.reduce((a, i) => a | (1 << i), 0) >> 1;
 function toCode(s = save) {
+	const far = s.won2 || s.built.length || s.mode !== 1;
+	if (far) {
+		const v = packBits([s.top, s.won3 ? 3 : s.won2 ? 2 : s.won ? 1 : 0, s.coins, bitsOf(s.own), s.eq, s.hearts, s.armor, s.magnet ? 1 : 0, s.pot, starSum(s), bitsOf(s.clothes), bitsOf(s.mounts), s.wear, s.mount, HOUSES.reduce((a, h, i) => a | (s.built.includes(h.id) ? 1 << i : 0), 0), s.mode], FIELDS3), c = check2(v);
+		return spell(((v ^ mask3(c)) << 20n) | c, 28);
+	}
 	const two = s.won, own = bitsOf(s.own), base = [s.top, two ? (s.won2 ? 1 : 0) : 0, s.coins, own, s.eq, s.hearts, s.armor, s.magnet ? 1 : 0, s.pot, starSum(s)];
 	const v = two ? packBits([...base, bitsOf(s.clothes), bitsOf(s.mounts), s.wear, s.mount], FIELDS2) : packBits(base, FIELDS), c = two ? check2(v) : codeCheck(v);
-	let k = two ? ((v ^ mask2(c)) << 20n) | c : ((v ^ codeMask(c)) << 18n) | c, t = "";
-	for (let i = 0; i < (two ? 24 : 16); i++) { t = SIGNS[Number(k & 31n)] + t; k >>= 5n; }
-	return t.match(/.{4}/g).join("-");
+	return two ? spell(((v ^ mask2(c)) << 20n) | c, 24) : spell(((v ^ codeMask(c)) << 18n) | c, 16);
 }
+function spell(k, n) { let t = ""; for (let i = 0; i < n; i++) { t = SIGNS[Number(k & 31n)] + t; k >>= 5n; } return t.match(/.{4}/g).join("-"); }
+// A code knows only the sum of the stars; they are spread over the finished levels.
+function spread(sum, done) { const stars = {}; for (let n = 1; n <= done; n++) stars[n] = clamp(Math.floor(sum / done) + (n <= sum % done ? 1 : 0), 1, 3); return stars; }
 const ownList = (bits) => WEAPONS.map((_, i) => i).filter((i) => (bits >> i) & 1);
 function fromCode(text) {
 	const long = text.replace(/\s/g, "").match(/bw1(-[0-9a-z]{1,40}){11}/i);
 	if (long) return fromLongCode(long[0].toLowerCase());
 	const t = text.toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
-	if (!/^([0-9A-HJKMNP-TV-Z]{16}|[0-9A-HJKMNP-TV-Z]{24})$/.test(t)) return null;
+	if (!/^([0-9A-HJKMNP-TV-Z]{16}|[0-9A-HJKMNP-TV-Z]{24}|[0-9A-HJKMNP-TV-Z]{28})$/.test(t)) return null;
 	let k = 0n;
 	for (const c of t) k = (k << 5n) | BigInt(SIGNS.indexOf(c));
+	if (t.length === 28) {
+		const c = k & 0xfffffn, v = (k >> 20n) ^ mask3(c);
+		if (check2(v) !== c) return null;
+		const [top, end, coins, own, eq, hearts, armor, magnet, pot, sum, clothes, mounts, wear, mount, built, mode] = unpackBits(v, FIELDS3);
+		return cleanSave({ top, won: end > 0, won2: end > 1, won3: end > 2, coins, own: ownList(own << 1), eq, hearts, armor, magnet: magnet === 1, pot, stars: spread(sum, end > 2 ? LEVELS : top - 1), clothes: ownList(clothes << 1), mounts: ownList(mounts << 1), wear, mount, built: HOUSES.filter((h, i) => (built >> i) & 1).map((h) => h.id), mode });
+	}
 	const two = t.length === 24, c = two ? k & 0xfffffn : k & 0x3ffffn, v = two ? (k >> 20n) ^ mask2(c) : (k >> 18n) ^ codeMask(c);
 	if ((two ? check2(v) : codeCheck(v)) !== c) return null;
 	const [top, end, coins, own, eq, hearts, armor, magnet, pot, sum, clothes, mounts, wear, mount] = unpackBits(v, two ? FIELDS2 : FIELDS);
-	const won = two || end === 1, won2 = two && end === 1, done = won2 ? LEVELS : won && !two ? 100 : top - 1, stars = {};
-	for (let n = 1; n <= done; n++) stars[n] = clamp(Math.floor(sum / done) + (n <= sum % done ? 1 : 0), 1, 3);
+	const won = two || end === 1, won2 = two && end === 1, done = won2 ? 200 : won && !two ? 100 : top - 1, stars = spread(sum, done);
 	return cleanSave({ top, won, won2, coins, own: ownList(own << 1), eq, hearts, armor, magnet: magnet === 1, pot, stars, clothes: ownList(clothes << 1), mounts: ownList(mounts << 1), wear, mount });
 }
 // Codes from the first version of the game: base 36 fields and a check digit pair.
@@ -149,21 +179,25 @@ function fromLongCode(s) {
 let G = null; // the running level
 let paused = false, screen = "title";
 const inp = { l: false, r: false, down: false, jump: false, atk: false, jumpBuf: 0 };
-const maxHp = () => (5 + save.hearts) * 2; // counted in half hearts
+const maxHp = () => (5 + save.hearts + (perk("baeckerei") ? 1 : 0)) * 2; // counted in half hearts
 
-function newGame(n) {
-	const L = makeLevel(n), total = L.coins.length; // coins in cellars come on top
+// job: everything that is not the next level of the story, for example the level of the day.
+// It builds its own level; fair means that everybody has the same things.
+function newGame(n, job = null) {
+	const L = job && job.make ? job.make() : makeLevel(n), total = L.coins.length; // coins in cellars come on top
 	for (const k of EXTRAS) if (!L[k]) L[k] = [];
-	addLife(L, n);
+	if (!L.life) addLife(L, n, job && job.seed);
 	G = {
 		ride: save.mount, rideWait: 0, pow: freshPower(),
-		L, n, t: 0, coins: 0, picked: 0, total, deaths: 0, kills: 0,
+		job, low: save.mode, L, n, t: 0, coins: 0, picked: 0, total, deaths: 0, kills: 0,
 		p: { x: 3 * T, y: L.g[3] * T, vx: 0, vy: 0, dir: 1, w: 20, h: 40, hp: maxHp(), inv: 0, ground: true, coyote: 0, atk: -1, cd: 0, run: 0, drop: 0, hits: null, on: null, air: 1 },
 		safe: { x: 3 * T, y: L.g[3] * T }, spawn: { x: 3 * T, y: L.g[3] * T },
 		shots: [], haz: [], loose: [], parts: [], texts: [], boss: null, open: false, won: 0, shake: 0, cam: 0, dead: 0, stop: 0,
 	};
 	L.enemies.forEach((e, i) => initEnemy(e, i));
 	makeBoss();
+	if (save.duo && !(job && job.fair)) G.q = newLotte();
+	if (L.boss && perk("garten")) G.pow.shield = 1;
 	Object.assign(inp, { jumpBuf: 0 });
 }
 function initEnemy(e, i) {
@@ -175,19 +209,22 @@ function initEnemy(e, i) {
 }
 const GUARDS = [["charge"], ["volley", "charge"], ["leap", "charge"], ["volley", "leap"], ["charge", "pillars"], ["leap", "rain", "charge"], ["pillars", "volley"]];
 function makeBoss() {
-	const { L, n } = G, big = L.boss, end = n === 100 || n === LEVELS, two = n > 100;
-	const size = n === LEVELS ? 2.3 : end ? 2.15 : two ? (big ? 1.5 : 1) : big ? 1.7 : 1.05;
+	const { L, n } = G, big = L.boss, end = n % 100 === 0, two = n > 100;
+	const size = n >= 200 && end ? 2.3 : end ? 2.15 : two ? (big ? 1.5 : 1) : big ? 1.7 : 1.05;
 	const pool = Math.min(GUARDS.length, 1 + Math.floor((n + 4) / 7));
-	const hp = enemyHp(n) * (end ? 54 : big ? 26 : 6.2) * (two ? 1.25 : 1 + Math.max(0, n - 45) / 170) * (n < 4 ? 0.75 : 1);
+	const hp = enemyHp(n) * (n === LEVELS ? 40 : end ? 54 : big ? 26 : 6.2) * (two ? 1.25 : 1 + Math.max(0, n - 45) / 170) * (n < 4 ? 0.75 : 1);
 	G.boss = {
-		x: L.guard.x, y: L.guard.y, dir: -1, vx: 0, vy: 0, size, w: 56 * size, h: 66 * size, hp, max: hp, st: "sleep", t: 0, atks: big ? WORLDS[L.w].atk : two ? GUARDS2[(n * 5) % GUARDS2.length] : GUARDS[(n * 5) % pool],
+		x: L.guard.x, y: L.guard.y, dir: -1, vx: 0, vy: 0, size, w: 56 * size, h: 66 * size, hp, max: hp, st: "sleep", t: 0, atks: big ? WORLDS[L.w].atk : n > 200 ? GUARDS3[(n * 5) % GUARDS3.length] : two ? GUARDS2[(n * 5) % GUARDS2.length] : GUARDS[(n * 5) % pool],
 		i: 0, flash: 0, awake: false, big, name: big ? WORLDS[L.w].boss : "Käfigwächter", look: L.w, open: 0, arm: 0, n: 0, id: -1,
 	};
 }
 
 const groundRow = (x) => { const g = G.L.g, c = Math.floor(x / T); return c < 0 || c >= g.length ? 0 : g[c]; };
 const groundY = (x) => groundRow(x) * T;
-const foeDmg = () => Math.max(1, (G.L.w > 9 ? 5 + Math.floor((G.L.w - 9) / 2) : 1 + Math.floor((G.L.w + 1) / 2.2) + (G.L.w > 3 ? 1 : 0)) - save.armor - (wears(7) ? 1 : 0));
+const foeDmg = () => {
+	const w = G.L.w, m = mode(), raw = Math.max(1, (w > 19 ? 10 + Math.floor((w - 19) / 4) : w > 9 ? 5 + Math.floor((w - 9) / 2) : 1 + Math.floor((w + 1) / 2.2) + (w > 3 ? 1 : 0)) - save.armor - (wears(7) ? 1 : 0));
+	return m.dmg > 1 ? Math.ceil(raw * m.dmg) : Math.max(1, Math.floor(raw * m.dmg));
+};
 const hitBox = (a, b) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 && a.y > b.y - b.h && a.y - a.h < b.y;
 const body = (e, k = 0.8) => ({ x: e.x, y: e.y, w: e.w * k, h: e.h * k });
 
@@ -203,17 +240,18 @@ function spill(x, y, n) {
 	for (let i = 0; i < n; i++) G.loose.push({ x, y: y - 16, vx: (Math.random() - 0.5) * 220, vy: -220 - Math.random() * 200, t: 0 });
 }
 function gain(x, y) {
-	const v = Math.ceil(coinValue(G.L.w) * (wears(4) ? 1.5 : 1) * (G.room ? 0.5 : 1)); // small change in the cellars
-	G.coins += v; save.coins += v;
+	const v = Math.ceil(coinValue(G.L.w) * (wears(4) ? 1.5 : 1) * (G.room ? 0.5 : 1) * mode().coins); // small change in the cellars
+	G.coins += v; if (!G.job) { save.coins += v; tally("coins", v); }
 	sfx.coin(); say(x, y - 8, "+" + v, "#ffe45c");
 }
 
 function hurt(from, amount = foeDmg()) {
 	const p = G.p;
+	if (p === G.q) return hurtLotte(p, from);
 	if (p.inv > 0 || G.won || G.dead) return false;
 	const held = guarded(from);
 	if (held !== null) return held;
-	p.hp -= amount; p.inv = 1.3; G.shake = 0.25; sfx.hurt();
+	p.hp -= amount; p.inv = mode().dmg < 1 ? 1.9 : 1.3; G.shake = 0.25; sfx.hurt();
 	p.vx = (p.x < from ? -1 : 1) * 210; p.vy = -230; p.ground = false; p.on = null;
 	puff(p.x, p.y - 24, "#fff", 8);
 	if (p.hp <= 0) { p.hp = 0; G.dead = 1.1; G.deaths++; sfx.boom(); puff(p.x, p.y - 20, "#7fd0ff", 24, 200); }
@@ -223,16 +261,16 @@ function respawn() {
 	const p = G.p;
 	Object.assign(p, { x: G.spawn.x, y: G.spawn.y, vx: 0, vy: 0, hp: maxHp(), inv: 1.6, ground: true, atk: -1, cd: 0, on: null });
 	G.ride = save.mount; G.rideWait = 0; G.pow = freshPower();
-	G.safe = { ...G.spawn };
+	G.safe = { ...G.spawn }; if (G.q) G.q = newLotte();
 	G.shots = []; G.haz = []; G.dead = 0; G.room = G.warp = null; G.angel = false; G.trail = [];
 	G.texts.push({ x: G.spawn.x, y: G.spawn.y - 62, s: call("again"), col: "#fff", t: 1.5 });
 	G.L.enemies = G.L.enemies.filter((e) => !e.minion);
 	// The guardian recovers only a little, so every attempt brings you closer.
-	if (G.boss && G.boss.hp > 0) { const hp = G.boss.hp; makeBoss(); G.boss.hp = Math.min(G.boss.max, hp + G.boss.max * 0.33); }
+	if (G.boss && G.boss.hp > 0) { const hp = G.boss.hp; makeBoss(); G.boss.hp = Math.min(G.boss.max, hp + G.boss.max * mode().back); }
 }
 
 function strike(e, dmg, x) {
-	dmg = resist(e, dmg * strength(), x);
+	dmg = resist(e, dmg * strength() * mode().hit * luckyHit(), x);
 	if (dmg <= 0) return;
 	e.hp -= dmg; e.flash = 0.12;
 	if (e !== G.boss) e.stun = 0.2;
@@ -245,8 +283,9 @@ function strike(e, dmg, x) {
 		G.open = true; G.shots = []; G.haz = []; G.shake = 0.6; G.stop = 0.12; sfx.boom();
 		G.L.enemies.forEach((q) => { if (q.minion) { q.hp = 0; puff(q.x, q.y - 14, "#ff8a1f"); } });
 		spill(e.x, e.y, e.big ? 20 : 8);
+		if (e.big) meet("b:" + e.look);
 	} else {
-		sfx.kill(); G.kills++;
+		sfx.kill(); G.kills++; tally("foe"); meet("e:" + e.type); foeGone(e);
 		if (!e.minion) spill(e.x, e.y, e.drop);
 		if (Math.random() < 0.14) G.loose.push({ x: e.x, y: e.y - 20, vx: 0, vy: -260, t: 0, heart: true });
 	}
@@ -301,7 +340,8 @@ function movePlayer(dt) {
 
 	// up and down, ground columns and one-way platforms
 	const old = p.y;
-	p.vy = Math.min(G.ride === 4 && inp.jump ? 75 : 760, p.vy + GRAV * dt);
+	p.vy = Math.min(inp.jump && (G.ride === 4 || G.ride === 6 || wears(8)) ? 75 : 760, p.vy + GRAV * gravity() * dt);
+	ride(p, dt);
 	p.y += p.vy * dt;
 	headroom(half);
 	const wasOn = p.on;
@@ -326,6 +366,7 @@ function movePlayer(dt) {
 	if (p.y > LAVA + 22 && G.angel) { G.angel = false; Object.assign(p, { x: G.safe.x, y: G.safe.y, vx: 0, vy: 0, inv: 1.6 }); say(p.x, p.y - 60, "Hab dich!", "#fff"); sfx.fairy(); puff(p.x, p.y - 30, "#fff", 20); }
 	if (p.y > LAVA + 22) {
 		puff(p.x, LAVA, (WORLDS[L.w].pool || ["", "#ff8a1f"])[1], 18, 220);
+		if (p === G.q) { toBubble(p); return; }
 		p.inv = 0; hurt(p.x + 1, Math.max(1, foeDmg()));
 		if (!G.dead) { Object.assign(p, { x: G.safe.x, y: G.safe.y, vx: 0, vy: 0, inv: 1.6 }); }
 	}
@@ -358,7 +399,7 @@ function stepEnemy(e, dt) {
 		if (groundRow(ax) !== row || (e.lim && (ax < e.lim[0] || ax > e.lim[1])) || (e.minion && (ax < G.L.arena.x0 || ax > G.L.arena.x1))) e.dir *= -1;
 		else e.x += e.dir * v * fast * dt;
 	};
-	if (FOE_STEP[e.type]) { stepFoe2(e, dt, G.n > 100 ? 1 + (G.n - 100) / 260 : 1); return; }
+	if (FOE_STEP[e.type]) { stepFoe2(e, dt, G.n > 200 ? 1.38 + (G.n - 200) / 700 : G.n > 100 ? 1 + (G.n - 100) / 260 : 1); return; }
 	switch (e.type) {
 		case "glut": walk(46); break;
 		case "rock": walk(26); break;
@@ -402,7 +443,7 @@ function stepBoss(b, dt) {
 	}
 	const rage = b.hp / b.max < 0.33 ? 2 : b.hp / b.max < 0.66 ? 1 : 0, lo = A.x0 + b.w / 2, hi = A.x1 - b.w / 2;
 	const face = () => { b.dir = Math.sign(p.x - b.x) || b.dir; };
-	const rest = (s) => { b.st = "rest"; b.t = Math.max(0.45, s * (G.n < 4 ? 1 : 0.88) - rage * 0.18 - Math.min(G.n, 110) / 400); };
+	const rest = (s) => { b.st = "rest"; b.t = Math.max(0.45, s * mode().rest * (G.n < 4 ? 1 : 0.88) - rage * 0.18 - Math.min(G.n, 110) / 400); };
 	b.t -= dt; b.rage = rage;
 	b.arm += ((b.st === "tele" || b.st === "leap" || b.st === "quake" || b.st === "blades" ? 1 : 0) - b.arm) * Math.min(1, dt * 10);
 	b.open += ((b.st === "volley" || b.st === "breath" || b.st === "tele" || b.st === "beam" || b.st === "orbs" ? 1 : 0.1) - b.open) * Math.min(1, dt * 10);
@@ -479,7 +520,7 @@ function step(dt) {
 	G.parts = G.parts.filter((a) => a.t > 0); G.texts = G.texts.filter((a) => a.t > 0);
 	if (G.dead) { if ((G.dead -= dt) <= 0) respawn(); return; }
 	if (G.won) {
-		G.won += dt; p.vx = 0; p.vy = Math.min(700, p.vy + GRAV * dt);
+		G.won += dt; p.vx = 0; p.vy = Math.min(700, p.vy + GRAV * gravity() * dt);
 		const top = groundY(p.x);
 		p.y += p.vy * dt;
 		if (p.y >= top) { p.y = top; p.vy = -260; }
@@ -488,15 +529,17 @@ function step(dt) {
 	}
 	if (G.warp) { stepWarp(dt); return; }
 	p.inv -= dt; p.cd -= dt;
-	movePlayer(dt);
+	if (G.room && G.room.hold) { p.vx = p.vy = 0; } else movePlayer(dt);
 	if (G.dead) return;
+	if (G.job && G.job.step) G.job.step(dt);
 	stepExtras(dt);
 	stepLife(dt);
-	if (G.dead || G.warp) return;
+	if (G.dead || G.warp || screen !== "play") return;
+	stepLotte(dt);
 
 	// weapon
 	const k = WEAPONS[save.eq];
-	if (inp.atk && p.cd <= 0) attack();
+	if (inp.atk && p.cd <= 0 && !(G.room && G.room.hold)) attack();
 	if (p.atk >= 0) {
 		p.atk += dt / Math.min(0.24, k.cd);
 		if (k.reach && p.atk < 0.8) {
@@ -505,7 +548,7 @@ function step(dt) {
 			for (const c of L.crates) if (!c.open && !p.hits.has(c) && hitBox(r, { x: c.x, y: c.y, w: 30, h: 28 })) smash(c);
 			hitLife(r, p.hits);
 			for (const h of L.chests) if (!h.open && hitBox(r, { x: h.x, y: h.y, w: 30, h: 28 })) openChest(h);
-			for (const s of G.shots) if (!s.mine && ["fire", "orb", "arrow", "blade"].includes(s.kind) && hitBox(r, s)) { s.t = 0; puff(s.x, s.y, "#ffd84a", 5); }
+			for (const s of G.shots) if (!s.mine && BATTED.includes(s.kind) && hitBox(r, s)) { s.t = 0; puff(s.x, s.y, "#ffd84a", 5); }
 		}
 		if (p.atk >= 1) p.atk = -1;
 	}
@@ -542,7 +585,7 @@ function step(dt) {
 	for (const e of L.enemies) {
 		stepEnemy(e, dt);
 		if (e.hp <= 0 || !hitBox(slim, body(e)) || harmless(e)) continue;
-		if (G.pow.giant > 0 || G.pow.star > 0 || (G.ride === 2 && e.type !== "golem" && e.type !== "rock" && !e.captain)) { if (!(e.ram > G.t)) { e.ram = G.t + 0.3; strike(e, k.dmg * 1.5, e.x); } continue; }
+		if (G.pow.giant > 0 || G.pow.star > 0 || ((G.ride === 2 || G.ride === 5) && e.type !== "golem" && e.type !== "rock" && !e.captain)) { if (!(e.ram > G.t)) { e.ram = G.t + 0.3; strike(e, k.dmg * 1.5, e.x); } continue; }
 		if (p.vy > 60 && p.y < e.y - e.h * 0.4 && e.type !== "rock" && e.type !== "golem") { p.vy = inp.jump ? -JUMP : -360; p.cut = false; strike(e, k.dmg * 0.8, p.x); p.inv = Math.max(p.inv, 0.15); } else hurt(e.x);
 	}
 	L.enemies = L.enemies.filter((e) => e.hp > 0);
@@ -570,7 +613,7 @@ function step(dt) {
 
 	if (G.open && hitBox(me, { x: L.cage.x, y: L.cage.y, w: 40, h: 60 })) { G.won = 0.01; sfx.win(); puff(L.cage.x, L.cage.y - 30, "#8ff0ff", 26, 220); }
 }
-function smash(c) { c.open = true; sfx.hit(); puff(c.x, c.y - 12, "#d59a5b", 10); spill(c.x, c.y, 3); popCrate(c); }
+function smash(c) { c.open = true; tally("crate"); sfx.hit(); puff(c.x, c.y - 12, "#d59a5b", 10); spill(c.x, c.y, 3); popCrate(c); }
 function drink() {
 	const p = G && G.p;
 	if (!p || G.dead || G.won) return;
@@ -583,22 +626,28 @@ function nextWeapon() {
 }
 
 function finish() {
+	if (G.job) { G.job.end(); return; }
 	const { n, L } = G, first = !save.stars[n];
 	const bonus = (L.boss ? 60 : 10) * coinValue(L.w);
 	const many = G.picked >= G.total * 0.8, stars = 1 + (many ? 1 : 0) + (G.deaths ? 0 : 1);
 	save.coins += bonus;
 	save.stars[n] = Math.max(save.stars[n] || 0, stars);
+	if (G.low === 2) save.hero[n] = 1;
+	if (!G.deaths) tally("clean");
+	harvest(n, first);
 	if (n === 100 && !save.won) { save.won = true; save.top = 101; }
+	else if (n === 200 && !save.won2) { save.won2 = true; save.top = 201; }
 	else if (n === save.top && n < LEVELS) save.top++;
-	if (n === LEVELS) save.won2 = true;
+	if (n === LEVELS) save.won3 = true;
 	store();
 	G.result = { n, first, bonus, many, stars, coins: G.coins, clean: !G.deaths, secret: L.life.doors.length > 0, found: !!save.found[n] };
-	show(n === 100 || n === LEVELS ? "end" : "result");
+	show(n % 100 ? "result" : "end");
 }
 
 // Painting --------------------------------------------------------------------
 
-const cv = $("scene"), cx = cv.getContext("2d");
+const cv = $("scene");
+let cx = cv.getContext("2d");
 let VW = 700, VH = 416, scale = 1;
 function resize() {
 	// a very low window shows more of the level
@@ -688,9 +737,11 @@ function cameraHeight() {
 }
 function drawGame() {
 	const { L, p, t } = G, c = cx, th = WORLDS[L.w], b = G.boss;
-	let want = clamp(p.x + p.dir * 40 - VW * 0.45, 0, L.width - VW);
+	// two players: the picture stays between them
+	const mid = save.duo === 2 && G.q && !(G.q.bubble > 0) ? clamp((G.q.x - p.x) / 2, -VW * 0.26, VW * 0.26) : 0;
+	let want = clamp(p.x + mid + p.dir * (mid ? 0 : 40) - VW * (mid ? 0.5 : 0.45), 0, L.width - VW);
 	if (b.awake && b.hp > 0) want = VW >= L.arena.x1 - L.arena.x0 ? (L.arena.x0 + L.arena.x1 - VW) / 2 : clamp(want, L.arena.x0 - 12, L.arena.x1 + 12 - VW);
-	if (G.room) { const R = G.room, w = R.x1 - R.x0; want = w < VW ? R.x0 - (VW - w) / 2 : clamp(want, R.x0 - 14, R.x1 + 14 - VW); }
+	if (G.room) { const R = G.room, w = R.x1 - R.x0; want = w < VW ? R.x0 - (VW - w) / 2 : clamp(p.x + p.dir * 40 - VW * 0.45, R.x0 - 14, R.x1 + 14 - VW); }
 	G.cam = G.fresh === undefined ? want : G.cam + (want - G.cam) * 0.12;
 	const camY = cameraHeight();
 	G.fresh = 0;
@@ -709,6 +760,7 @@ function drawGame() {
 	drawTraps(c, L, t, seen);
 	for (const h of L.halls) if (seen(h.x1)) drawGate(c, h, L, t);
 	for (const d of L.decor) if (seen(d.x)) at(c, d.x, d.y + 1, () => drawDecor(c, th.decor, d.v, t), 1, d.s);
+	if (G.job && G.job.draw) G.job.draw(c, t, seen);
 	for (const q of L.plats) if (seen(q.x, 200)) drawPlat(c, q, th, t);
 	for (const f of L.flags) if (seen(f.x)) {
 		box(c, f.x - 2, f.y - 62, 4, 62, 2, "#fff"); line(c, INK, 1.4);
@@ -752,6 +804,7 @@ function drawGame() {
 	if (G.flee) at(c, G.flee.x, G.flee.y, () => drawMount(c, G.flee.kind, t, t * 14, false), G.flee.dir);
 	if (!G.dead && !(p.inv > 0 && Math.floor(t * 14) % 2)) {
 		c.save(); c.globalAlpha = 0.22; if (p.ground) oval(c, p.x, p.y + 1, 14, 3, "#00104a"); c.restore();
+		drawPartner(c, t);
 		drawHero(c, t);
 		const k = WEAPONS[save.eq];
 		if (p.atk >= 0 && k.reach && HOLD[save.eq] !== "spear") at(c, p.x, p.y - 22 - (G.ride ? SEAT[G.ride] - 8 : 0), () => { c.globalAlpha = 0.75 * (1 - p.atk); c.beginPath(); c.arc(4, 0, k.reach * 0.86, -1.5 + p.atk, -0.6 + p.atk * 1.7); line(c, save.eq > 2 ? "#c8f6ff" : "#fff", 9 * (1 - p.atk) + 1); }, p.dir);
@@ -789,7 +842,7 @@ function drawPoster(t, happy) {
 	const th = WORLDS[0], hill = (x) => gy + Math.sin(x / 95) * 7;
 	if (!happy) {
 		for (let i = 0; i < 6; i++) pillar(c, VW * (0.6 + i * 0.085), gy + 16, (110 + (i % 3) * 50) * k, t + i, HOT);
-		at(c, VW * 0.77, gy + 8, () => drawMonster(c, save.won ? 19 : 9, t, { dir: -1, open: 0.5 + Math.sin(t * 2) * 0.4, arm: 0.35 + Math.sin(t * 1.5) * 0.25 }), 1, (save.won ? 2.5 : 3) * k);
+		at(c, VW * 0.77, gy + 8, () => drawMonster(c, opened() - 1, t, { dir: -1, open: 0.5 + Math.sin(t * 2) * 0.4, arm: 0.35 + Math.sin(t * 1.5) * 0.25 }), 1, (save.won ? 2.5 : 3) * k);
 	}
 	c.beginPath(); c.moveTo(0, VH); for (let x = 0; x <= VW + 10; x += 10) c.lineTo(x, hill(x)); c.lineTo(VW, VH); c.closePath();
 	const g = c.createLinearGradient(0, gy, 0, VH); g.addColorStop(0, th.body); g.addColorStop(1, th.dark); c.fillStyle = g; c.fill();
@@ -801,6 +854,7 @@ function drawPoster(t, happy) {
 	const spots = happy ? [0.08, 0.2, 0.31, 0.42, 0.62, 0.72, 0.83, 0.94] : tall ? [0.06, 0.17] : [0.05, 0.13, 0.205];
 	spots.forEach((x, i) => at(c, VW * x, hill(VW * x) + 2 - hop(i), () => drawBly(c, t + i, cols[i], happy ? 1 : -1), 1, (1.25 - (i % 3) * 0.16) * k));
 	const lx = VW * (happy ? 0.52 : tall ? 0.33 : 0.425);
+	if (happy && save.won3) { const rx = VW * 0.72, ry = hill(rx) + 2; at(c, rx + 34 * k, ry - 30 * k, () => { oval(c, 0, 0, 26 + Math.sin(t * 2) * 2, 26 + Math.sin(t * 2) * 2, "rgba(255,240,150,.4)"); star(c, 0, 0, 11, "#ffe45c"); line(c, INK, 1.6); }, 1, k); at(c, rx, ry, () => drawRunner(c, { kind: "thief", run: 0, st: 0 }, t), 1, 1.5 * k); } // Rudi and his night light
 	at(c, lx, hill(lx) + 3, () => drawLars(c, { t, run: 0, weapon: happy ? Math.max(9, save.eq) : save.own[save.own.length - 1], armor: save.armor, fit: save.wear, swing: -1 }), 1, 2.35 * k);
 }
 
@@ -815,13 +869,15 @@ function paint() {
 
 const de = (v) => v.toLocaleString("de-DE");
 const starRow = (n) => `<span class="stars" aria-label="${n} von 3 Sternen">${[1, 2, 3].map((i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</span>`;
-const starMax = () => (save.won ? LEVELS : 100) * 3;
+const opened = () => (save.won2 ? 30 : save.won ? 20 : 10); // how many worlds are on the map
+const starMax = () => opened() * 30;
 const levelText = (n) => (n % 10 ? "Level " + n : "Level " + n + ": " + WORLDS[worldOf(n)].boss);
 let picked = 1;
 
 function show(name) {
+	if (name === "village") { toVillage(); return; }
 	screen = name;
-	if (name !== "play") { paused = false; release(); }
+	if (name !== "play") { paused = false; release(); giveBack(); }
 	document.body.dataset.screen = name;
 	for (const s of document.querySelectorAll("main > section")) s.hidden = s.id !== name;
 	$("hud").hidden = name !== "play";
@@ -830,19 +886,28 @@ function show(name) {
 	if (name === "title") {
 		const w = worldOf(save.top);
 		$("go").textContent = save.ts ? `Level ${save.top} spielen` : "Spiel starten";
-		if (save.won && save.top === 101) $("story").textContent = "Flamm Grudo ist besiegt, aber ein noch größerer Dämonenkönig ist da. Das Land der Blue Blys ist in Gefahr. Lars, du musst es schaffen!";
-		$("story").hidden = !!save.ts && !(save.won && save.top === 101); $("progress").hidden = !$("story").hidden;
+		const news = save.top === 101 ? "Flamm Grudo ist besiegt, aber ein noch größerer Dämonenkönig ist da. Das Land der Blue Blys ist in Gefahr. Lars, du musst es schaffen!" : save.top === 201 ? "Zornak ist besiegt, aber jetzt ist es stockdunkel: Rudi Raffzahn hat die Sonne geklaut und ist damit ins All geflogen. Lars, hol sie zurück!" : "";
+		if (news) $("story").textContent = news;
+		$("story").hidden = !!save.ts && !news; $("progress").hidden = !$("story").hidden;
 		$("progress").innerHTML = `<b>Welt ${w + 1}: ${WORLDS[w].name}</b><span>${de(starSum())} von ${starMax()} Sternen</span><span><span class="coin"></span>${de(save.coins)} Münzen</span>`;
 	} else if (name === "saves") buildSaves();
+	else if (name === "more") buildMore();
+	else if (name === "album") buildAlbum();
+	else if (name === "mode") buildMode();
+	else if (name === "fair") buildFair();
+	else if (name === "duo") buildDuo();
+	else if (name === "day") buildDay();
+	else if (name === "build") buildBench();
 	else if (name === "map") buildMap();
 	else if (name === "shop") buildShop();
 	else if (name === "result") buildResult();
 	else if (name === "end") {
-		const all = !!G && G.n === LEVELS;
-		$("endTitle").textContent = all ? "Lars der Retter" : "Die Welt ist wieder blau";
-		$("endText").textContent = all ? `Er hat es geschafft! Der Dämonenkönig Zornak ist besiegt, alle Hasen sind frei, und seine Burgen stehen leer. Du hast alle ${LEVELS} Level bestanden und ${de(starSum())} von ${starMax()} Sternen.`
+		const all = !!G && G.n === LEVELS, mid = !!G && G.n === 200;
+		$("endTitle").textContent = all ? "Guten Morgen, Welt!" : mid ? "Lars der Retter" : "Die Welt ist wieder blau";
+		$("endText").textContent = all ? `Rudi hatte nur Angst im Dunkeln. Jetzt schenkt Lars ihm ein Nachtlicht, und die Sonne darf nach Hause. Du hast alle ${LEVELS} Level bestanden und ${de(starSum())} von ${starMax()} Sternen.`
+			: mid ? "Er hat es geschafft! Zornak ist besiegt, und seine Burgen stehen leer. Doch mitten in der Feier geht das Licht aus. Rudi Raffzahn hat die Sonne geklaut und ist damit ins All geflogen. Lars, hol sie zurück!"
 			: "Lars hat 100 Level bestanden, Flamm Grudo ist gelöscht. Doch während die Blue Blys feiern, zieht ein noch größerer Dämonenkönig ins Land. Lars der Retter ist bereit zu kämpfen. Schafft er es?";
-		$("endGo").textContent = all ? "Weltkarte" : "Weiter zu Level 101";
+		$("endGo").textContent = all ? "Weltkarte" : `Weiter zu Level ${G ? G.n + 1 : save.top}`;
 	}
 	resize(); paint();
 	const f = document.querySelector(`#${name} [data-first]`);
@@ -862,11 +927,15 @@ function enter(n) {
 		show("world");
 	} else play(n);
 }
-function play(n) {
-	newGame(n); paused = false; hudKey = ""; document.body.classList.remove("paused");
+function play(n, job = null) {
+	if (job && job.n) n = job.n;
+	giveBack(); if (job && job.kit) lend(job.kit);
+	newGame(n, job); paused = false; hudKey = ""; document.body.classList.remove("paused");
 	$("pause").hidden = true;
 	show("play");
-	banner(G.L.motto ? `Level ${n}: ${G.L.motto}` : levelText(n));
+	$("restart").hidden = !!(job && job.calm); $("modeBtn").hidden = !!(job && (job.calm || job.fair));
+	document.body.classList.toggle("calm", !!(job && job.calm));
+	banner(job ? job.title : G.L.motto ? `Level ${n}: ${G.L.motto}` : levelText(n));
 }
 let bannerT = 0;
 function banner(s) { $("banner").textContent = s; $("banner").classList.add("on"); clearTimeout(bannerT); bannerT = setTimeout(() => $("banner").classList.remove("on"), 1700); }
@@ -875,18 +944,19 @@ function setPause(on) {
 	if (screen !== "play" || paused === on || (on && G.won)) return;
 	paused = on; $("pause").hidden = !on; document.body.classList.toggle("paused", on);
 	release();
+	$("modeBtn").textContent = `Schwierigkeit: ${MODES[save.mode].name}`;
 	if (on) { store(); $("resume").focus(); } else cv.focus({ preventScroll: true });
 }
 
 function buildMap() {
 	const known = Object.keys(save.found).length;
 	$("starSum").textContent = `${de(starSum())} von ${starMax()} Sternen` + (known ? `, ${known} ${known > 1 ? "Geheimgänge" : "Geheimgang"}` : "");
-	$("worlds").innerHTML = WORLDS.slice(0, save.won ? 20 : 10).map((w, i) => {
-		const white = [7, 8, 9, 11, 12, 13, 14, 15, 18, 19].includes(i), two = i > 9 && white;
+	$("worlds").innerHTML = WORLDS.slice(0, opened()).map((w, i) => {
+		const white = [7, 8, 9, 11, 12, 13, 14, 15, 18, 19, 20, 22, 23, 25, 26, 27, 28, 29].includes(i), two = i > 9 && white;
 		const lock = i * 10 + 1 > save.top;
 		return `<article style="--a:${two ? w.hills[2] : w.sky[0]};--b:${two ? w.dark : w.hills[2]};--on:${white ? "#fff" : "#0b1b52"}" class="${lock ? "lock" : ""}"><header><h3>Welt ${i + 1}: ${w.name}</h3><p>Boss: ${w.boss}</p></header><canvas width="180" height="180" data-boss="${i}" aria-hidden="true"></canvas><ol>${Array.from({ length: 10 }, (_, k) => {
 			const n = i * 10 + k + 1, open = n <= save.top;
-			return `<li><button id="level-${n}" data-n="${n}" ${open ? "" : "disabled"} class="${n === save.top && !save.stars[n] ? "now" : ""} ${k === 9 ? "boss" : ""}${save.found[n] ? " found" : ""}" aria-label="${levelText(n)}${save.found[n] ? ", Geheimgang gefunden" : ""}${open ? "" : ", noch gesperrt"}">${n}</button>${save.stars[n] ? starRow(save.stars[n]) : ""}</li>`;
+			return `<li><button id="level-${n}" data-n="${n}" ${open ? "" : "disabled"} class="${n === save.top && !save.stars[n] ? "now" : ""} ${k === 9 ? "boss" : ""}${save.found[n] ? " found" : ""}${save.hero[n] ? " hero" : ""}" aria-label="${levelText(n)}${save.found[n] ? ", Geheimgang gefunden" : ""}${save.hero[n] ? ", heldenhaft geschafft" : ""}${open ? "" : ", noch gesperrt"}">${n}</button>${save.stars[n] ? starRow(save.stars[n]) : ""}</li>`;
 		}).join("")}</ol></article>`;
 	}).join("");
 	for (const c of document.querySelectorAll("[data-boss]")) { const x = c.getContext("2d"), i = +c.dataset.boss; const z = i > 9 ? 1.42 : 1.62; x.translate(88, 170); x.scale(z, z); drawMonster(x, i, i * 1.7, { dir: 1, open: 0.6, arm: 0.2 }); }
@@ -900,33 +970,35 @@ function power(i) {
 	return Math.round((s && !k.reach ? k.dmg * s.n * (s.kind === "moon" ? 2 : 1) : k.dmg + (s ? s.dmg : 0)) / k.cd / 10);
 }
 // What to buy next: the first weapon that is better than all Lars has.
+// Things of part 2 and 3 come to the shop when that part has begun.
+const forSale = (i, two, three) => i < two || (save.won && i < three) || save.won2;
 function nextBuy() {
-	const best = Math.max(...save.own), l = WEAPONS.map((_, i) => i).filter((i) => !save.own.includes(i) && (i < 10 || save.won));
+	const best = Math.max(...save.own), l = WEAPONS.map((_, i) => i).filter((i) => !save.own.includes(i) && forSale(i, 10, 19));
 	const up = l.filter((i) => i > best); return up.length ? up[0] : l.length ? l[0] : -1;
 }
 function buildShop() {
 	const buy = (id, price, more = "") => `<button data-buy="${id}" ${save.coins < price ? "disabled" : ""}>${more || "Kaufen"} <span class="coin"></span>${de(price)}</button>`;
-	const next = nextBuy(), now = power(save.eq), all = WEAPONS.map((_, i) => i).filter((i) => i < 10 || save.won), top = power(all.length - 1), best = Math.max(...save.own);
+	const next = nextBuy(), now = power(save.eq), all = WEAPONS.map((_, i) => i).filter((i) => forSale(i, 10, 19)), top = power(all.length - 1), best = Math.max(...save.own);
 	const ware = (i) => {
 		const k = WEAPONS[i], own = save.own.includes(i), eq = save.eq === i, much = power(i), more = much - now;
-		return `<li class="${eq ? "eq" : ""}${i === next ? " next" : ""}"><canvas width="150" height="170" data-w="${i}" aria-hidden="true"></canvas><h3>${k.name}</h3><p>${k.text}</p><p class="pow"><em>${!k.shot ? "Nahkampf" : k.reach ? "Nah und fern" : "Fernkampf"}</em>Stärke ${de(much)}${eq ? "" : ` <b class="${more > 0 ? "up" : ""}">${more > 0 ? "+" : "\u2212"}${de(Math.abs(more))}</b>`}<span><i style="width:${Math.max(4, (100 * Math.log(much / 2.4)) / Math.log(top / 2.4))}%"></i></span></p>${eq ? '<button disabled class="worn">In der Hand</button>' : own ? `<button data-eq="${i}" class="alt">Nehmen</button>` : buy("w" + i, k.price)}</li>`;
+		return `<li class="${eq ? "eq" : ""}${i === next ? " next" : ""}"><canvas width="150" height="170" data-w="${i}" aria-hidden="true"></canvas><h3>${k.name}</h3><p>${k.text}</p><p class="pow"><em>${!k.shot ? "Nahkampf" : k.reach ? "Nah und fern" : "Fernkampf"}</em>Stärke ${de(much)}${eq ? "" : ` <b class="${more > 0 ? "up" : ""}">${more > 0 ? "+" : "\u2212"}${de(Math.abs(more))}</b>`}<span><i style="width:${Math.max(4, (100 * Math.log(much / 2.4)) / Math.log(top / 2.4))}%"></i></span></p>${eq ? '<button disabled class="worn">In der Hand</button>' : own ? `<button data-eq="${i}" class="alt">Nehmen</button>` : buy("w" + i, cost(k.price))}</li>`;
 	};
 	// first what makes Lars stronger, the next step in front, then old pieces one has skipped
 	const fresh = all.filter((i) => !save.own.includes(i)).sort((a, b) => (b > best) - (a > best) || a - b);
 	$("weapons").innerHTML = fresh.map(ware).join(""); $("weapons").hidden = $("newHead").hidden = !fresh.length;
 	$("owned").innerHTML = save.own.slice().sort((a, b) => b - a).map(ware).join("");
 	for (const c of document.querySelectorAll("[data-w]")) { const x = c.getContext("2d"), i = +c.dataset.w, bow = i === 7 || i === 15, z = { 17: 1.42, 18: 1.62 }[i] || 1.95; x.translate(bow ? 88 : 62, bow ? 88 : 138); x.rotate(0.32); x.scale(z, z); drawWeapon(x, i); }
-	const pp = potionPrice(save.top), done = '<button disabled class="worn">Gekauft</button>', hearts = save.won ? HEART_PRICE.length : HEARTS_1, armor = save.won ? ARMOR_PRICE.length : ARMOR_1;
+	const pp = cost(potionPrice(save.top)), done = '<button disabled class="worn">Gekauft</button>', hearts = save.won ? HEART_PRICE.length : HEARTS_1, armor = save.won ? ARMOR_PRICE.length : ARMOR_1;
 	$("extras").innerHTML = [
 		["Blautrank", `Heilt drei Herzen im Kampf. Du hast ${save.pot} von ${maxPot(save)}.`, save.pot < maxPot(save) ? buy("pot", pp) : '<button disabled class="worn">Tasche voll</button>'],
-		["Extra Herz", `Lars hat ${5 + save.hearts} Herzen, höchstens ${5 + hearts}.`, save.hearts < hearts ? buy("heart", HEART_PRICE[save.hearts]) : done],
-		[ARMOR_NAME[Math.min(save.armor, armor - 1)], save.armor < armor ? "Jeder Treffer tut ein halbes Herz weniger weh, mindestens aber ein halbes Herz." : "Beste Rüstung angelegt.", save.armor < armor ? buy("armor", ARMOR_PRICE[save.armor]) : done],
-		["Münzmagnet", "Zieht Münzen in der Nähe an.", save.magnet ? done : buy("magnet", MAGNET_PRICE)],
+		["Extra Herz", `Lars hat ${5 + save.hearts} Herzen, höchstens ${5 + hearts}.`, save.hearts < hearts ? buy("heart", cost(HEART_PRICE[save.hearts])) : done],
+		[ARMOR_NAME[Math.min(save.armor, armor - 1)], save.armor < armor ? "Jeder Treffer tut ein halbes Herz weniger weh, mindestens aber ein halbes Herz." : "Beste Rüstung angelegt.", save.armor < armor ? buy("armor", cost(ARMOR_PRICE[save.armor])) : done],
+		["Münzmagnet", "Zieht Münzen in der Nähe an.", save.magnet ? done : buy("magnet", cost(MAGNET_PRICE))],
 	].map(([a, b, c]) => `<li><h3>${a}</h3><p>${b}</p>${c}</li>`).join("");
 	// clothes and mounts, from part 2 on
 	document.querySelectorAll(".two").forEach((e) => (e.hidden = !save.won));
 	if (!save.won) return;
-	const card = (i, on, own, id, k, yes, now) => `<li class="${on ? "eq" : ""}"><canvas width="150" height="170" data-${id}="${i}" aria-hidden="true"></canvas><h3>${k.name}</h3><p>${k.text}</p>${on ? now : own ? `<button data-use="${id + i}" class="alt">${yes}</button>` : buy(id + i, k.price)}</li>`;
+	const card = (i, on, own, id, k, yes, now) => `<li class="${on ? "eq" : ""}"><canvas width="150" height="170" data-${id}="${i}" aria-hidden="true"></canvas><h3>${k.name}</h3><p>${k.text}</p>${on ? now : own ? `<button data-use="${id + i}" class="alt">${yes}</button>` : buy(id + i, cost(k.price))}</li>`;
 	$("clothes").innerHTML = CLOTHES.map((k, i) => card(i, save.wear === i, save.clothes.includes(i), "c", k, "Anziehen", '<button disabled class="worn">Angezogen</button>')).join("");
 	$("mounts").innerHTML = MOUNTS.map((k, i) => (k ? card(i, save.mount === i, save.mounts.includes(i), "m", k, "Aufsteigen", '<button data-use="m0" class="alt">Absteigen</button>') : "")).join("");
 	for (const c of document.querySelectorAll("[data-c]")) { const x = c.getContext("2d"); x.translate(74, 162); x.scale(1.72, 1.72); drawLars(x, { t: 1, run: 0, weapon: -1, armor: 0, fit: +c.dataset.c, swing: -1 }); }
@@ -934,7 +1006,7 @@ function buildShop() {
 }
 function use(id) { const i = +id.slice(1); if (id[0] === "c") save.wear = i; else save.mount = i; wake(); sfx.flag(); store(); show("shop"); }
 function purchase(id) {
-	const pay = (p) => { if (save.coins < p) return false; save.coins -= p; return true; };
+	const pay = (q) => { const p = cost(q); if (save.coins < p) return false; save.coins -= p; return true; };
 	if (id[0] === "w") { const i = +id.slice(1); if (!save.own.includes(i) && pay(WEAPONS[i].price)) { save.own.push(i); save.own.sort((a, b) => a - b); save.eq = i; } }
 	else if (id[0] === "c") { const i = +id.slice(1); if (!save.clothes.includes(i) && pay(CLOTHES[i].price)) { save.clothes.push(i); save.wear = i; } }
 	else if (id !== "magnet" && id[0] === "m") { const i = +id.slice(1); if (!save.mounts.includes(i) && pay(MOUNTS[i].price)) { save.mounts.push(i); save.mount = i; } }
@@ -973,7 +1045,7 @@ function buildResult() {
 	$("resList").innerHTML = [["Bis zum Käfig gekommen", true], ["80 % der Münzen gesammelt", r.many], ["Ohne Niederlage", r.clean], ...(r.secret ? [["Geheimgang gefunden", r.found]] : [])].map(([a, b]) => `<li class="${b ? "on" : ""}">${a}</li>`).join("");
 	$("resCoins").textContent = `${de(r.coins)} Münzen gesammelt, ${de(r.bonus)} als Belohnung`;
 	const k = nextBuy();
-	const can = k > 0 && save.coins >= WEAPONS[k].price;
+	const can = k > 0 && save.coins >= cost(WEAPONS[k].price);
 	$("resShop").textContent = can ? `${WEAPONS[k].name} kaufen` : "Zum Laden";
 	$("next").textContent = `Weiter zu Level ${r.n + 1}`;
 	$("resSave").hidden = r.n % 10 > 0 || cloudOk; // once a world, if the save is on this device only
@@ -995,21 +1067,25 @@ function buildSaves() {
 	if (old) $("oldText").textContent = facts(old);
 }
 // Two ways to copy, both started inside the tap: older iPhones only know the second one.
-async function copyCode() {
-	const text = toCode(), box = document.createElement("textarea");
+async function copyText(text) {
+	const from = document.activeElement, box = document.createElement("textarea");
 	let modern = null, ok = false;
 	try { modern = navigator.clipboard.writeText(text); modern.catch(() => {}); } catch { /* not there */ }
 	box.value = text; box.readOnly = true; box.className = "copy"; document.body.append(box);
 	try { box.focus({ preventScroll: true }); box.select(); box.setSelectionRange(0, text.length); ok = document.execCommand("copy"); } catch { /* not allowed */ }
-	box.remove(); $("codeCopy").focus({ preventScroll: true });
+	box.remove(); if (from && from.focus) from.focus({ preventScroll: true });
 	if (!ok && modern) try { await modern; ok = true; } catch { /* not allowed */ }
+	return ok;
+}
+async function copyCode() {
+	const ok = await copyText(toCode());
 	$("codeMsg").textContent = ok ? "Kopiert. Mach zur Sicherheit auch ein Bildschirmfoto." : "Kopieren klappt hier nicht. Mach ein Bildschirmfoto oder schreib den Code ab.";
 }
 let loaded = null;
 function askLoad() {
 	loaded = fromCode($("codeIn").value);
 	$("loadAsk").hidden = !loaded;
-	$("loadMsg").textContent = loaded ? "" : "Dieser Code stimmt nicht. Er hat 16 oder 24 Zeichen. Vergleiche ihn bitte noch einmal.";
+	$("loadMsg").textContent = loaded ? "" : "Dieser Code stimmt nicht. Er hat 16, 24 oder 28 Zeichen. Vergleiche ihn bitte noch einmal.";
 	if (!loaded) return;
 	const back = save.ts && loaded.top < save.top;
 	$("loadText").textContent = `Im Code: ${facts(loaded)}.` + (save.ts ? ` Jetzt: ${facts(save)}.` : "") + (back ? " Achtung, der Code ist weiter zurück als dein jetziger Stand." : "");
@@ -1028,7 +1104,7 @@ function hud() {
 	$("hearts").innerHTML = h;
 	$("hearts").setAttribute("aria-label", `${p.hp / 2} von ${maxHp() / 2} Herzen`);
 	$("hudCoins").textContent = de(save.coins);
-	$("hudLevel").textContent = "Level " + G.n;
+	$("hudLevel").textContent = G.job ? G.job.label : "Level " + G.n;
 	$("potN").textContent = save.pot;
 	if (!old || +$("swap").dataset.k !== save.eq) {
 		$("swap").dataset.k = save.eq; $("swap").setAttribute("aria-label", "Waffe wechseln, jetzt " + WEAPONS[save.eq].name);
@@ -1042,7 +1118,7 @@ function hud() {
 function hints() {
 	const touch = document.body.classList.contains("touch"), x = G.p.x / T, L = G.L;
 	let s = "";
-	if (G.n === 1 && !G.won) {
+	if (G.n === 1 && !G.won && !G.job) {
 		const pit = L.g.indexOf(PIT);
 		if (x < 8) s = touch ? "Laufe mit den Pfeilen links unten" : "Laufe mit den Pfeiltasten oder A und D";
 		else if (pit > 0 && x > pit - 9 && x < pit + 1) s = touch ? "Drücke Sprung, um über die Lava zu kommen" : "Springe mit der Leertaste über die Lava";
@@ -1050,7 +1126,7 @@ function hints() {
 		else if (G.open) s = "Der Käfig ist offen, befreie den Blue Bly";
 		else if (G.boss.awake) s = "Besiege den Wächter, dann öffnet sich der Käfig";
 	}
-	if (G.n === 101 && !G.won) {
+	if (G.n === 101 && !G.won && !G.job) {
 		if (L.items.some((i) => i.x / T - x < 9 && i.x / T - x > -2)) s = "In den Blasen stecken Power-ups";
 		else if (L.halls.some((h) => h.st === 1)) s = "Besiege alle, dann öffnet sich das Tor";
 	}
@@ -1067,21 +1143,30 @@ function hints() {
 
 // Input ----------------------------------------------------------------------------
 
+// where Escape leads
+const BACK = { map: "title", shop: "title", more: "title", help: "more", saves: "more", album: "more", fair: "village", mode: "more", duo: "more", build: "more" };
 const KEYS = { ArrowLeft: "l", KeyA: "l", ArrowRight: "r", KeyD: "r", ArrowDown: "down", KeyS: "down", ArrowUp: "jump", KeyW: "jump", Space: "jump", KeyX: "atk", KeyJ: "atk", KeyK: "atk" };
-function press(k, on) {
-	if (k === "jump" && on && !inp.jump) inp.jumpBuf = 0.13;
-	inp[k] = on;
+function press(k, on, to = inp) {
+	if (k === "jump" && on && !to.jump) to.jumpBuf = 0.13;
+	to[k] = on;
+}
+// With two players the arrow keys belong to Lotte.
+function typed(code, on) {
+	const two = save.duo === 2 && G && G.q, k = (two ? KEYS_LARS : KEYS)[code], q = two && KEYS_LOTTE[code];
+	if (k) press(k, on); else if (q) press(q, on, inp2); else return false;
+	return true;
 }
 addEventListener("keydown", (e) => {
 	if (e.ctrlKey || e.metaKey || e.altKey) return;
-	if (screen !== "play") { if (e.key === "Escape" && ["map", "shop", "help", "saves"].includes(screen)) show("title"); return; }
+	if (screen !== "play") { if (e.key === "Escape" && screen === "build" && work) { work = null; show("build"); } else if (e.key === "Escape" && BACK[screen]) show(BACK[screen]); return; }
 	if (e.code === "Escape" || e.code === "KeyP") { e.preventDefault(); if (!e.repeat) setPause(!paused); return; }
 	if (paused) return;
-	if (KEYS[e.code]) { e.preventDefault(); if (!e.repeat) press(KEYS[e.code], true); }
+	if (!e.repeat && G.job && G.job.calm && (e.code === "KeyE" || e.code === "Enter")) { e.preventDefault(); deal(); }
+	else if (e.repeat ? KEYS[e.code] : typed(e.code, true)) e.preventDefault();
 	else if (!e.repeat && (e.code === "KeyE" || e.code === "KeyC")) drink();
 	else if (!e.repeat && e.code === "KeyQ") nextWeapon();
 });
-addEventListener("keyup", (e) => { if (KEYS[e.code]) press(KEYS[e.code], false); });
+addEventListener("keyup", (e) => typed(e.code, false));
 addEventListener("blur", () => setPause(true));
 const touchOn = () => document.body.classList.add("touch");
 if (matchMedia("(pointer: coarse)").matches) touchOn();
@@ -1106,7 +1191,7 @@ function touches(e) {
 	for (const [id, k] of KEYPADS) button(id, k, ours.some((f) => $(id).contains(f.target)));
 }
 for (const t of ["touchstart", "touchmove", "touchend", "touchcancel"]) document.addEventListener(t, touches, { passive: false });
-function release() { touched = false; steer(""); for (const [id] of KEYPADS) $(id).classList.remove("on"); Object.assign(inp, { jump: false, atk: false, down: false }); }
+function release() { touched = false; steer(""); for (const [id] of KEYPADS) $(id).classList.remove("on"); for (const o of [inp, inp2]) Object.assign(o, { l: false, r: false, jump: false, atk: false, down: false }); }
 // The same keys with a mouse.
 let mouseKey = null;
 addEventListener("pointerdown", (e) => {
@@ -1123,20 +1208,32 @@ document.addEventListener("click", (e) => {
 	const b = e.target.closest("button");
 	if (!b) return;
 	wake();
-	if (b.dataset.go) show(b.dataset.go);
+	if (screen === "build" && benchClick(b)) return;
+	if (b.dataset.duo) { save.duo = +b.dataset.duo; store(); buildDuo(); }
+	else if (b.dataset.go) { if (b.dataset.go === "more" && screen === "build" && work) { work = null; show("build"); } else show(b.dataset.go); }
 	else if (b.dataset.n) enter(+b.dataset.n);
+	else if (b.dataset.mode) { const first = !save.ts; setMode(+b.dataset.mode); if (first) enter(save.top); else show("more"); }
+	else if (b.dataset.mini) playMini(b.dataset.mini);
+	else if (b.id === "dealB") { deal(); if (screen === "play") cv.focus({ preventScroll: true }); }
 	else if (b.dataset.buy) purchase(b.dataset.buy);
 	else if (b.dataset.use) use(b.dataset.use);
 	else if (b.dataset.eq) { save.eq = +b.dataset.eq; store(); show("shop"); }
 	else if (b.classList.contains("mute")) setSound(!save.sound);
 });
-$("go").onclick = () => enter(save.top);
-$("endGo").onclick = () => (G && G.n === 100 ? enter(101) : show("map"));
+$("dayGo").onclick = () => { const j = dayJob(); play(j.n, j); };
+$("dayShare").onclick = shareDay;
+$("bName").oninput = () => { work.name = cleanName($("bName").value); $("bCode").textContent = levelCode(work); const l = myLevels(); l[slot] = levelCode(work); keepLevels(l); };
+$("bWorld").onchange = () => { work.w = +$("bWorld").value; buildBench(); };
+$("bForm").onsubmit = (e) => { e.preventDefault(); askLevel($("bIn").value); };
+addEventListener("hashchange", linkLevel);
+$("go").onclick = () => (save.ts ? enter(save.top) : show("mode"));
+$("modeBtn").onclick = () => { setMode((save.mode + 1) % MODES.length); $("modeBtn").textContent = `Schwierigkeit: ${MODES[save.mode].name}`; };
+$("endGo").onclick = () => (G && G.n < LEVELS ? enter(G.n + 1) : show("map"));
 $("start").onclick = () => play(picked);
 $("next").onclick = () => enter(G.n + 1);
-$("again").onclick = () => play(G.n);
+$("again").onclick = () => play(G.n, G.job);
 $("resume").onclick = () => setPause(false);
-$("restart").onclick = () => play(G.n);
+$("restart").onclick = () => play(G.n, G.job);
 // A phone sends no click while another finger holds a key, so these listen to the finger
 // itself. A click without a finger comes from the keyboard (detail 0).
 for (const [id, when, fn] of [["btnPause", "pointerup", () => setPause(true)], ["btnPot", "pointerdown", drink], ["swap", "pointerdown", nextWeapon]]) {
@@ -1166,11 +1263,11 @@ function frame(now) {
 	requestAnimationFrame(frame);
 	const dt = Math.min(0.05, (now - lastT) / 1000 || 0);
 	lastT = now; clock += dt;
-	music();
+	music(); pads();
 	if (screen === "play" && !paused) {
 		acc += dt;
 		while (acc >= DT && screen === "play") { step(DT); acc -= DT; }
-		if (screen === "play") { hud(); hints(); }
+		if (screen === "play") { hud(); hints(); dealSign(); }
 		paint();
 	} else if ((screen === "title" || screen === "help" || screen === "end") && !calm.matches) paint();
 }
@@ -1179,7 +1276,7 @@ function start(data) {
 	if (data && data.save) { const s = cleanSave(data.save); if (better(s, save)) save = s; }
 	if (data && typeof data.code === "string") $("codeIn").value = data.code;
 	const at0 = save.ts;
-	show("title");
+	show("title"); linkLevel();
 	requestAnimationFrame(frame);
 	document.fonts?.ready.then(() => paint());
 	joinCloud(at0);

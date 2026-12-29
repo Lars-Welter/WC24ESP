@@ -247,6 +247,7 @@ function drawDemon(c, look, t, o) {
 
 function far2(c, kind, col, v) {
 	const shade = "rgba(10,16,60,.16)"; c.fillStyle = col;
+	if (FAR3[kind]) { FAR3[kind](c, col, v, shade); return; }
 	switch (kind) {
 		case "burrow": c.beginPath(); c.arc(0, 4, 46, Math.PI, 0); c.fill(); box(c, 14, -62, 10, 26, 2, col); oval(c, 0, -8, 11, 13, shade); c.fillRect(-11, -8, 22, 12); oval(c, -24, -18, 6, 6, "rgba(255,240,160,.6)"); break;
 		case "stalag": for (const [x, w, h] of [[-26, 16, 70], [0, 22, 128], [28, 14, 54]]) { path(c, [x - w, 4, x - w * 0.3, -h * 0.6, x, -h, x + w * 0.35, -h * 0.55, x + w, 4]); c.fillStyle = col; c.fill(); path(c, [x, -h, x + w * 0.35, -h * 0.55, x + w, 4, x + w * 0.2, 4]); c.fillStyle = shade; c.fill(); } break;
@@ -262,6 +263,7 @@ function far2(c, kind, col, v) {
 }
 function decor2(c, kind, v, t) {
 	const s = Math.sin(t * 1.6 + v * 9) * 2;
+	if (DECOR3[kind]) { DECOR3[kind](c, v, s, t); return; }
 	switch (kind) {
 		case "burrow": if (v < 0.4) { path(c, [-3, 1, 0, 8, 3, 1]); for (const k of [-1, 0, 1]) { path(c, [0, -8, k * 5 + s * 0.4, -20 + Math.abs(k) * 3], false); line(c, "#2fae5f", 2.6); } path(c, [-5, -9, 5, -9, 1, 3, -1, 3]); c.fillStyle = "#ff9a3a"; c.fill(); line(c, INK, 1.2); } else { c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(0, -9, s, -16); line(c, "#1f9a6a", 2.2); for (let i = 0; i < 5; i++) oval(c, s + Math.cos(i * 1.257) * 4, -17 + Math.sin(i * 1.257) * 4, 3, 3, v < 0.7 ? "#fff" : "#ffb0d0"); oval(c, s, -17, 2.4, 2.4, "#ffd84a"); } break;
 		case "stalag": path(c, [-10, 1, -6, -14, -3, -6, 1, -26, 5, -8, 9, 1]); c.fillStyle = "#5d87ab"; c.fill(); path(c, [1, -26, 5, -8, 9, 1, 3, 1]); c.fillStyle = "rgba(10,20,60,.25)"; c.fill(); break;
@@ -285,6 +287,12 @@ function wallPicture(w) {
 	if (th.in === "cave") {
 		for (let i = 0; i < 26; i++) { const x = r() * WALL_W, y = r() * WALL_H, s = 18 + r() * 34; for (const o of [-WALL_W, 0, WALL_W]) oval(c, x + o, y, s, s * 0.7, i % 3 ? b : "rgba(255,255,255,.05)"); }
 		for (let i = 0; i < 7; i++) { const x = 16 + r() * (WALL_W - 32), y = 190 + r() * 270; path(c, [x - 7, y, x - 2, y - 15, x + 2, y - 8, x + 6, y - 18, x + 9, y]); c.fillStyle = i % 2 ? "rgba(143,240,255,.5)" : "rgba(214,160,255,.45)"; c.fill(); }
+	} else if (th.in === "station") {
+		c.fillStyle = b; for (let y = 0; y < WALL_H; y += 64) { c.fillRect(0, y, WALL_W, 3); for (let x = (y / 64) % 2 ? 64 : 0; x < WALL_W; x += 128) { c.fillRect(x, y, 3, 64); } }
+		c.fillStyle = "rgba(255,255,255,.12)"; for (let y = 8; y < WALL_H; y += 64) for (let x = 10; x < WALL_W; x += 32) c.fillRect(x, y, 4, 4);
+		c.fillStyle = "rgba(0,0,30,.22)"; c.fillRect(0, 176, WALL_W, 12); c.fillStyle = "rgba(255,255,255,.14)"; c.fillRect(0, 177, WALL_W, 3); for (const x of [28, 160]) { c.fillStyle = b; c.fillRect(x, 0, 16, WALL_H); c.fillStyle = "rgba(255,255,255,.1)"; c.fillRect(x + 2, 0, 4, WALL_H); }
+		for (const x of [100, 224]) { oval(c, x, 246, 25, 25, b); oval(c, x, 246, 20, 20, "#0a0f30"); for (let i = 0; i < 7; i++) oval(c, x - 14 + r() * 28, 234 + r() * 24, 1.2, 1.2, "#fff"); c.beginPath(); c.arc(x, 246, 16, 3.6, 4.6); line(c, "rgba(255,255,255,.45)", 3); }
+		for (let i = 0; i < 10; i++) { c.fillStyle = ["#5affc0", "#ffe45c", "#ff5a8a"][i % 3]; c.globalAlpha = 0.6; c.fillRect(58 + (i % 5) * 7, 292 + (i > 4 ? 9 : 0), 4, 4); } c.globalAlpha = 1;
 	} else {
 		c.fillStyle = b;
 		for (let y = 0, k = 0; y < WALL_H; y += 32, k++) { c.fillRect(0, y, WALL_W, 2.5); for (let x = (k % 2) * 32; x < WALL_W; x += 64) c.fillRect(x, y, 2.5, 32); }
@@ -304,7 +312,7 @@ function drawTorch(c, x, y, t, th) {
 	path(c, [x - 4, y, x + 4, y, x + 2, y + 16, x - 2, y + 16]); c.fillStyle = "#6b3f1f"; c.fill(); line(c, DARK, 1.4);
 	const r = 62 + Math.sin(t * 9 + x) * 3, g = c.createRadialGradient(x, y - 8, 6, x, y - 8, r);
 	g.addColorStop(0, "rgba(255,210,122,.42)"); g.addColorStop(1, "rgba(255,210,122,0)"); c.fillStyle = g; c.fillRect(x - r, y - 8 - r, r * 2, r * 2);
-	c.save(); c.translate(x, y + 2); flameBody(c, 13, 19, t + x, th.name === "Dämonenpalast" ? ["#d0287a", "#ff6ab0", "#ffd0f0", "#4a0a3a"] : th.name === "Versunkene Stadt" || th.name === "Tropfsteinhöhlen" ? ["#1f9fd0", "#6fe8ff", "#f0ffff", "#0f4a7a"] : FIRE); c.restore();
+	c.save(); c.translate(x, y + 2); flameBody(c, 13, 19, t + x, th.in === "station" || th.name === "Neonplanet" ? ["#1fb890", "#6fffd8", "#f0fffa", "#0f4a44"] : th.name === "Dämonenpalast" ? ["#d0287a", "#ff6ab0", "#ffd0f0", "#4a0a3a"] : th.name === "Versunkene Stadt" || th.name === "Tropfsteinhöhlen" ? ["#1f9fd0", "#6fe8ff", "#f0ffff", "#0f4a7a"] : FIRE); c.restore();
 }
 // Behind the figures: the back wall with torches.
 function drawInside(c, L, x0, x1, t) {
@@ -365,6 +373,7 @@ const axeAngle = (a, t) => Math.sin(t * 2.1 + a.off) * 1.15;
 // 0 up, 1 about to fall, 2 down
 function stampAt(s, t) { const k = (t + s.off) % 3; return k < 1.5 ? [0, 0] : k < 2 ? [1, 0.04] : k < 2.12 ? [2, (k - 2) / 0.12] : k < 2.5 ? [2, 1] : [0, 1 - (k - 2.5) / 0.5]; }
 function drawTraps(c, L, t, seen) {
+	drawGadgets(c, L, t, seen);
 	for (const a of L.axes) if (seen(a.x, 220)) {
 		c.save(); c.translate(a.x, a.y); c.rotate(-axeAngle(a, t)); path(c, [0, 0, 0, a.len - 14], false); line(c, DARK, 7); path(c, [0, 0, 0, a.len - 14], false); line(c, "#9a6a3a", 3.6); c.translate(0, a.len);
 		c.beginPath(); c.moveTo(-5, -22); c.quadraticCurveTo(-26, -20, -25, 6); c.quadraticCurveTo(0, 20, 25, 6); c.quadraticCurveTo(26, -20, 5, -22); c.closePath(); c.fillStyle = "#c9d6f2"; c.fill(); line(c, DARK, 2); c.beginPath(); c.moveTo(-24, 5); c.quadraticCurveTo(0, 18, 24, 5); line(c, "#fff", 3); c.restore(); oval(c, a.x, a.y, 9, 7, "#6a748a"); line(c, DARK, 2);
@@ -386,7 +395,7 @@ function drawShot2(c, s, t) {
 		case "bolt": path(c, [s.x - 26, s.y + 3, s.x - 10, s.y - 7, s.x - 6, s.y + 3, s.x + 10, s.y - 7, s.x + 26 * Math.sign(s.vx), s.y], false); line(c, INK, 7); path(c, [s.x - 26, s.y + 3, s.x - 10, s.y - 7, s.x - 6, s.y + 3, s.x + 10, s.y - 7, s.x + 26 * Math.sign(s.vx), s.y], false); line(c, "#ffe45c", 4); break;
 		case "bomb": oval(c, s.x, s.y, 11, 11, "#9fe6ff"); line(c, INK, 1.8); oval(c, s.x - 3, s.y - 3, 4, 3, "#fff"); break;
 		case "quake": at(c, s.x, s.y + 2, () => flameBody(c, 26, 32, t * 2, ["#1d6bff", "#6fd0ff", "#f0ffff", INK])); break;
-		default: return false;
+		default: return drawShot3(c, s, t);
 	}
 	return true;
 }

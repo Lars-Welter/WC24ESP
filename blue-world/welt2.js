@@ -62,7 +62,11 @@ WEAPONS.push(
 HEART_PRICE.push(3000, 6000, 10000, 15000, 20000);
 ARMOR_PRICE.push(6000, 14000, 28000);
 ARMOR_NAME.push("Drachenpanzer", "Sternenrüstung", "Himmelsrüstung");
-const coinValue = (w) => (w < 10 ? w + 1 : 12 + 3 * (w - 10));
+// Worlds 1 to 10 have no buildings in the story, but the building kit may put some there.
+[["cave", "glut", "frog", "imp", "beetle"], ["cave", "spit", "frog", "imp", "fly"], ["cave", "frog", "glut", "shield", "fly"], ["temple", "ghost", "frog", "imp", "shield"], ["cave", "glut", "lancer", "fly", "rock"], ["castle", "fly", "imp", "archer", "lancer"], ["temple", "rock", "glut", "archer", "spit"], ["cave", "rock", "beetle", "ghost", "spit"], ["temple", "spit", "rock", "ghost", "lancer"], ["castle", "rock", "shield", "archer", "ghost", "lancer"]]
+	.forEach(([kind, ...foes], i) => Object.assign(WORLDS[i], { in: kind, foes, wall: [WORLDS[i].dark, WORLDS[i].dark] }));
+
+const coinValue = (w) => (w < 10 ? w + 1 : w < 20 ? 12 + 3 * (w - 10) : 42 + 4 * (w - 20));
 const HEARTS_1 = 5, ARMOR_1 = 3; // how much of both there is in part 1
 
 const CLOTHES = [
@@ -102,12 +106,13 @@ const MOTTOS = [
 	[],
 ];
 
-function makeLevel2(n) {
-	const rnd = rng(n * 6151 + 29), int = (a, b) => a + Math.floor(rnd() * (b - a + 1)), pick = (l) => l[int(0, l.length - 1)];
-	const w = worldOf(n), th = WORLDS[w], day = (n - 1) % 10, boss = day === 9, hard = (n - 100) / 100;
+// opt.list: the parts by name, one after the other, as they come from the building kit.
+function makeLevel2(n, opt = {}) {
+	const rnd = rng(opt.seed || n * 6151 + 29), int = (a, b) => a + Math.floor(rnd() * (b - a + 1)), pick = (l) => l[int(0, l.length - 1)];
+	const w = worldOf(n), th = WORLDS[w], day = opt.list ? (opt.dark ? 6 : 0) : (n - 1) % 10, boss = opt.list ? !!opt.boss : day === 9, hard = n > 200 ? 0.45 + (n - 200) / 140 : Math.max(0, (n - 100) / 100), far = n > 200;
 	const g = [], roof = [], wall = [];
 	const L = { n, w, boss, g, roof, wall, plats: [], coins: [], enemies: [], springs: [], spikes: [], geysers: [], rain: [], crates: [], flags: [], decor: [], parts: [],
-		items: [], chests: [], axes: [], stamps: [], drips: [], bars: [], darts: [], rolls: [], halls: [], doors: [], dark: day === 6, motto: MOTTOS[day][w - 10] || "" };
+		items: [], chests: [], axes: [], stamps: [], drips: [], bars: [], darts: [], rolls: [], halls: [], doors: [], marks: [], fences: [], belts: [], beams: [], ports: [], dark: day === 6, motto: MOTTOS[day][w - 10] || "" };
 	let h = 11, inside = false, clear = 7;
 
 	const col = (v) => { g.push(v); roof.push(inside ? Math.max(0, h - clear) : 0); wall.push(inside ? 1 : 0); };
@@ -137,7 +142,7 @@ function makeLevel2(n) {
 		mover() { clear = 7; const x = g.length, k = int(9, 13); pit(k); plat(x + 1, h, 3, "move", { x0: (x + 1) * T, dx: (k - 5) * T, sp: 0.8 + hard * 0.35 }); arc(x + 2, k - 4, h - 2); flat(4); },
 		lifts() { steady(); clear = 9; const x = g.length; pit(2); for (let i = 0; i < 2; i++) { const c = g.length; plat(c, h - 1, 3, "lift", { y0: (h - 2.6) * T, dy: 2.6 * T, sp: 1 + hard * 0.3, off: i * 2.4 }); row(c, 3, h - 5); pit(5); } flat(5); if (rnd() < 0.5) foe(g.length - 2, h); L.parts.push(["lifts", x]); },
 		spikes() { clear = 7; flat(3); for (let i = 0; i < 2 + (hard > 0.5 ? 1 : 0); i++) { const k = int(2, 3), x = g.length; L.spikes.push({ x: x * T, y: h * T, w: k * T }); flat(k); arc(x - 1, k + 2, h - 1); flat(5); } },
-		storeys() { steady(); clear = 9; const x = g.length; flat(18); plat(x + 3, h - 3, 4); plat(x + 9, h - 3, 6); row(x + 3, 4, h - 4); row(x + 9, 4, h - 4); row(x + 4, 8, h - 1); foe(x + 7, h); foe(x + 13, h); foe(x + 12, h - 3, pick(["archer", "imp", "mage"])).perch = [(x + 9) * T, (x + 15) * T]; if (rnd() < 0.6) chest(x + 14, h - 3); },
+		storeys() { steady(); clear = 9; const x = g.length; flat(18); plat(x + 3, h - 3, 4); plat(x + 9, h - 3, 6); row(x + 3, 4, h - 4); row(x + 9, 4, h - 4); row(x + 4, 8, h - 1); foe(x + 7, h); foe(x + 13, h); foe(x + 12, h - 3, pick(far ? ["turret", "imp", "robo"] : ["archer", "imp", "mage"])).perch = [(x + 9) * T, (x + 15) * T]; if (rnd() < 0.6) chest(x + 14, h - 3); },
 		// outside
 		steps() { const up = h > 9; for (let i = 0; i < 3; i++) { shift(up ? -2 : 1, up ? -1 : 2); const x = g.length; flat(int(3, 5)); row(x, 2, h - 1); } flat(3); foe(g.length - 2, h); },
 		spring() { if (h < 11) { h = 11; flat(4); } flat(4); L.springs.push({ x: (g.length - 0.5) * T, y: h * T, t: 0 }); for (let i = 2; i < 6; i++) coin(g.length - 1, h - i); h -= 5; const x = g.length; flat(8); row(x + 2, 3, h - 1); if (rnd() < 0.5) chest(x + 5, h); h += 2; flat(3); h = Math.min(12, h + 3); flat(3); },
@@ -156,21 +161,23 @@ function makeLevel2(n) {
 		// a whole guard: the gate opens when all of them are beaten
 		hall() {
 			steady(); flat(3); clear = 9;
-			const x = g.length, k = int(18, 22), list = [], m = 3 + (day === 8 ? 2 : 0) + Math.round(hard * 2), kinds = pool.filter((q) => !["worm", "mimic", "wisp", "ghost", "spider"].includes(q));
+			const x = g.length, k = int(18, 22), list = [], m = 3 + (day === 8 ? 2 : 0) + Math.round(hard * 2), kinds = pool.filter((q) => !["worm", "mimic", "wisp", "ghost", "spider", "ufo", "stern"].includes(q));
 			flat(k); plat(x + 4, h - 3, 4); plat(x + k - 8, h - 3, 4); row(x + 4, 4, h - 4); row(x + k - 8, 4, h - 4);
 			for (let i = 0; i < m; i++) { const e = foe(x + 6 + Math.floor((i * (k - 8)) / m), h, pick(kinds.length ? kinds : ["shield"])); e.lim = [(x + 1) * T, (x + k - 1) * T]; list.push(e); }
-			const a = foe(x + k - 6, h - 3, "archer"); a.perch = [(x + k - 8) * T, (x + k - 4) * T]; list.push(a);
-			if (n > 105) { const cap = foe(x + k - 4, h, pick(["shield", "lancer"])); cap.captain = true; cap.lim = [(x + 1) * T, (x + k - 1) * T]; list.push(cap); }
+			const a = foe(x + k - 6, h - 3, far ? "turret" : "archer"); a.perch = [(x + k - 8) * T, (x + k - 4) * T]; list.push(a);
+			if (n > 105) { const cap = foe(x + k - 4, h, pick(far ? ["robo", "bandit"] : ["shield", "lancer"])); cap.captain = true; cap.lim = [(x + 1) * T, (x + k - 1) * T]; list.push(cap); }
 			L.halls.push({ x0: x * T, x1: (x + k) * T, y: h * T, list, st: 0, up: 0 });
 			flat(5); if (rnd() < 0.7) chest(g.length - 3, h);
 		},
 	};
+	const tools = { L, g, rnd, hard, flat, pit, shift, coin, row, arc, foe, steady, clear: (v) => (clear = v), get h() { return h; }, set h(v) { h = v; } };
+	for (const k in PARTS3) parts[k] = () => PARTS3[k](tools);
 	const OUT = ["patrol", "patrol", "gap", "stones", "steps", "spring", "crumble", "mover", "lifts", "spikes", "storeys", "geysers", "crates", "rain"];
-	const TRAPS = { cave: ["drips", "drips", "rolls", "bars", "spikes"], temple: ["darts", "rolls", "stamps", "bars", "spikes"], castle: ["axes", "stamps", "darts", "bars", "axes"] }[th.in];
+	const TRAPS = { cave: ["drips", "drips", "rolls", "bars", "spikes"], temple: ["darts", "rolls", "stamps", "bars", "spikes"], castle: ["axes", "stamps", "darts", "bars", "axes"], station: ["lasers", "belts", "stamps", "darts", "bars", "spikes"] }[th.in];
 	const IN = ["patrol", "patrol", "gap", "stones", "crumble", "mover", "lifts", "storeys", "stairs", "treasure", ...TRAPS, ...TRAPS];
 	const JUMPS = ["stones", "crumble", "mover", "lifts", "spring", "gap", "stones", "spikes"];
 	// what a day looks like: [inside?, which parts, how many columns]
-	const PLAN = [
+	const PLAN = far ? plan3(th.in)[day] : [
 		[[0, OUT, 60], [1, IN, 60], [0, OUT, 40]],
 		[[0, OUT, 14], [1, IN, 140], [0, OUT, 16]],
 		[[0, OUT, 34], [1, ["hall", "patrol", "stairs"], 80], [0, OUT, 20], [1, ["hall", ...TRAPS], 45]],
@@ -184,12 +191,22 @@ function makeLevel2(n) {
 	][day];
 
 	flat(8); row(4, 3, h - 1);
-	if (day === 3) { flat(4); item(g.length - 2, h - 2, RIDES[1 + (w - 10) % 4]); flat(2); }
+	if (opt.list) { /* the builder decides */ }
+	else if (day === 3) { flat(4); item(g.length - 2, h - 2, RIDES[far ? 5 + (w % 2) : 1 + (w - 10) % 4]); flat(2); }
 	else if (rnd() < 0.7) { flat(3); item(g.length - 1, h - 3); flat(2); }
 	const total = PLAN.reduce((a, q) => a + q[2], 0) * (0.84 + hard * 0.12);
 	let last = "", flags = 0;
 	const flag = () => { flat(3); L.flags.push({ x: (g.length - 1.5) * T, y: h * T, on: false }); flat(2); };
-	for (const [inn, menu, size] of PLAN) {
+	for (const key of opt.list || []) {
+		if (key === "house") { if (inside) leave(); else enter(); L.parts.push([key, g.length]); continue; }
+		if (TRAPS.concat("drips", "axes", "stamps", "darts", "rolls").includes(key) && !["spikes", "bars", "lasers", "belts"].includes(key) && !inside) enter();
+		if (["steps", "spring", "geysers", "rain", "crates"].includes(key) && inside) leave();
+		L.parts.push([key, g.length]);
+		if (key === "flag") flag(); else if (["hens", "folk", "fairy"].includes(key)) { flat(8); L.marks.push({ key, x: (g.length - 3.5) * T, y: h * T }); } else if (key === "power") { flat(3); item(g.length - 1, h - 3); flat(2); } else parts[key]();
+		clear = 7; flat(2);
+	}
+	if (opt.list && inside && !boss) leave();
+	for (const [inn, menu, size] of opt.list ? [] : PLAN) {
 		if (inn) enter(); else leave();
 		const end = g.length + size * (0.84 + hard * 0.12);
 		let first = menu[0] === "hall" || menu[0] === "treasure";
@@ -209,10 +226,10 @@ function makeLevel2(n) {
 	steady();
 	if (boss) enter();
 	clear = 99; flat(3); L.flags.push({ x: (g.length - 1.5) * T, y: h * T, on: false });
-	const a = g.length, aw = n === 200 ? 34 : boss ? 30 : 21;
+	const a = g.length, aw = n === 200 || n === LEVELS ? 34 : boss ? 30 : 21;
 	flat(aw);
 	L.arena = { x0: a * T, x1: (a + aw) * T, y: h * T };
-	if (boss) { plat(a + 4, h - 3, 4); plat(a + aw - 8, h - 3, 4); if (n === 200) plat(a + 14, h - 5, 6); }
+	if (boss) { plat(a + 4, h - 3, 4); plat(a + aw - 8, h - 3, 4); if (n === 200 || n === LEVELS) plat(a + 14, h - 5, 6); }
 	L.guard = { x: (a + aw - 6) * T, y: h * T };
 	L.cage = { x: (a + aw + 3) * T, y: h * T };
 	flat(8);
@@ -225,6 +242,7 @@ function makeLevel2(n) {
 		const r = (p.kind === "lift" ? p.y0 : p.y) / T - 5, c0 = Math.floor(p.x / T) - 1, c1 = Math.ceil((p.x + p.w + (p.dx || 0)) / T) + 1;
 		for (let c = c0; c <= c1; c++) if (need[c]) need[c] = Math.min(need[c], Math.floor(r));
 	}
+	for (const b of L.beams) for (let c = b.x0 / T - 1; c <= b.x1 / T; c++) if (need[c]) need[c] = Math.min(need[c], Math.floor(b.top / T) - 4);
 	const fixed = [...L.axes, ...L.stamps, ...L.drips];
 	for (let c = 0; c < g.length; c++) {
 		if (th.in === "cave" && need[c] > 1 && !fixed.some((f) => Math.abs(f.x / T - c) < 3) && rnd() < 0.4) need[c]--;
@@ -238,7 +256,7 @@ function makeLevel2(n) {
 	const near = (list, x, d) => list.some((o) => Math.abs(o.x + (o.w || 0) / 2 - x) < d * T);
 	for (let c = 16; c < a - 5; c++) {
 		const x = (c + 0.5) * T, level = [-3, -2, -1, 1, 2, 3].every((k) => g[c + k] === g[c]) && g[c] !== PIT;
-		if (!level || near(L.enemies, x, 5) || near(L.flags, x, 5) || near(L.spikes, x, 4) || near(L.springs, x, 4) || near(L.chests, x, 2) || near(L.stamps, x, 2) || L.halls.some((q) => x > q.x0 - 60 && x < q.x1 + 60)) continue;
+		if (!level || near(L.enemies, x, 5) || near(L.flags, x, 5) || near(L.spikes, x, 4) || near(L.springs, x, 4) || near(L.chests, x, 2) || near(L.stamps, x, 2) || near(L.fences, x, 2) || near(L.ports, x, 3) || L.beams.some((q) => x > q.x0 - 40 && x < q.x1 + 40) || L.halls.some((q) => x > q.x0 - 60 && x < q.x1 + 60)) continue;
 		if (rnd() < 0.2 + hard * 0.15) { inside = !!wall[c] && roof[c] > 0; foe(c, g[c]); }
 	}
 	for (let c = 1; c < g.length - 1; c++) if (g[c] !== PIT && !wall[c] && rnd() < 0.3) { const x = (c + rnd()) * T; if (g[Math.floor(x / T)] === g[c]) L.decor.push({ x, y: g[c] * T, s: 0.7 + rnd() * 0.6, v: rnd(), col: c }); }
