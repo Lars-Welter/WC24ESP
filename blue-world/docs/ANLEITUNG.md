@@ -149,27 +149,27 @@ Unter „Neue Waffen“ steht die nächste stärkere ganz vorn, unter „Deine W
 ist der Schaden pro Sekunde, daneben steht der Unterschied zur Waffe in der Hand. Der Knopf zum
 Wechseln geht im Level durch deine fünf stärksten.
 
-| Waffe | Preis | Besonderheit |
-| --- | --- | --- |
-| Holzschwert | am Anfang dabei | Lars' erstes Schwert |
-| Kupferklinge | 90 | Schärfer und etwas schneller |
-| Wasserschleuder | 380 | Trifft aus der Entfernung |
-| Eisschwert | 750 | Kalte Klinge gegen heiße Monster |
-| Frostspeer | 1.200 | Sehr große Reichweite |
-| Wellenstab | 2.000 | Die Welle geht durch alle Gegner |
-| Sturmhammer | 3.000 | Langsam, aber gewaltig |
-| Sternenbogen | 4.300 | Drei Eissterne auf einmal |
-| Gletscherklinge | 5.800 | Schlag und Frostwelle zugleich |
-| Blaue Sturmflut | 7.800 | Die stärkste Waffe der Blue Blys |
-| Drachenzahn | 5.000 | Schnell und sehr scharf |
-| Donneraxt | 8.000 | Schickt ein Beben über den Boden |
-| Mondbumerang | 12.000 | Trifft auf dem Hin- und Rückweg |
-| Blitzstab | 16.000 | Der Blitz geht durch alle Gegner |
-| Doppelklingen | 21.000 | Zwei Klingen, doppelt so schnell |
-| Kometenbogen | 27.000 | Fünf Kometen auf einmal |
-| Frostkanone | 33.000 | Die Eiskugel explodiert und trifft alle ringsum |
-| Phönixlanze | 40.000 | Riesige Reichweite und eine blaue Feder |
-| Klinge des Himmels | 50.000 | Damit kann Lars den Dämonenkönig besiegen |
+| | Waffe | Art | Stärke | Preis | Besonderheit |
+| --- | --- | --- | ---: | ---: | --- |
+| <img src="bilder/waffen/holzschwert.png" width="56" alt=""> | **Holzschwert** | Nahkampf | 3 | geschenkt | Aus Opas altem Stuhlbein. Jeder fängt mal klein an |
+| <img src="bilder/waffen/kupferklinge.png" width="56" alt=""> | **Kupferklinge** | Nahkampf | 5 | 90 | Glänzt schön und ist etwas schneller als Holz |
+| <img src="bilder/waffen/wasserschleuder.png" width="56" alt=""> | **Wasserschleuder** | Fernkampf | 6 | 380 | Platsch! Trifft auch aus der Entfernung |
+| <img src="bilder/waffen/eisschwert.png" width="56" alt=""> | **Eisschwert** | Nahkampf | 10 | 750 | Kalte Klinge gegen heiße Monster. Nicht dranlecken |
+| <img src="bilder/waffen/frostspeer.png" width="56" alt=""> | **Frostspeer** | Nahkampf | 14 | 1.200 | So lang, dass die Monster draußen bleiben |
+| <img src="bilder/waffen/wellenstab.png" width="56" alt=""> | **Wellenstab** | Fernkampf | 17 | 2.000 | Einmal schwenken, und die Welle spült durch alle Gegner |
+| <img src="bilder/waffen/sturmhammer.png" width="56" alt=""> | **Sturmhammer** | Nahkampf | 25 | 3.000 | Langsam wie Opa, aber gewaltig |
+| <img src="bilder/waffen/sternenbogen.png" width="56" alt=""> | **Sternenbogen** | Fernkampf | 40 | 4.300 | Drei Eissterne auf einmal, Zielen fast überflüssig |
+| <img src="bilder/waffen/gletscherklinge.png" width="56" alt=""> | **Gletscherklinge** | Nah und fern | 73 | 5.800 | Vorn ein Schlag, dahinter eine Frostwelle |
+| <img src="bilder/waffen/blaue-sturmflut.png" width="56" alt=""> | **Blaue Sturmflut** | Nah und fern | 125 | 7.800 | Der ganze Stolz der Blue Blys. Flamm Grudo hasst sie |
+| <img src="bilder/waffen/drachenzahn.png" width="56" alt=""> | **Drachenzahn** | Nahkampf | 148 | 5.000 | Der Drache hatte noch mehr davon. Schnell und sehr scharf |
+| <img src="bilder/waffen/donneraxt.png" width="56" alt=""> | **Donneraxt** | Nah und fern | 180 | 8.000 | Rums! Ein Beben läuft über den Boden, und alle wackeln mit |
+| <img src="bilder/waffen/mondbumerang.png" width="56" alt=""> | **Mondbumerang** | Fernkampf | 192 | 12.000 | Kommt immer zurück und trifft dabei gleich zweimal |
+| <img src="bilder/waffen/blitzstab.png" width="56" alt=""> | **Blitzstab** | Fernkampf | 224 | 16.000 | Gewitter für die Hosentasche. Der Blitz geht durch alle Gegner |
+| <img src="bilder/waffen/doppelklingen.png" width="56" alt=""> | **Doppelklingen** | Nahkampf | 311 | 21.000 | Links, rechts, links: zwei Klingen, doppelt so schnell |
+| <img src="bilder/waffen/kometenbogen.png" width="56" alt=""> | **Kometenbogen** | Fernkampf | 400 | 27.000 | Fünf Kometen auf einmal. Wünschen darfst du dir auch etwas |
+| <img src="bilder/waffen/frostkanone.png" width="56" alt=""> | **Frostkanone** | Fernkampf | 464 | 33.000 | Die größte Schneeballschlacht der Welt: Die Eiskugel explodiert |
+| <img src="bilder/waffen/phoenixlanze.png" width="56" alt=""> | **Phönixlanze** | Nah und fern | 522 | 40.000 | Riesige Reichweite, und eine blaue Feder fliegt voraus |
+| <img src="bilder/waffen/klinge-des-himmels.png" width="56" alt=""> | **Klinge des Himmels** | Nah und fern | 926 | 50.000 | In den Wolken geschmiedet. Vor ihr hat sogar Zornak Angst |
 
 Die Waffen ab Drachenzahn gibt es in Teil 2.
 
@@ -177,22 +177,22 @@ Die Waffen ab Drachenzahn gibt es in Teil 2.
 
 | Kleidung | Preis | Vorteil |
 | --- | --- | --- |
-| Waldläufer | 2.500 | Lars läuft schneller |
+| Waldläufer | 2.500 | Leise Sohlen, flinke Beine: Lars läuft schneller |
 | Höhlenforscher | 4.000 | Helles Licht im Dunkeln, zieht Münzen von weit her an |
-| Hasenkostüm | 6.000 | Lars springt höher |
-| Pirat | 8.000 | Jede Münze zählt anderthalbfach |
-| Magier | 11.000 | Power-ups halten doppelt so lange |
-| Ninja | 14.000 | Lars springt in der Luft noch einmal |
-| Ritter | 18.000 | Jeder Treffer tut ein halbes Herz weniger weh |
+| Hasenkostüm | 6.000 | Kuschlig, peinlich, praktisch: Lars springt höher |
+| Pirat | 8.000 | Arrr! Jede Münze zählt anderthalbfach |
+| Magier | 11.000 | Ein Hut voller Tricks: Power-ups halten doppelt so lange |
+| Ninja | 14.000 | Man sieht ihn kaum: Lars springt in der Luft noch einmal |
+| Ritter | 18.000 | Schwer, laut, sicher: Jeder Treffer tut ein halbes Herz weniger weh |
 
 ### Reittiere
 
 | Reittier | Preis | Vorteil |
 | --- | --- | --- |
-| Riesenhase | 4.000 | Springt viel höher als Lars |
-| Eisbär | 10.000 | Rennt kleine Gegner einfach um |
-| Blitzpferd | 16.000 | Schneller als alle anderen |
-| Blauer Drache | 26.000 | Gleitet durch die Luft, wenn du Sprung hältst |
+| Riesenhase | 4.000 | Springt viel höher als Lars und weiß das auch |
+| Eisbär | 10.000 | Will nur spielen, rennt kleine Gegner aber einfach um |
+| Blitzpferd | 16.000 | Schneller als alle anderen. Festhalten! |
+| Blauer Drache | 26.000 | Gleitet durch die Luft, wenn du Sprung hältst. Fensterplatz garantiert |
 
 Ein Reittier fängt einen Treffer ab und läuft dann weg. Ein gekauftes Reittier kommt nach 20 Sekunden
 oder am nächsten Rettungspunkt zurück.

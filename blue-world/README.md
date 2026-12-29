@@ -30,12 +30,62 @@ kämpfen. Schafft er es?
 | ![Lars bei Nacht mit Mond und Glühwürmchen](docs/bilder/nacht.png) Nachtwanderung, Level 4 | ![Lars fällt durch eine Falltür](docs/bilder/falltuer.png) Knack! Eine Falltür |
 | ![Kleidung im Laden](docs/bilder/kleidung.png) Kleidung mit Vorteilen | ![Die Weltkarte](docs/bilder/weltkarte.png) Weltkarte |
 
+## Die Waffen
+
+Angefangen hat alles mit einem Stuhlbein. 19 Waffen gibt es, vom Holzschwert bis zur Klinge des
+Himmels. Die Stärke ist der Schaden pro Sekunde.
+
+**Teil 1: gegen Flamm Grudo**
+
+<table>
+<tr>
+<td align="center" width="20%"><img src="docs/bilder/waffen/holzschwert.png" width="96" alt="Holzschwert"><br><b>Holzschwert</b><br>Stärke 3</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/kupferklinge.png" width="96" alt="Kupferklinge"><br><b>Kupferklinge</b><br>Stärke 5</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/wasserschleuder.png" width="96" alt="Wasserschleuder"><br><b>Wasserschleuder</b><br>Stärke 6</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/eisschwert.png" width="96" alt="Eisschwert"><br><b>Eisschwert</b><br>Stärke 10</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/frostspeer.png" width="96" alt="Frostspeer"><br><b>Frostspeer</b><br>Stärke 14</td>
+</tr>
+<tr>
+<td align="center" width="20%"><img src="docs/bilder/waffen/wellenstab.png" width="96" alt="Wellenstab"><br><b>Wellenstab</b><br>Stärke 17</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/sturmhammer.png" width="96" alt="Sturmhammer"><br><b>Sturmhammer</b><br>Stärke 25</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/sternenbogen.png" width="96" alt="Sternenbogen"><br><b>Sternenbogen</b><br>Stärke 40</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/gletscherklinge.png" width="96" alt="Gletscherklinge"><br><b>Gletscherklinge</b><br>Stärke 73</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/blaue-sturmflut.png" width="96" alt="Blaue Sturmflut"><br><b>Blaue Sturmflut</b><br>Stärke 125</td>
+</tr>
+</table>
+
+**Teil 2: gegen den Dämonenkönig**
+
+<table>
+<tr>
+<td align="center" width="20%"><img src="docs/bilder/waffen/drachenzahn.png" width="96" alt="Drachenzahn"><br><b>Drachenzahn</b><br>Stärke 148</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/donneraxt.png" width="96" alt="Donneraxt"><br><b>Donneraxt</b><br>Stärke 180</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/mondbumerang.png" width="96" alt="Mondbumerang"><br><b>Mondbumerang</b><br>Stärke 192</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/blitzstab.png" width="96" alt="Blitzstab"><br><b>Blitzstab</b><br>Stärke 224</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/doppelklingen.png" width="96" alt="Doppelklingen"><br><b>Doppelklingen</b><br>Stärke 311</td>
+</tr>
+<tr>
+<td align="center" width="20%"><img src="docs/bilder/waffen/kometenbogen.png" width="96" alt="Kometenbogen"><br><b>Kometenbogen</b><br>Stärke 400</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/frostkanone.png" width="96" alt="Frostkanone"><br><b>Frostkanone</b><br>Stärke 464</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/phoenixlanze.png" width="96" alt="Phönixlanze"><br><b>Phönixlanze</b><br>Stärke 522</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/klinge-des-himmels.png" width="96" alt="Klinge des Himmels"><br><b>Klinge des Himmels</b><br>Stärke 926</td>
+</tr>
+</table>
+
+| | |
+| --- | --- |
+| ![Drei Eissterne fliegen auf die Gegner zu](docs/bilder/kampf-sternenbogen.png) Sternenbogen: drei Schüsse auf einmal | ![Ein Beben läuft über den Boden](docs/bilder/kampf-donneraxt.png) Donneraxt: Rums, und alle wackeln |
+| ![Ein Blitz fährt durch die Gegner](docs/bilder/kampf-blitzstab.png) Blitzstab: Gewitter für die Hosentasche | ![Lars schwingt die Klinge des Himmels](docs/bilder/kampf-himmelsklinge.png) Klinge des Himmels: Zornak wird nervös |
+
+Preise und Besonderheiten stehen in der [Spielanleitung](docs/ANLEITUNG.md#waffen).
+
 ## Das steckt drin
 
 - 200 Level, 20 Bosse und ein Wächter am Ende jedes Levels
 - Geheimgänge in fast jedem Level und Falltüren, die in acht verschiedene Räume führen, vom
   Monsterkeller bis zur geheimen Hasenparty
-- 12 Tierarten, 8 Feen und 11 schräge Figuren, die etwas zu sagen haben
+- 12 Tierarten, 8 Feen und 11 schräge Figuren mit fast 150 Sprüchen
+- 170 Leveltitel, und jeder befreite Blue Bly hat einen Namen und seine eigene Meinung
 - Diebische Waschbären, Goldhasen, Hinterhalte, Nachtwanderungen und die Rache der Hühner
 - 19 verschiedene Gegner, vom kleinen Feuerling bis zum Steingolem
 - 19 Waffen, 8 Kleidungen, 4 Reittiere, Rüstungen, Herzen und Tränke

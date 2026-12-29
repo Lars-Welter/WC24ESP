@@ -49,6 +49,10 @@ Neue Waffen gehören ans Ende der Liste, denn die Spielstände merken sich die P
 
 Die Waffen in `WEAPONS` werden mit der Position stärker. Laden und Wechselknopf verlassen sich darauf.
 
+**Ein Spruch:** Kurze Rufe stehen in `CALLS`, Leveltitel in `MOTTOS_1` und `MOTTOS`, die Sätze nach dem
+Sieg in `FREED`. `vary` mischt eine Liste wie einen Kartenstapel: Nichts kommt doppelt, bevor alles
+einmal dran war.
+
 **Eine Figur:** Name, Ort und Sprüche in `FOLK`, Zeichnung in `FOLK_ART`. Tiere stehen in `PETS`,
 `PET_TALK` und `PET_ART`, Feen in `FAIRIES`.
 

@@ -225,6 +225,7 @@ function respawn() {
 	G.ride = save.mount; G.rideWait = 0; G.pow = freshPower();
 	G.safe = { ...G.spawn };
 	G.shots = []; G.haz = []; G.dead = 0; G.room = G.warp = null; G.angel = false; G.trail = [];
+	G.texts.push({ x: G.spawn.x, y: G.spawn.y - 62, s: call("again"), col: "#fff", t: 1.5 });
 	G.L.enemies = G.L.enemies.filter((e) => !e.minion);
 	// The guardian recovers only a little, so every attempt brings you closer.
 	if (G.boss && G.boss.hp > 0) { const hp = G.boss.hp; makeBoss(); G.boss.hp = Math.min(G.boss.max, hp + G.boss.max * 0.33); }
@@ -944,11 +945,31 @@ function purchase(id) {
 	wake(); sfx.flag(); store(); show("shop");
 }
 
+// Every freed Blue Bly has a name and something to say.
+const BLYS = ["Flocke", "Hoppel", "Mümmel", "Pünktchen", "Krümel", "Fussel", "Knopf", "Möhrchen", "Wuschel", "Schnuffel", "Tapsi", "Bohne", "Kiesel", "Lümmel", "Pusteblume", "Socke", "Brösel", "Pfiffikus", "Wolke", "Mokka", "Purzel", "Zimt", "Nuckel", "Rübe", "Fips", "Keks", "Muffin"];
+const FREED = [
+	"{b} ist wieder frei und hüpft davon.",
+	"{b} ist frei! „Danke, Lars! Hast du eine Möhre?“",
+	"{b} gibt dir einen Nasenstups. Dann ist {b} weg.",
+	"{b} ruft: „Endlich! In dem Käfig gab es nicht mal WLAN.“",
+	"{b} ist frei und sucht jetzt die anderen.",
+	"{b} tanzt vor Freude und tritt dir auf den Fuß.",
+	"{b} sagt: „Ich hatte alles im Griff.“ Na klar.",
+	"{b} ist gerettet. Der Käfig wird jetzt ein Blumenkübel.",
+	"{b} winkt mit beiden Ohren.",
+	"{b} fragt: „Bist du der von dem Plakat?“",
+	"{b} ist frei und will sofort ein Autogramm.",
+	"{b} umarmt dich. Du hast jetzt überall Fell.",
+	"{b} sagt: „Der Wächter hat geschnarcht. Furchtbar!“",
+	"{b} ist frei. Zu Hause gibt es heute Möhrenkuchen.",
+	"{b} macht drei Saltos. Zwei davon gelingen.",
+	"{b} flüstert: „Ich habe dem Wächter die Schuhe zusammengebunden.“",
+];
 function buildResult() {
 	const r = G.result, w = worldOf(r.n);
 	$("resTitle").textContent = r.n % 10 ? `Level ${r.n} geschafft` : `${WORLDS[w].boss} ist besiegt`;
 	$("resStars").innerHTML = starRow(r.stars);
-	$("resText").textContent = r.n % 10 ? "Ein Blue Bly ist wieder frei." : `Die Welt ${WORLDS[w].name} gehört wieder den Blue Blys.`;
+	$("resText").textContent = r.n % 10 ? FREED[(r.n * 5) % FREED.length].replace(/\{b\}/g, BLYS[(r.n * 4) % BLYS.length]) : `Die Welt ${WORLDS[w].name} gehört wieder den Blue Blys.`;
 	$("resList").innerHTML = [["Bis zum Käfig gekommen", true], ["80 % der Münzen gesammelt", r.many], ["Ohne Niederlage", r.clean], ...(r.secret ? [["Geheimgang gefunden", r.found]] : [])].map(([a, b]) => `<li class="${b ? "on" : ""}">${a}</li>`).join("");
 	$("resCoins").textContent = `${de(r.coins)} Münzen gesammelt, ${de(r.bonus)} als Belohnung`;
 	const k = nextBuy();

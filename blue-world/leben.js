@@ -3,11 +3,23 @@
 // fairies, odd people who talk, thieves and ambushes. addLife(L, n) puts them on top of a
 // finished level with dice of their own, so the ground of every level stays as it is.
 
-const MOTTOS_1 = ["", "Besuch am Wegrand", "Hühnerchaos", "Nachtwanderung", "Diebesbande", "Feenflug", "Hasenritt", "Hinterhalt", "Goldrausch", ""];
+// Titles by day, one for every world.
+const MOTTOS_1 = [
+	[],
+	["Besuch am Wegrand", "Opa wartet schon", "Leute gibt es hier", "Kaffeeklatsch", "Kalte Nachbarn", "Gäste aus den Wolken", "Plausch im Staub", "Stimmen im Stollen", "Heiße Gespräche", "Letzte Freunde"],
+	["Hühnerchaos", "Gack im Wald", "Strandhühner", "Gegacker im Nebel", "Tiefkühlhühner", "Hühner können fliegen", "Staubige Federn", "Hühner unter Tage", "Grillgefahr", "Huhn im Schloss"],
+	["Nachtwanderung", "Funkelnde Nacht", "Mond über dem Meer", "Irrlichter", "Polarnacht", "Zu den Sternen", "Wüstennacht", "Schicht im Dunkeln", "Rote Nacht", "Mitternacht"],
+	["Diebesbande", "Rudi war hier", "Strandräuber", "Lange Finger", "Taschen zuhalten!", "Luftpiraten", "Haltet den Dieb!", "Rudi gräbt mit", "Heiße Ware", "Rudis großer Coup"],
+	["Feenflug", "Glitzer im Wald", "Feen am Strand", "Licht im Nebel", "Feenstaub im Schnee", "Flügel, überall Flügel", "Oase der Feen", "Glitzer im Gestein", "Funkelnde Hilfe", "Letzter Feenstaub"],
+	["Hasenritt", "Galopp im Wald", "Strandgalopp", "Hopp durchs Moor", "Schlittenfahrt ohne Schlitten", "Über den Wolken", "Staubwolke", "Ritt durch den Stollen", "Heiße Hufe", "Sturm auf die Festung"],
+	["Hinterhalt", "Hinter jedem Kristall", "Angriff der Krabben", "Schatten im Nebel", "Frostige Falle", "Überfall von oben", "Sie kommen aus der Asche", "Lauernde Glut", "Umzingelt", "Grudos Leibgarde"],
+	["Goldrausch", "Goldene Pfoten", "Piratenschatz", "Gold im Schlamm", "Gold auf Eis", "Münzregen", "Wüstengold", "Goldader", "Flüssiges Gold", "Grudos Schatz"],
+	[],
+];
 
 const PETS = [["hen", "sheep", "hedgehog"], ["squirrel", "hedgehog", "owl"], ["crab", "duck", "turtle"], ["duck", "snail", "owl"], ["penguin", "penguin", "sheep"], ["sheep", "owl", "duck"], ["snail", "turtle", "hen"], ["cat", "hedgehog", "snail"], ["hen", "pig", "turtle"], ["cat", "hen", "owl"],
 	["hen", "sheep", "pig"], ["snail", "cat", "hedgehog"], ["squirrel", "turtle", "hen"], ["crab", "duck", "turtle"], ["cat", "owl", "hen"], ["snail", "hedgehog", "squirrel"], ["cat", "turtle", "hen"], ["sheep", "owl", "pig"], ["hen", "cat", "sheep"], ["pig", "cat", "hen"]];
-const PET_TALK = { hen: ["Gack!", "Gack gack!", "Bock?"], sheep: ["Mäh!", "Mäh, Trampolin!"], hedgehog: ["Pieks!", "Nicht drücken"], duck: ["Quak!", "Quak, mir nach!"], crab: ["Zwick!", "Schnipp schnapp"], snail: ["Nur keine Hektik", "Bin gleich da"], penguin: ["Huiii!", "Platz da!"], cat: ["Miau", "Schnurr"], pig: ["Oink!", "Grunz, hüpf!"], owl: ["Huhu!", "Schuhu?"], squirrel: ["Meine Nuss!", "Knusper"], turtle: ["Keiner da", "Zimmer besetzt"] };
+const PET_TALK = { hen: ["Gack!", "Gack gack!", "Bock?", "Ei, ei, ei!", "Pock pock!", "Das Ei war zuerst da"], sheep: ["Mäh!", "Mäh, Trampolin!", "Rasen mäh ich", "Wolle kaufen?", "Zähl mich nicht!"], hedgehog: ["Pieks!", "Nicht drücken", "Ich bin kuschlig. Innen.", "Frisur sitzt"], duck: ["Quak!", "Quak, mir nach!", "Brot dabei?", "Alles in Reihe!"], crab: ["Zwick!", "Schnipp schnapp", "Ich geh seitwärts", "Nächster, Haare schneiden!"], snail: ["Nur keine Hektik", "Bin gleich da", "Ich bin gerannt!", "Haus dabei, alles gut", "Überhol mich nicht"], penguin: ["Huiii!", "Platz da!", "Bahn frei!", "Schicker Anzug, oder?"], cat: ["Miau", "Schnurr", "Personal! Futter!", "Ich folge dir nicht. Zufall."], pig: ["Oink!", "Grunz, hüpf!", "Schlammbad gefällig?", "Schwein gehabt!"], owl: ["Huhu!", "Schuhu?", "Es ist Tag. Gute Nacht.", "Ich weiß was"], squirrel: ["Meine Nuss!", "Knusper", "Wo hab ich sie vergraben?", "Weg da, Winter kommt!"], turtle: ["Keiner da", "Zimmer besetzt", "Klopf klopf? Nein.", "Später wieder kommen"] };
 
 const FAIRIES = {
 	heal: ["#ff9ec2", "Heilfee: Aua weg!"], luck: ["#ffe45c", "Glücksfee: Es regnet Gold!"], wind: ["#c8f4ff", "Windfee: Flieg, Lars!"], guard: ["#7ff0ff", "Schutzfee: Hinter mich!"],
@@ -16,19 +28,39 @@ const FAIRIES = {
 
 // Who one meets. where: 0 anywhere, 1 outside, 2 inside buildings and in dark worlds.
 const FOLK = {
-	opa: { name: "Opa Hase", where: 1, gift: 4, lines: ["Früher waren die Level noch bergauf. In beide Richtungen!", "Hast du meine Brille gesehen? Ach, da ist sie ja. Auf der Nase.", "Ich habe Flamm Grudo mal besiegt. Beim Kartenspielen.", "Iss Möhren, Junge! Ich bin 104 und sehe jeden Käfig.", "Zu meiner Zeit gab es nur ein Level. Und das war kaputt.", "Level {n}? Da war ich schon. Ist schön da. Bis auf alles."] },
-	fritz: { name: "Fritz Funke", where: 0, gift: 3, lines: ["Nicht hauen! Ich bin Pazifist. Mir ist nur sehr heiß.", "Ich wollte Gärtner werden. Aber alle Blumen brennen ab.", "Hast du mal eine Marmelade? Den Toast mache ich selbst.", "Die anderen Glutlinge lachen über mich. Ich habe Angst im Dunkeln.", "Umarmung? Ach so. Ja. Verstehe. Ich bin aus Feuer.", "Ich schreibe Gedichte: Feuer ist heiß, Eis ist kalt, ich bin Fritz. Ende."] },
-	manni: { name: "Maulwurf Manni", where: 0, gift: 3, lines: ["Psst: Wenn ein Busch wackelt, hau drauf!", "Ich habe hier alles untergraben. Auch die Falltüren. Tschuldigung.", "Ich suche den Ausgang. Seit Dienstag.", "Bretter im Boden? Drüberspringen! Oder reinfallen. Ist auch lustig.", "Rechts geht es zum Käfig. Oder links. Ich sehe ja nichts.", "Risse in der Wand sind keine Kunst. Hau mal dagegen."] },
-	zausel: { name: "Zauberer Zausel", where: 0, gift: 0, spell: true, lines: ["Hokuspokus, Fidibus! Oh. Das war der falsche Spruch.", "Abrakadabra, dreimal Spinat! Hoppla.", "Achtung, ich zaubere! Früher war das strafbar.", "Simsala, äh, wie ging das weiter?", "Mein Zauberstab ist neu. Die Anleitung ist leider auf Krötisch."] },
-	knut: { name: "Knochen Knut", where: 2, gift: 4, lines: ["Ich tanze für mein Leben gern. Na ja. Ohne Leben.", "Lachst du? Das geht mir durch Mark und Bein.", "Ich mache Diät. Sieht man, oder?", "Der Hund von Flamm Grudo hat mein Schienbein vergraben.", "Komm, wir tanzen! Ich habe niemanden zum Ausgehen.", "Ich spiele Xylofon. Auf mir selbst."] },
-	gisela: { name: "Geist Gisela", where: 2, gift: 3, lines: ["Buh! Hast du dich erschreckt? Nein? Schade.", "Ich spuke hier nur zur Miete.", "Ich gehe durch Wände. Nur Türen kann ich nicht.", "Das ist kein Bettlaken. Das ist Mode!", "Mein Therapeut sagt, ich soll loslassen. Dann falle ich durch den Boden.", "Kannst du um Mitternacht wiederkommen? Da bin ich gruseliger."] },
-	klapper: { name: "Leere Rüstung", where: 2, gift: 4, lines: ["Hast du einen Ritter gesehen? Er muss irgendwo in mir stecken.", "Klapper. Quietsch. Verzeihung, das war das Frühstück.", "Ich bewache diesen Gang. Vor wem, sagt mir keiner.", "Bitte nicht rütteln. Beim letzten Mal habe ich drei Tage meinen Arm gesucht.", "Innen bin ich ganz weich. Also leer.", "Schickes Schwert! Meins ist beim Rosten."] },
-	detlef: { name: "Dämon Detlef", where: 0, from: 101, gift: 5, lines: ["Wir streiken! Mehr Pause, weniger Lars!", "Überstunden seit Level 101. Und die Kantine! Nur Lava.", "Geh ruhig weiter. Ich habe dich nicht gesehen. Feierabend.", "Zornak zahlt uns in Kieselsteinen. Es sind nicht mal schöne.", "Ich bin eigentlich Yogalehrer. Der Baum. Der Hund. Der Dämon.", "Wenn du gewinnst, brauchst du noch einen Türsteher?"] },
-	fredi: { name: "Schneemann Fredi", where: 1, gift: 4, lines: ["Mir ist heute so komisch. Irgendwie flüssig.", "Finger weg von meiner Nase! Du bist doch kein Hase? Oh nein.", "Sag dem Feuermonster, ich bin nicht zu Hause.", "Mein Hobby? Rumstehen. Darin bin ich Weltmeister.", "Im Sommer mache ich immer Urlaub. In der Pfütze."] },
-	kasimir: { name: "Kapitän Kasimir", where: 1, gift: 4, lines: ["Ahoi! Wo ist das Meer? Eben war es noch da.", "Mein Schiff ist gesunken. Dreimal. Heute.", "Mein Papagei ist ein Huhn. Bitte sag es ihm nicht.", "Ich habe den Schatz vergraben und die Karte gegessen.", "Ein Pirat fürchtet nichts! Ist das eine Krabbe? Hilfe!"] },
-	lotte: { name: "Lotte Langohr", where: 1, gift: 3, lines: ["Bist du der echte Lars? Der auf dem Plakat ist größer.", "Wenn ich groß bin, werde ich auch Level.", "Ich spiele Verstecken. Seit gestern sucht mich keiner.", "Kannst du mal kurz den Boden halten? Er ist Lava.", "Ich habe die Hühner freigelassen. Alle. War das falsch?", "Mama sagt, ich darf nicht in den Keller. Da ist die Party."] },
+	opa: { name: "Opa Hase", where: 1, gift: 4, lines: ["Früher waren die Level noch bergauf. In beide Richtungen!", "Hast du meine Brille gesehen? Ach, da ist sie ja. Auf der Nase.", "Ich habe Flamm Grudo mal besiegt. Beim Kartenspielen.", "Iss Möhren, Junge! Ich bin 104 und sehe jeden Käfig.", "Zu meiner Zeit gab es nur ein Level. Und das war kaputt.", "Level {n}? Da war ich schon. Ist schön da. Bis auf alles.", "Mein Rezept gegen Monster? Mittagsschlaf. Bis sie weg sind.", "{welt}? Hier habe ich meine Hasi kennengelernt. Und meinen Hexenschuss.", "{waffe}? Wir hatten damals nur einen Löffel. Zu dritt.", "Lauf nicht so schnell, Junge. Sonst bist du ja gleich da.", "{boss}? Den kenne ich noch als kleines Flämmchen. Hat immer gezündelt.", "Mein Hörgerät ist kaputt. Was? Nein, danke, ich habe schon gegessen.", "Wenn du fällst, steh auf. Außer es ist gemütlich da unten.", "Ich warte hier auf den Bus. Seit 1974."] },
+	fritz: { name: "Fritz Funke", where: 0, gift: 3, lines: ["Nicht hauen! Ich bin Pazifist. Mir ist nur sehr heiß.", "Ich wollte Gärtner werden. Aber alle Blumen brennen ab.", "Hast du mal eine Marmelade? Den Toast mache ich selbst.", "Die anderen Glutlinge lachen über mich. Ich habe Angst im Dunkeln.", "Umarmung? Ach so. Ja. Verstehe. Ich bin aus Feuer.", "Ich schreibe Gedichte: Feuer ist heiß, Eis ist kalt, ich bin Fritz. Ende.", "Bitte nicht pusten, ich bin kitzlig.", "Ich bin kein Monster. Ich bin eine Kerze mit Beinen.", "Regen ist mein Horrorfilm.", "Ich wollte einen Schneemann umarmen. Wir reden nicht mehr darüber.", "{boss} sagt, ich soll böse gucken. So? Grrr. Entschuldigung.", "Zum Geburtstag wollte ich die Kerzen auspusten. Das war Familie!", "Die Blume heißt Petra. Petra, das ist Lars.", "{waffe}? Das sieht gefährlich aus. Ich gehe mal einen Schritt zurück."] },
+	manni: { name: "Maulwurf Manni", where: 0, gift: 3, lines: ["Psst: Wenn ein Busch wackelt, hau drauf!", "Ich habe hier alles untergraben. Auch die Falltüren. Tschuldigung.", "Ich suche den Ausgang. Seit Dienstag.", "Bretter im Boden? Drüberspringen! Oder reinfallen. Ist auch lustig.", "Rechts geht es zum Käfig. Oder links. Ich sehe ja nichts.", "Risse in der Wand sind keine Kunst. Hau mal dagegen.", "Ich habe eine Abkürzung gegraben. Sie ist drei Tage länger.", "Oben ist es mir zu hell. Unten ist es mir zu nass. Ich bin schwierig.", "Hast du meinen Presslufthammer gesehen? Ich sehe ihn auch nicht.", "Unter uns ist ein Badezimmer. Bitte anklopfen.", "Mein Navi sagt: Bitte wenden. Seit einer Woche.", "{welt}, sagst du? Ich dachte, ich bin in Australien.", "Wer andern eine Grube gräbt, ist Maulwurf von Beruf.", "Der grüne Punkt auf deiner Karte? Ein Gang von mir. Gern geschehen."] },
+	zausel: { name: "Zauberer Zausel", where: 0, gift: 0, spell: true, lines: ["Hokuspokus, Fidibus! Oh. Das war der falsche Spruch.", "Abrakadabra, dreimal Spinat! Hoppla.", "Achtung, ich zaubere! Früher war das strafbar.", "Simsala, äh, wie ging das weiter?", "Mein Zauberstab ist neu. Die Anleitung ist leider auf Krötisch.", "Ich mache dich unsichtbar! Hm. Ich sehe dich noch.", "Bitte zurücktreten. Der letzte Zuschauer ist jetzt ein Hocker.", "Dieser Zauber klappt immer. Also beim nächsten Mal bestimmt.", "Eene meene Hasenbein! Moment, war das eine Drohung?", "Ich habe an der Zauberschule den dritten Platz gemacht. Von hinten.", "Kaninchen aus dem Hut kann jeder. Ich kann Hut aus dem Kaninchen!", "{waffe}? Soll ich da etwas hineinzaubern? Nein? Schade. Ist sicherer."] },
+	knut: { name: "Knochen Knut", where: 2, gift: 4, lines: ["Ich tanze für mein Leben gern. Na ja. Ohne Leben.", "Lachst du? Das geht mir durch Mark und Bein.", "Ich mache Diät. Sieht man, oder?", "Der Hund von Flamm Grudo hat mein Schienbein vergraben.", "Komm, wir tanzen! Ich habe niemanden zum Ausgehen.", "Ich spiele Xylofon. Auf mir selbst.", "Mir ist kalt. Der Wind pfeift direkt durch.", "Mein Arzt sagt, ich brauche mehr Fleisch auf den Rippen.", "Ich wollte dir die Hand geben. Hier, behalt sie kurz.", "Ich habe kein Herz, aber ich mag dich trotzdem.", "Früher war ich Sportler. Jetzt bin ich das Gerüst davon.", "Bauchgefühl? Habe ich schon lange nicht mehr.", "{boss} wollte mich einstellen. Ich hatte nicht das Rückgrat, Nein zu sagen.", "Mein Lieblingsessen? Suppe. Sie bleibt nur nicht drin."] },
+	gisela: { name: "Geist Gisela", where: 2, gift: 3, lines: ["Buh! Hast du dich erschreckt? Nein? Schade.", "Ich spuke hier nur zur Miete.", "Ich gehe durch Wände. Nur Türen kann ich nicht.", "Das ist kein Bettlaken. Das ist Mode!", "Mein Therapeut sagt, ich soll loslassen. Dann falle ich durch den Boden.", "Kannst du um Mitternacht wiederkommen? Da bin ich gruseliger.", "Huhuuu! War das jetzt besser? Gib mir Punkte von eins bis zehn.", "Ich habe Angst vor Menschen. Die sind so undurchsichtig.", "Gestern habe ich mich im Spiegel erschreckt. Obwohl da keiner war.", "Bitte nicht waschen. Ich laufe ein.", "{welt} ist hübsch, aber die Heizung! Mir geht alles durch.", "Ich wollte Verstecken spielen. Ich war zu gut.", "Die Leere Rüstung schuldet mir noch fünf Taler. Da ist aber nichts zu holen.", "Rassel, rassel! Die Kette ist geliehen."] },
+	klapper: { name: "Leere Rüstung", where: 2, gift: 4, lines: ["Hast du einen Ritter gesehen? Er muss irgendwo in mir stecken.", "Klapper. Quietsch. Verzeihung, das war das Frühstück.", "Ich bewache diesen Gang. Vor wem, sagt mir keiner.", "Bitte nicht rütteln. Beim letzten Mal habe ich drei Tage meinen Arm gesucht.", "Innen bin ich ganz weich. Also leer.", "Schickes Schwert! Meins ist beim Rosten.", "Ich verliere leicht den Kopf. Er liegt meistens unter dem Schrank.", "Ein Tropfen Öl, der Herr? Ich nehme auch Salatöl.", "{waffe}! Darf ich mal halten? Nein? Verstehe. Wegen der Finger.", "Letzte Woche hat hier eine Maus gewohnt. Drei Zimmer, Küche, Helm.", "Ich bin bei Gewitter immer sehr angespannt.", "Man sagt, ich sei hohl. Das trifft mich. Es hallt sogar.", "Halt! Wer da? Ach, ich war es selbst.", "Bei mir ist noch ein Platz frei. Größe 54."] },
+	detlef: { name: "Dämon Detlef", where: 0, from: 101, gift: 5, lines: ["Wir streiken! Mehr Pause, weniger Lars!", "Überstunden seit Level 101. Und die Kantine! Nur Lava.", "Geh ruhig weiter. Ich habe dich nicht gesehen. Feierabend.", "Zornak zahlt uns in Kieselsteinen. Es sind nicht mal schöne.", "Ich bin eigentlich Yogalehrer. Der Baum. Der Hund. Der Dämon.", "Wenn du gewinnst, brauchst du noch einen Türsteher?", "{boss} hat mein Pausenbrot verbrannt. Schon wieder.", "Betriebsausflug war in die Lava. Fanden nicht alle gut.", "Ich habe drei Kinder und einen Drachen. Der Drache ist braver.", "Unsere Forderung: Fackeln mit Bewegungsmelder!", "Das Schild ist schwer. Kannst du mal kurz mitstreiken?", "Böse lachen musste ich in der Abendschule lernen. Mua. Ha.", "Zornak kennt nicht mal meinen Namen. Er nennt mich Dings.", "{waffe}? Oha. Ich trete lieber gleich der Gewerkschaft bei."] },
+	fredi: { name: "Schneemann Fredi", where: 1, gift: 4, lines: ["Mir ist heute so komisch. Irgendwie flüssig.", "Finger weg von meiner Nase! Du bist doch kein Hase? Oh nein.", "Sag dem Feuermonster, ich bin nicht zu Hause.", "Mein Hobby? Rumstehen. Darin bin ich Weltmeister.", "Im Sommer mache ich immer Urlaub. In der Pfütze.", "Kannst du mal am Ohr kratzen? Ich habe Äste.", "Wer hat hier geheizt? Ach so, das Monster.", "Ich bin aus drei Kugeln. Mit Sahne wären es vier.", "Heiße Liebe ist nichts für mich.", "Mein Opa war ein Eiswürfel. Er ist in einer Limo verschwunden.", "Kein Stress. Immer schön cool bleiben. Bitte. Dringend.", "Ich habe abgenommen! Unfreiwillig."] },
+	kasimir: { name: "Kapitän Kasimir", where: 1, gift: 4, lines: ["Ahoi! Wo ist das Meer? Eben war es noch da.", "Mein Schiff ist gesunken. Dreimal. Heute.", "Mein Papagei ist ein Huhn. Bitte sag es ihm nicht.", "Ich habe den Schatz vergraben und die Karte gegessen.", "Ein Pirat fürchtet nichts! Ist das eine Krabbe? Hilfe!", "Hisst die Segel! Welche Segel? Gute Frage.", "Ein Auge habe ich beim Kartenlesen verloren. Es liegt noch im Atlas.", "Arrr! Das heißt: Guten Tag.", "Mein Holzbein? Das ist ein Stuhl. Ich sitze nur sehr komisch.", "Ich bin seekrank. Und das an Land.", "{waffe}? Ich hatte mal einen Säbel. Jetzt habe ich einen Brieföffner.", "Das X auf der Karte war ein Marmeladenfleck."] },
+	lotte: { name: "Lotte Langohr", where: 1, gift: 3, lines: ["Bist du der echte Lars? Der auf dem Plakat ist größer.", "Wenn ich groß bin, werde ich auch Level.", "Ich spiele Verstecken. Seit gestern sucht mich keiner.", "Kannst du mal kurz den Boden halten? Er ist Lava.", "Ich habe die Hühner freigelassen. Alle. War das falsch?", "Mama sagt, ich darf nicht in den Keller. Da ist die Party.", "Weißt du, wie viele Level es gibt? Ich kann schon bis elf zählen.", "Ich habe {boss} einen Brief geschrieben. Er soll sich schämen.", "Darf ich mal {waffe} halten? Nur ganz kurz? Bis morgen?", "Ich habe ein Bild von dir gemalt. Du hast fünf Beine.", "Warum trägt der Zauberer ein Kleid? Darf ich auch zaubern?", "Der Igel wollte keinen Luftballon. Jetzt gibt es keinen mehr.", "Bist du müde? Ich nicht. Ich habe drei Limos getrunken.", "Wenn du oben bist, winkst du mir dann? Versprochen?"] },
 };
-const OUCH = ["Aua! Ich bin doch gar kein Monster!", "He! Ich habe Rücken!", "Das sage ich meiner Mama!", "Eins zu null für dich.", "Hauen ist keine Begrüßung!"];
+const OUCH = ["Aua! Ich bin doch gar kein Monster!", "He! Ich habe Rücken!", "Das sage ich meiner Mama!", "Eins zu null für dich.", "Hauen ist keine Begrüßung!", "Autsch! Das gibt einen blauen Fleck. Passt ja.", "Zielübungen bitte da drüben!", "Ich schreibe mir das auf. Mit Datum.", "Danke, jetzt sitzt der Wirbel wieder.", "Noch einmal, und ich weine. Laut."];
+// Short calls that would get dull if they were always the same.
+const CALLS = {
+	lid: ["Knack!", "Knirsch!", "Huch?", "Oh oh!", "Krks!"], phew: ["Puh, knapp!", "Nicht mit mir!", "Gerade noch!", "Ätsch, Falltür!"],
+	trap: ["Hinterhalt!", "Überfall!", "Umzingelt!", "Aus dem Gebüsch!", "Achtung, von beiden Seiten!"],
+	secret: ["Ein Geheimgang!", "Da ist doch was!", "Sieh mal einer an!", "Psst, geheim!", "Manni war hier!"],
+	thief: ["Rudi sagt danke! Hihi!", "Nur geliehen!", "Meins, meins, meins!", "Finderlohn!", "Tschüssikowski!"], got: ["Erwischt! Alles zurück!", "Hab dich, Rudi!", "Taschen leer, bitte!", "Rudi gibt auf!"],
+	gold: ["Fang mich doch!", "Zu langsam!", "Hopp hopp hopp!", "Goldene Pfoten!"], goldGot: ["Goldhase gefangen!", "Volltreffer!", "Schneller als Gold!"],
+	bath: ["He! Besetzt! Kannst du nicht anklopfen?", "Handtuch! Wo ist mein Handtuch?", "Mach die Tür zu, es zieht!", "La la laaa... Huch! Wie lange stehst du da schon?"], bathHit: ["Aua! Meine Ente ist Zeugin!", "Nicht in die Badewanne hauen!", "Ich habe Seife in den Augen!"],
+	bed: ["Chrrr... püüüh... noch fünf Minuten, Mama...", "Chrrr... nicht der Lars... nicht schon wieder...", "Chrrr... Schäfchen dreihundertzwölf... Mäh...", "Chrrr... Hände weg von meinem Pudding..."], bedHit: ["Wer hat das Licht angemacht?", "Ich war wach! Ich war die ganze Zeit wach!", "Ist schon Montag?"],
+	again: ["Nochmal!", "Jetzt aber!", "War nur Aufwärmen", "Zweiter Versuch, gleicher Lars", "Das zählt nicht!", "Ich war kurz abgelenkt", "Staub abklopfen, weiter!"],
+	quiet: ["Leise wie eine Maus!", "Auf Samtpfoten!", "Pssst. Geschafft!"], hens: ["Hühner?! Ich wollte Regen!", "Oh. Falscher Vogel.", "Die waren eben noch Tauben!"], ears: ["Oh. Lange Ohren stehen dir aber.", "Hoppla. Hoppel. Hoppla.", "Das geht wieder weg. Glaube ich."],
+};
+// Draws from a shuffled bag: nothing comes twice before everything was there once.
+const bags = {};
+function vary(key, list) {
+	const b = bags[key] || (bags[key] = { left: [], last: -1 });
+	if (!b.left.length) { b.left = list.map((_, i) => i); for (let i = b.left.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b.left[i], b.left[j]] = [b.left[j], b.left[i]]; } if (list.length > 1 && b.left[0] === b.last) b.left.push(b.left.shift()); }
+	return list[(b.last = b.left.shift())];
+}
+const call = (key) => vary(key, CALLS[key]);
 
 const ROOMS = {
 	treasure: "Opas Sparstrumpf", foes: "Monsterkeller: Zutritt verboten", party: "Geheime Hasenparty", hens: "Das Hühnerhaus", grotto: "Die Feengrotte", sleeper: "Psst! Nicht wecken", bath: "Das Badezimmer", mole: "Mannis Werkstatt",
@@ -42,7 +74,7 @@ function addLife(L, n) {
 	const g = L.g, w = L.w, day = (n - 1) % 10, two = n > 100, end = Math.floor(L.arena.x0 / T) - 5;
 	const F = (L.life = { folk: [], pets: [], fairies: [], lids: [], doors: [], runners: [], ambush: [], pig: null });
 	L.rooms = [];
-	if (!two && !L.motto) L.motto = MOTTOS_1[day];
+	if (!two && !L.motto) L.motto = MOTTOS_1[day][w] || "";
 	L.nightfall = !two && day === 3;
 
 	const near = (list, x, d) => (list || []).some((o) => Math.abs(o.x + (o.w || 0) / 2 - x) < d * T + (o.w || 0) / 2);
@@ -170,8 +202,8 @@ function stepLife(dt) {
 
 	for (const d of F.lids) {
 		const over = p.ground && !p.on && Math.abs(p.x - d.x) < 24 && Math.abs(p.y - d.y) < 4 && !R;
-		if (d.st === 0 && over) { d.st = 1; d.t = 0.18; sfx.lid(); say(d.x, d.y - 62, "Knack!", "#ffd9a0"); }
-		else if (d.st === 1 && (d.t -= dt) <= 0) { d.st = 2; d.t = 0; puff(d.x, d.y, "#8f5a2a", 10); if (!(Math.abs(p.x - d.x) < 34)) say(p.x, p.y - 56, "Puh, knapp!", "#fff"); }
+		if (d.st === 0 && over) { d.st = 1; d.t = 0.18; sfx.lid(); say(d.x, d.y - 62, call("lid"), "#ffd9a0"); }
+		else if (d.st === 1 && (d.t -= dt) <= 0) { d.st = 2; d.t = 0; puff(d.x, d.y, "#8f5a2a", 10); if (!(Math.abs(p.x - d.x) < 34)) say(p.x, p.y - 56, call("phew"), "#fff"); }
 		if (d.st === 2) { d.t += dt; if (p.ground && !p.on && !R && Math.abs(p.x - d.x) < 34 && Math.abs(p.y - d.y) < 4) { d.st = 3; p.x = d.x; goTo(d.room.start, d.room.y, d.room, true); return; } }
 	}
 	for (const d of F.doors) {
@@ -183,7 +215,7 @@ function stepLife(dt) {
 	if (R) {
 		if (R.host) {
 			const h = R.host; h.t += dt; if (h.awake > 0) h.awake -= dt;
-			if (!R.told && Math.abs(p.x - h.x) < 130) { R.told = true; mood(h, R.kind === "bath" ? "He! Besetzt! Kannst du nicht anklopfen?" : "Chrrr... püüüh... noch fünf Minuten, Mama...", 3); }
+			if (!R.told && Math.abs(p.x - h.x) < 130) { R.told = true; mood(h, call(R.kind === "bath" ? "bath" : "bed"), 3); }
 			if (h.sayT > 0) h.sayT -= dt;
 		}
 		if (R.kind === "party" && !R.told) { R.told = true; sfx.win(); }
@@ -191,7 +223,7 @@ function stepLife(dt) {
 			if (R.kind === "sleeper" && !R.woke && !R.paid) { R.paid = true; G.bonusSpill = 12; }
 			goTo(R.back.x, R.back.y, null, false); return;
 		}
-	} else if (G.bonusSpill) { spill(p.x, p.y - 20, G.bonusSpill); say(p.x, p.y - 60, "Leise wie eine Maus!", "#8ff0ff"); G.bonusSpill = 0; }
+	} else if (G.bonusSpill) { spill(p.x, p.y - 20, G.bonusSpill); say(p.x, p.y - 60, call("quiet"), "#8ff0ff"); G.bonusSpill = 0; }
 
 	for (const f of F.fairies) {
 		f.t = (f.t || (f.x % 6)) + dt;
@@ -205,7 +237,8 @@ function stepLife(dt) {
 		if (q.sayT > 0) q.sayT -= dt;
 		if (Math.abs(dx) < 300) q.dir = Math.sign(dx) || 1;
 		if (close && !q.near) {
-			const f = FOLK[q.who]; q.near = true; mood(q, f.lines[q.line % f.lines.length].replace("{n}", G.n), 5.5); q.line++; sfx.talk();
+			const f = FOLK[q.who]; q.near = true; q.line++;
+			mood(q, (q.party && !q.gave ? f.lines[5] : vary(q.who, f.lines)).replace("{n}", G.n).replace("{welt}", WORLDS[G.L.w].name).replace("{boss}", WORLDS[G.L.w].boss).replace("{waffe}", WEAPONS[save.eq].name), 5.5); sfx.talk();
 			if (!q.gave) {
 				q.gave = true;
 				if (q.potion && save.pot < maxPot(save)) { save.pot++; say(q.x, q.y - 90, "+1 Blautrank", "#8ff0ff"); } else if (f.gift) spill(q.x, q.y - 12, f.gift);
@@ -234,8 +267,8 @@ function fairyGift(kind, x, y) {
 // The spells of Zausel never do what he wants.
 function wonder(q) {
 	const p = G.p, k = (G.n + q.line) % 4; sfx.fairy(); puff(q.x, q.y - 50, "#c9a0ff", 20, 200); puff(p.x, p.y - 24, "#c9a0ff", 14);
-	if (k === 0) henRain(7); else if (k === 1) { G.bunny = 14; mood(q, "Oh. Lange Ohren stehen dir aber.", 4); } else if (k === 2) spill(p.x, p.y - 50, 14); else takePower("giant");
-	if (k === 0) mood(q, "Hühner?! Ich wollte Regen!", 4);
+	if (k === 0) henRain(7); else if (k === 1) { G.bunny = 14; mood(q, call("ears"), 4); } else if (k === 2) spill(p.x, p.y - 50, 14); else takePower("giant");
+	if (k === 0) mood(q, call("hens"), 4);
 }
 function henRain(m) {
 	const p = G.p;
@@ -245,22 +278,22 @@ function henRain(m) {
 // The boss guards rooms where nobody may be too loud, chickens have a long memory.
 function hitLife(r, hits) {
 	const F = G.L.life; if (!F) return;
-	for (const d of F.doors) if (d.st === 0 && hitBox(r, { x: d.x, y: d.y, w: 34, h: 40 })) { d.st = 1; sfx.chest(); banner("Ein Geheimgang!"); puff(d.x, d.y - 18, d.in ? "#b9b4c8" : "#4fc47a", 22, 190); spill(d.x, d.y - 10, 3); if (save.found) save.found[G.n] = 1; G.found = true; }
+	for (const d of F.doors) if (d.st === 0 && hitBox(r, { x: d.x, y: d.y, w: 34, h: 40 })) { d.st = 1; sfx.chest(); banner(call("secret")); puff(d.x, d.y - 18, d.in ? "#b9b4c8" : "#4fc47a", 22, 190); spill(d.x, d.y - 10, 3); if (save.found) save.found[G.n] = 1; G.found = true; }
 	for (const a of F.pets) if (!hits.has(a) && hitBox(r, { x: a.x, y: a.y, w: 26, h: 24 })) {
-		hits.add(a); a.vy = -260; a.drop = true; a.scare = 1.6; a.dir = Math.sign(a.x - G.p.x) || 1; mood(a, a.kind === "hen" ? "GACK!" : PET_TALK[a.kind][0], 1.2); puff(a.x, a.y - 14, "#fff", 6);
+		hits.add(a); a.vy = -260; a.drop = true; a.scare = 1.6; a.dir = Math.sign(a.x - G.p.x) || 1; mood(a, a.kind === "hen" ? "GACK!" : vary(a.kind, PET_TALK[a.kind]), 1.2); puff(a.x, a.y - 14, "#fff", 6);
 		if (a.kind === "hen") { sfx.cluck(); if ((G.henHits = (G.henHits || 0) + 1) === 5) { banner("Die Rache der Hühner"); henRain(14); spill(G.p.x, G.p.y - 60, 10); } } else sfx.boing();
 	}
-	for (const q of F.folk) if (!hits.has(q) && hitBox(r, { x: q.x, y: q.y, w: 26, h: 44 })) { hits.add(q); q.ouch = (q.ouch || 0) + 1; mood(q, OUCH[(G.n + q.ouch) % OUCH.length], 3); sfx.boing(); q.shake = 0.3; }
+	for (const q of F.folk) if (!hits.has(q) && hitBox(r, { x: q.x, y: q.y, w: 26, h: 44 })) { hits.add(q); q.ouch = (q.ouch || 0) + 1; mood(q, vary("ouch", OUCH), 3); sfx.boing(); q.shake = 0.3; }
 	for (const a of F.runners) if (a.st === 1 && a.t > 0.3 && hitBox(r, { x: a.x, y: a.y, w: 30, h: 34 })) caught(a);
 	const R = G.room;
 	if (R && R.host && !hits.has(R.host) && hitBox(r, { x: R.host.x, y: R.host.y, w: 76, h: 60 })) {
-		hits.add(R.host); R.woke = true; R.host.awake = 2.5; sfx.boing(); mood(R.host, R.kind === "bath" ? "Aua! Meine Ente ist Zeugin!" : "Wer hat das Licht angemacht?", 3); G.shake = 0.2;
+		hits.add(R.host); R.woke = true; R.host.awake = 2.5; sfx.boing(); mood(R.host, call(R.kind === "bath" ? "bathHit" : "bedHit"), 3); G.shake = 0.2;
 		if (!R.sprung) { R.sprung = true; if (R.kind === "sleeper") ambush({ x: G.p.x, y: R.y, n: 2, types: ["glut"] }, true); else spill(R.host.x, R.host.y - 40, 6); }
 	}
 }
 function ambush(a, quiet) {
 	const L = G.L; let m = 0;
-	if (!quiet) banner("Hinterhalt!"); sfx.boom();
+	if (!quiet) banner(call("trap")); sfx.boom();
 	for (const d of [5, -5, 6.5, -6.5, 8, -4, 4, -8]) {
 		const x = a.x + d * T, r = groundRow(x); if (m >= a.n || r * T !== a.y || (G.room && (x < G.room.x0 + 30 || x > G.room.x1 - 60))) continue;
 		const e = { type: a.types[m % a.types.length], x, y: a.y }; initEnemy(e, 900 + L.enemies.length); e.stun = 0.7; if (G.room) e.lim = [G.room.x0 + 30, G.room.x1 - 60]; e.t = 0;
@@ -281,7 +314,7 @@ function stepPet(a, dt) {
 	const close = d < 78 && Math.abs(p.y - a.y) < 60 && !a.drop;
 	const floor = softY(a.x, a.y);
 	if (a.drop) { a.vy += 1000 * dt; a.y += a.vy * dt; if (a.y >= floor && a.vy > 0) { a.y = floor; a.vy = 0; a.drop = false; } }
-	if (close && !a.met) { a.met = true; if (G.t > (G.petT || 0)) { G.petT = G.t + 0.4; mood(a, PET_TALK[a.kind][Math.floor(a.x) % PET_TALK[a.kind].length], 1.7); } if (a.kind === "hen") sfx.cluck(); else if (a.kind === "duck") sfx.quack(); else sfx.pet(); if (!a.life && !G.room && Math.floor(a.x0) % 2) spill(a.x, a.y - 8, 1); } else if (d > 260) a.met = a.met && a.kind === "duck";
+	if (close && !a.met) { a.met = true; if (G.t > (G.petT || 0)) { G.petT = G.t + 0.4; mood(a, vary(a.kind, PET_TALK[a.kind]), 1.7); } if (a.kind === "hen") sfx.cluck(); else if (a.kind === "duck") sfx.quack(); else sfx.pet(); if (!a.life && !G.room && Math.floor(a.x0) % 2) spill(a.x, a.y - 8, 1); } else if (d > 260) a.met = a.met && a.kind === "duck";
 	// ducks and cats come along for a while
 	if (a.follow > 0) { a.follow -= dt; const q = G.trail[Math.min(G.trail.length - 1, 9 + (a.slot || 0) * 14)]; if (q) { a.run = Math.abs(q[0] - a.x) > 1; if (a.run) a.dir = Math.sign(q[0] - a.x); a.x += clamp(q[0] - a.x, -420 * dt, 420 * dt); a.y += clamp(q[1] - a.y, -520 * dt, 520 * dt); } if (a.follow <= 0) { a.x0 = a.x; a.y = softY(a.x, a.y); a.met = true; } return; }
 	if (close && (a.kind === "duck" || a.kind === "cat") && !a.been && !G.room) { a.been = true; a.follow = 16; a.slot = G.slot = ((G.slot || 0) + 1) % 3; return; }
@@ -309,7 +342,7 @@ function stepRunner(a, dt) {
 		if (a.kind === "thief" && Math.abs(dx) < 210 && Math.abs(p.y - a.y) < 80) { const nx = a.x + a.dir * 120 * dt; if (groundRow(nx) * T === a.y) a.x = nx; a.run = true; }
 		if (Math.abs(dx) < (a.kind === "thief" ? 24 : 170) && Math.abs(p.y - a.y) < 60) {
 			a.st = 1; a.t = 0; a.dir = 1;
-			if (a.kind === "thief") { a.loot = Math.min(save.coins, 6 * Math.round(coinValue(G.L.w))); save.coins -= a.loot; mood(a, "Rudi sagt danke! Hihi!", 2); sfx.steal(); if (a.loot) say(p.x, p.y - 56, "-" + a.loot, "#ff8a8a"); } else { mood(a, "Fang mich doch!", 2); sfx.fairy(); }
+			if (a.kind === "thief") { a.loot = Math.min(save.coins, 6 * Math.round(coinValue(G.L.w))); save.coins -= a.loot; mood(a, call("thief"), 2); sfx.steal(); if (a.loot) say(p.x, p.y - 56, "-" + a.loot, "#ff8a8a"); } else { mood(a, call("gold"), 2); sfx.fairy(); }
 		}
 		return;
 	}
@@ -322,7 +355,7 @@ function stepRunner(a, dt) {
 }
 function caught(a) {
 	a.st = 3; sfx.chest(); puff(a.x, a.y - 14, a.kind === "thief" ? "#9aa3b8" : "#ffe45c", 20, 200);
-	if (a.kind === "thief") { save.coins += a.loot; spill(a.x, a.y - 14, 10); say(a.x, a.y - 50, "Erwischt! Alles zurück!", "#8ff0ff"); } else { spill(a.x, a.y - 14, 12); say(a.x, a.y - 50, "Goldhase gefangen!", "#ffe45c"); }
+	if (a.kind === "thief") { save.coins += a.loot; spill(a.x, a.y - 14, 10); say(a.x, a.y - 50, call("got"), "#8ff0ff"); } else { spill(a.x, a.y - 14, 12); say(a.x, a.y - 50, call("goldGot"), "#ffe45c"); }
 }
 
 // Pictures ---------------------------------------------------------------------------------

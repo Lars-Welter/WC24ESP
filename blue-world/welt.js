@@ -41,16 +41,16 @@ const WORLDS = [
 
 // kind: melee, shot, or both. cd in seconds, reach and speed in world units.
 const WEAPONS = [
-	{ name: "Holzschwert", text: "Lars' erstes Schwert", price: 0, dmg: 10, cd: 0.34, reach: 46 },
-	{ name: "Kupferklinge", text: "Schärfer und etwas schneller", price: 90, dmg: 15, cd: 0.32, reach: 48 },
-	{ name: "Wasserschleuder", text: "Trifft aus der Entfernung", price: 380, dmg: 20, cd: 0.36, shot: { v: 430, n: 1, kind: "drop" } },
-	{ name: "Eisschwert", text: "Kalte Klinge gegen heiße Monster", price: 750, dmg: 33, cd: 0.32, reach: 52 },
-	{ name: "Frostspeer", text: "Sehr große Reichweite", price: 1200, dmg: 50, cd: 0.36, reach: 78 },
-	{ name: "Wellenstab", text: "Die Welle geht durch alle Gegner", price: 2000, dmg: 68, cd: 0.4, shot: { v: 380, n: 1, kind: "wave", pierce: true } },
-	{ name: "Sturmhammer", text: "Langsam, aber gewaltig", price: 3000, dmg: 128, cd: 0.52, reach: 60 },
-	{ name: "Sternenbogen", text: "Drei Eissterne auf einmal", price: 4300, dmg: 56, cd: 0.42, shot: { v: 480, n: 3, kind: "star" } },
-	{ name: "Gletscherklinge", text: "Schlag und Frostwelle zugleich", price: 5800, dmg: 175, cd: 0.32, reach: 60, shot: { v: 400, n: 1, kind: "wave", dmg: 60 } },
-	{ name: "Blaue Sturmflut", text: "Die stärkste Waffe der Blue Blys", price: 7800, dmg: 250, cd: 0.3, reach: 66, shot: { v: 440, n: 1, kind: "wave", pierce: true, dmg: 125 } },
+	{ name: "Holzschwert", text: "Aus Opas altem Stuhlbein. Jeder fängt mal klein an", price: 0, dmg: 10, cd: 0.34, reach: 46 },
+	{ name: "Kupferklinge", text: "Glänzt schön und ist etwas schneller als Holz", price: 90, dmg: 15, cd: 0.32, reach: 48 },
+	{ name: "Wasserschleuder", text: "Platsch! Trifft auch aus der Entfernung", price: 380, dmg: 20, cd: 0.36, shot: { v: 430, n: 1, kind: "drop" } },
+	{ name: "Eisschwert", text: "Kalte Klinge gegen heiße Monster. Nicht dranlecken", price: 750, dmg: 33, cd: 0.32, reach: 52 },
+	{ name: "Frostspeer", text: "So lang, dass die Monster draußen bleiben", price: 1200, dmg: 50, cd: 0.36, reach: 78 },
+	{ name: "Wellenstab", text: "Einmal schwenken, und die Welle spült durch alle Gegner", price: 2000, dmg: 68, cd: 0.4, shot: { v: 380, n: 1, kind: "wave", pierce: true } },
+	{ name: "Sturmhammer", text: "Langsam wie Opa, aber gewaltig", price: 3000, dmg: 128, cd: 0.52, reach: 60 },
+	{ name: "Sternenbogen", text: "Drei Eissterne auf einmal, Zielen fast überflüssig", price: 4300, dmg: 56, cd: 0.42, shot: { v: 480, n: 3, kind: "star" } },
+	{ name: "Gletscherklinge", text: "Vorn ein Schlag, dahinter eine Frostwelle", price: 5800, dmg: 175, cd: 0.32, reach: 60, shot: { v: 400, n: 1, kind: "wave", dmg: 60 } },
+	{ name: "Blaue Sturmflut", text: "Der ganze Stolz der Blue Blys. Flamm Grudo hasst sie", price: 7800, dmg: 250, cd: 0.3, reach: 66, shot: { v: 440, n: 1, kind: "wave", pierce: true, dmg: 125 } },
 ];
 
 const HEART_PRICE = [100, 400, 1000, 2200, 4000];

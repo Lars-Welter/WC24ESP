@@ -48,15 +48,15 @@ WORLDS.push(
 );
 
 WEAPONS.push(
-	{ name: "Drachenzahn", text: "Schnell und sehr scharf", price: 5000, dmg: 400, cd: 0.27, reach: 66 },
-	{ name: "Donneraxt", text: "Schickt ein Beben über den Boden", price: 8000, dmg: 640, cd: 0.5, reach: 66, shot: { v: 330, n: 1, kind: "quake", pierce: true, dmg: 260 } },
-	{ name: "Mondbumerang", text: "Trifft auf dem Hin- und Rückweg", price: 12000, dmg: 480, cd: 0.5, shot: { v: 520, n: 1, kind: "moon", pierce: true } },
-	{ name: "Blitzstab", text: "Der Blitz geht durch alle Gegner", price: 16000, dmg: 760, cd: 0.34, shot: { v: 760, n: 1, kind: "bolt", pierce: true } },
-	{ name: "Doppelklingen", text: "Zwei Klingen, doppelt so schnell", price: 21000, dmg: 560, cd: 0.18, reach: 58 },
-	{ name: "Kometenbogen", text: "Fünf Kometen auf einmal", price: 27000, dmg: 320, cd: 0.4, shot: { v: 520, n: 5, kind: "star" } },
-	{ name: "Frostkanone", text: "Die Eiskugel explodiert und trifft alle ringsum", price: 33000, dmg: 2600, cd: 0.56, shot: { v: 430, n: 1, kind: "bomb" } },
-	{ name: "Phönixlanze", text: "Riesige Reichweite und eine blaue Feder", price: 40000, dmg: 1250, cd: 0.32, reach: 96, shot: { v: 470, n: 1, kind: "wave", dmg: 420 } },
-	{ name: "Klinge des Himmels", text: "Damit kann Lars den Dämonenkönig besiegen", price: 50000, dmg: 1700, cd: 0.27, reach: 78, shot: { v: 480, n: 1, kind: "wave", pierce: true, dmg: 800 } },
+	{ name: "Drachenzahn", text: "Der Drache hatte noch mehr davon. Schnell und sehr scharf", price: 5000, dmg: 400, cd: 0.27, reach: 66 },
+	{ name: "Donneraxt", text: "Rums! Ein Beben läuft über den Boden, und alle wackeln mit", price: 8000, dmg: 640, cd: 0.5, reach: 66, shot: { v: 330, n: 1, kind: "quake", pierce: true, dmg: 260 } },
+	{ name: "Mondbumerang", text: "Kommt immer zurück und trifft dabei gleich zweimal", price: 12000, dmg: 480, cd: 0.5, shot: { v: 520, n: 1, kind: "moon", pierce: true } },
+	{ name: "Blitzstab", text: "Gewitter für die Hosentasche. Der Blitz geht durch alle Gegner", price: 16000, dmg: 760, cd: 0.34, shot: { v: 760, n: 1, kind: "bolt", pierce: true } },
+	{ name: "Doppelklingen", text: "Links, rechts, links: zwei Klingen, doppelt so schnell", price: 21000, dmg: 560, cd: 0.18, reach: 58 },
+	{ name: "Kometenbogen", text: "Fünf Kometen auf einmal. Wünschen darfst du dir auch etwas", price: 27000, dmg: 320, cd: 0.4, shot: { v: 520, n: 5, kind: "star" } },
+	{ name: "Frostkanone", text: "Die größte Schneeballschlacht der Welt: Die Eiskugel explodiert", price: 33000, dmg: 2600, cd: 0.56, shot: { v: 430, n: 1, kind: "bomb" } },
+	{ name: "Phönixlanze", text: "Riesige Reichweite, und eine blaue Feder fliegt voraus", price: 40000, dmg: 1250, cd: 0.32, reach: 96, shot: { v: 470, n: 1, kind: "wave", dmg: 420 } },
+	{ name: "Klinge des Himmels", text: "In den Wolken geschmiedet. Vor ihr hat sogar Zornak Angst", price: 50000, dmg: 1700, cd: 0.27, reach: 78, shot: { v: 480, n: 1, kind: "wave", pierce: true, dmg: 800 } },
 );
 
 HEART_PRICE.push(3000, 6000, 10000, 15000, 20000);
@@ -66,21 +66,21 @@ const coinValue = (w) => (w < 10 ? w + 1 : 12 + 3 * (w - 10));
 const HEARTS_1 = 5, ARMOR_1 = 3; // how much of both there is in part 1
 
 const CLOTHES = [
-	{ name: "Blauer Held", text: "So kennen ihn alle", price: 0 },
-	{ name: "Waldläufer", text: "Lars läuft schneller", price: 2500 },
+	{ name: "Blauer Held", text: "Der Klassiker. So kennen ihn alle", price: 0 },
+	{ name: "Waldläufer", text: "Leise Sohlen, flinke Beine: Lars läuft schneller", price: 2500 },
 	{ name: "Höhlenforscher", text: "Helles Licht im Dunkeln, zieht Münzen von weit her an", price: 4000 },
-	{ name: "Hasenkostüm", text: "Lars springt höher", price: 6000 },
-	{ name: "Pirat", text: "Jede Münze zählt anderthalbfach", price: 8000 },
-	{ name: "Magier", text: "Power-ups halten doppelt so lange", price: 11000 },
-	{ name: "Ninja", text: "Lars springt in der Luft noch einmal", price: 14000 },
-	{ name: "Ritter", text: "Jeder Treffer tut ein halbes Herz weniger weh", price: 18000 },
+	{ name: "Hasenkostüm", text: "Kuschlig, peinlich, praktisch: Lars springt höher", price: 6000 },
+	{ name: "Pirat", text: "Arrr! Jede Münze zählt anderthalbfach", price: 8000 },
+	{ name: "Magier", text: "Ein Hut voller Tricks: Power-ups halten doppelt so lange", price: 11000 },
+	{ name: "Ninja", text: "Man sieht ihn kaum: Lars springt in der Luft noch einmal", price: 14000 },
+	{ name: "Ritter", text: "Schwer, laut, sicher: Jeder Treffer tut ein halbes Herz weniger weh", price: 18000 },
 ];
 const MOUNTS = [
 	null,
-	{ name: "Riesenhase", text: "Springt viel höher als Lars", price: 4000 },
-	{ name: "Eisbär", text: "Rennt kleine Gegner einfach um", price: 10000 },
-	{ name: "Blitzpferd", text: "Schneller als alle anderen", price: 16000 },
-	{ name: "Blauer Drache", text: "Gleitet durch die Luft, wenn du Sprung hältst", price: 26000 },
+	{ name: "Riesenhase", text: "Springt viel höher als Lars und weiß das auch", price: 4000 },
+	{ name: "Eisbär", text: "Will nur spielen, rennt kleine Gegner aber einfach um", price: 10000 },
+	{ name: "Blitzpferd", text: "Schneller als alle anderen. Festhalten!", price: 16000 },
+	{ name: "Blauer Drache", text: "Gleitet durch die Luft, wenn du Sprung hältst. Fensterplatz garantiert", price: 26000 },
 ];
 // Power-ups: name and seconds they last (0: works at once).
 const POWERS = {
@@ -88,14 +88,26 @@ const POWERS = {
 	freeze: ["Alle eingefroren!", 5], gold: ["Goldregen!", 0], hare: ["Riesenhase!", 0], bear: ["Eisbär!", 0], horse: ["Blitzpferd!", 0], dragon: ["Blauer Drache!", 0],
 };
 const RIDES = ["", "hare", "bear", "horse", "dragon"];
-const MOTTOS = ["Aufbruch", "Tief hinab", "Die Wache", "Wilder Ritt", "Voller Fallen", "Hoch hinaus", "Im Dunkeln", "Schatzkammer", "Dämonenarmee", ""];
+// Titles by day, one for every world.
+const MOTTOS = [
+	["Aufbruch", "Hinein ins Dunkel", "Spuren im Dschungel", "Abtauchen", "Es spukt schon wieder", "Pilze, so groß wie Bäume", "Sonnenaufgang", "Der Himmel ruft", "Drachenland", "Vor Zornaks Tor"],
+	["Tief hinab", "Noch tiefer", "Unter dem Tempel", "Auf den Grund", "Der Weinkeller", "Wurzelwerk", "Die Grabkammer", "Das Kellergewölbe", "Der Drachenkeller", "Zornaks Verlies"],
+	["Die Wache", "Wer da?", "Tempelwache", "Passkontrolle", "Geisterstunde", "Die Pilzpolizei", "Garde der Sonne", "Ritter der Lüfte", "Drachenwache", "Letzte Kontrolle"],
+	["Wilder Ritt", "Galopp im Gewölbe", "Dschungelrennen", "Ritt durchs Wasser", "Geisterreiter", "Sporen in den Sporen", "Wüstenrennen", "Wolkengalopp", "Heißer Ritt", "Reite um dein Leben"],
+	["Voller Fallen", "Kopf einziehen!", "Prüfung des Tempels", "Nasse Fallen", "Vorsicht, Stufe!", "Nichts anfassen!", "Fluch der Sonne", "Bloß nicht runtersehen", "Klingen und Flammen", "Zornaks Spielplatz"],
+	["Hoch hinaus", "Bis an die Decke", "Über den Baumkronen", "Auftauchen", "Der Glockenturm", "Von Hut zu Hut", "Treppe zur Sonne", "Noch höher", "Der Drachenhorst", "Der höchste Turm"],
+	["Im Dunkeln", "Wer hat das Licht aus?", "Schwarzer Dschungel", "Tiefsee", "Kerze aus", "Finstere Sporen", "Sonne aus", "Schwarze Wolken", "Stockfinster", "Zornaks Schatten"],
+	["Schatzkammer", "Funkelnde Höhle", "Tempelschatz", "Versunkenes Gold", "Das Erbe des Grafen", "Goldpilze", "Gold der Sonne", "Die Schatzinsel", "Drachenhort", "Zornaks Sparschwein"],
+	["Dämonenarmee", "Alle gegen Lars", "Trommeln im Dschungel", "Die Flut kommt", "Tanz der Geister", "Pilzaufstand", "Heer der Sonne", "Luftangriff", "Feuer frei!", "Das letzte Aufgebot"],
+	[],
+];
 
 function makeLevel2(n) {
 	const rnd = rng(n * 6151 + 29), int = (a, b) => a + Math.floor(rnd() * (b - a + 1)), pick = (l) => l[int(0, l.length - 1)];
 	const w = worldOf(n), th = WORLDS[w], day = (n - 1) % 10, boss = day === 9, hard = (n - 100) / 100;
 	const g = [], roof = [], wall = [];
 	const L = { n, w, boss, g, roof, wall, plats: [], coins: [], enemies: [], springs: [], spikes: [], geysers: [], rain: [], crates: [], flags: [], decor: [], parts: [],
-		items: [], chests: [], axes: [], stamps: [], drips: [], bars: [], darts: [], rolls: [], halls: [], doors: [], dark: day === 6, motto: MOTTOS[day] };
+		items: [], chests: [], axes: [], stamps: [], drips: [], bars: [], darts: [], rolls: [], halls: [], doors: [], dark: day === 6, motto: MOTTOS[day][w - 10] || "" };
 	let h = 11, inside = false, clear = 7;
 
 	const col = (v) => { g.push(v); roof.push(inside ? Math.max(0, h - clear) : 0); wall.push(inside ? 1 : 0); };
