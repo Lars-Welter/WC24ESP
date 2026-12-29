@@ -28,7 +28,8 @@
 			<h2 id="pauseT">Pause</h2>
 			<button id="resume" class="main">Weiterspielen</button>
 			<button id="restart">Level neu starten</button>
-			<button data-go="map">Zur Weltkarte</button>
+			<button data-go="map">Weltkarte</button>
+			<button data-go="title">Hauptmenü</button>
 			<button class="mute">Ton ist an</button>
 		</div>
 	</div>
@@ -37,14 +38,16 @@
 		<section id="title">
 			<div class="lead">
 				<h1>Blue World</h1>
-				<p>Das große Feuermonster Flamm Grudo will die Welt der Blue Blys erobern. Lars, der Kämpfer, stellt sich ihm entgegen. Vorher muss er aber die Level und Kämpfe bestehen.</p>
+				<p id="story">Das große Feuermonster Flamm Grudo will die Welt der Blue Blys erobern. Lars, der Kämpfer, stellt sich ihm entgegen. Vorher muss er aber die Level und Kämpfe bestehen.</p>
+				<p id="progress" hidden></p>
 			</div>
 			<nav>
 				<button id="go" class="main" data-first>Spiel starten</button>
 				<div>
 					<button data-go="map">Weltkarte</button>
 					<button data-go="shop">Laden</button>
-					<button data-go="help">Steuerung</button>
+					<button data-go="saves">Spielstand</button>
+					<button data-go="help">Hilfe und Ton</button>
 				</div>
 			</nav>
 			<claude-share></claude-share>
@@ -52,8 +55,15 @@
 
 		<section id="help" hidden>
 			<div class="card">
-				<h2>Steuerung</h2>
-				<dl>
+				<h2>Hilfe und Ton</h2>
+				<p>Am Ende jedes Levels bewacht ein Monster einen Käfig. Besiege es und befreie den Blue Bly.</p>
+				<dl class="fingers">
+					<dt>Laufen</dt><dd>Pfeile links unten</dd>
+					<dt>Schlagen</dt><dd>rote Taste, halten geht auch</dd>
+					<dt>Springen</dt><dd>gelbe Taste</dd>
+					<dt>Waffe, Trank</dt><dd>runde Knöpfe</dd>
+				</dl>
+				<dl class="keys">
 					<dt>Laufen</dt><dd><kbd>←</kbd> <kbd>→</kbd> oder <kbd>A</kbd> <kbd>D</kbd></dd>
 					<dt>Springen</dt><dd><kbd>Leertaste</kbd>, <kbd>↑</kbd> oder <kbd>W</kbd></dd>
 					<dt>Schlagen</dt><dd><kbd>X</kbd> oder <kbd>J</kbd>, halten geht auch</dd>
@@ -62,37 +72,59 @@
 					<dt>Waffe wechseln</dt><dd><kbd>Q</kbd></dd>
 					<dt>Pause</dt><dd><kbd>P</kbd> oder <kbd>Esc</kbd></dd>
 				</dl>
-				<p>Auf Handy und Tablet erscheinen Knöpfe auf dem Bildschirm. Am Ende jedes Levels bewacht ein Monster einen Käfig: Besiege es und befreie den Blue Bly.</p>
-				<button data-go="title" class="main" data-first>Zurück</button>
-				<button class="mute">Ton ist an</button>
-				<button id="soundTest">Ton testen</button>
+				<div class="pair"><button class="mute">Ton ist an</button><button id="soundTest">Ton testen</button></div>
 				<div id="testBox" class="sub" hidden>
 					<p id="testText" role="status"></p>
 					<button id="testYes">Ja, ich höre sie</button>
 					<button id="testNo">Nein</button>
 				</div>
-				<button id="codeOpen">Spielstand verschicken oder laden</button>
-				<div id="codeBox" class="sub" hidden>
-					<label for="codeOut">Dein Spielstand als Code</label>
-					<textarea id="codeOut" rows="3" readonly></textarea>
-					<button id="codeCopy">Code kopieren</button>
-					<label for="codeIn">Code von jemand anderem</label>
-					<textarea id="codeIn" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="BW1-..."></textarea>
-					<button id="codeLoad">Code laden</button>
+				<button data-go="title" class="main" data-first>Zurück</button>
+			</div>
+		</section>
+
+		<section id="saves" class="page" hidden>
+			<header class="bar">
+				<button data-go="title" class="round" aria-label="Zurück"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+				<h2>Spielstand</h2>
+			</header>
+			<div class="cols">
+				<div>
+					<h3>Dein Code</h3>
+					<p id="saveNow"></p>
+					<div id="codeOut" role="img"></div>
+					<button id="codeCopy" class="main" data-first>Code kopieren</button>
 					<p id="codeMsg" role="status"></p>
+					<p id="savePlace"></p>
 				</div>
-				<button id="wipe" class="quiet">Spielstand löschen</button>
-				<div id="wipeAsk" class="sub" hidden>
-					<p>Alle Level, Münzen und Waffen gehen verloren.</p>
-					<button id="wipeNo">Behalten</button>
-					<button id="wipeYes" class="main">Ja, löschen</button>
+				<div>
+					<h3><label for="codeIn">Code laden</label></h3>
+					<form id="loadForm">
+						<input id="codeIn" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="16 Zeichen eintippen">
+						<button id="codeLoad">Code prüfen</button>
+					</form>
+					<p id="loadMsg" role="status"></p>
+					<div id="loadAsk" class="sub" hidden>
+						<p id="loadText"></p>
+						<button id="loadYes" class="main"></button>
+						<button id="loadNo">Abbrechen</button>
+					</div>
+					<div id="oldBox" class="sub" hidden>
+						<p><b>Vorheriger Spielstand</b><br><span id="oldText"></span></p>
+						<button id="oldLoad">Zurückholen</button>
+					</div>
+					<button id="wipe" class="quiet">Spielstand löschen</button>
+					<div id="wipeAsk" class="sub" hidden>
+						<p>Lars fängt wieder bei Level 1 an, ohne Münzen und Waffen.</p>
+						<button id="wipeNo">Behalten</button>
+						<button id="wipeYes" class="main">Ja, löschen</button>
+					</div>
 				</div>
 			</div>
 		</section>
 
 		<section id="map" class="page" hidden>
 			<header class="bar">
-				<button data-go="title">Zurück</button>
+				<button data-go="title" class="round" aria-label="Zurück"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 				<h2>Weltkarte</h2>
 				<div class="purse"><span class="coin"></span><b>0</b></div>
 				<button data-go="shop" class="main">Laden</button>
@@ -103,10 +135,10 @@
 
 		<section id="shop" class="page" hidden>
 			<header class="bar">
-				<button data-go="title">Zurück</button>
+				<button data-go="title" class="round" aria-label="Zurück"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 				<h2>Laden</h2>
 				<div class="purse"><span class="coin"></span><b>0</b></div>
-				<button data-go="map" class="main" data-first>Zur Karte</button>
+				<button data-go="map" class="main" data-first>Karte</button>
 			</header>
 			<ul id="extras"></ul>
 			<ul id="weapons"></ul>
@@ -128,6 +160,7 @@
 				<ul id="resList"></ul>
 				<p id="resCoins"></p>
 				<button id="next" class="main" data-first></button>
+				<button id="resSave" data-go="saves">Spielstand sichern</button>
 				<button id="resShop" data-go="shop"></button>
 				<div class="pair"><button id="again">Nochmal</button><button data-go="map">Weltkarte</button></div>
 			</div>

@@ -10,13 +10,14 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
 // Saved game ----------------------------------------------------------------
 
-const KEY = "blue-world-save";
-const FRESH = { v: 1, ts: 0, top: 1, won: false, stars: {}, coins: 0, own: [0], eq: 0, hearts: 0, armor: 0, magnet: false, pot: 0, sound: true };
+const KEY = "blue-world-save", OLD_KEY = "blue-world-previous";
+const FRESH = { v: 1, ts: 0, era: 0, top: 1, won: false, stars: {}, coins: 0, own: [0], eq: 0, hearts: 0, armor: 0, magnet: false, pot: 0, sound: true };
 
 function cleanSave(o) {
 	const s = JSON.parse(JSON.stringify(FRESH)), num = (v, a, b) => clamp(Math.floor(Number(v) || 0), a, b);
 	if (!o || typeof o !== "object") return s;
 	s.ts = num(o.ts, 0, 9e15);
+	s.era = num(o.era, 0, 9e15);
 	s.top = num(o.top, 1, 100);
 	s.won = o.won === true;
 	for (let n = 1; n <= 100; n++) if (o.stars && o.stars[n]) s.stars[n] = num(o.stars[n], 1, 3);
@@ -31,24 +32,41 @@ function cleanSave(o) {
 	s.sound = o.sound !== false;
 	return s;
 }
-let save = cleanSave(null), cloudDoc = null, cloudBusy = false, cloudAgain = false;
-let chosen = false; // a loaded code or a deliberate reset wins over the copy on other devices
-try { save = cleanSave(JSON.parse(localStorage.getItem(KEY))); } catch { /* no storage: play without it */ }
+const starSum = (s = save) => Object.values(s.stars).reduce((a, b) => a + b, 0);
+// Which of two saves is kept: a later deliberate choice (era: code loaded, old save fetched
+// back, save deleted) wins, then the one that got further, and only then the newer one.
+function better(a, b) {
+	for (const d of [a.era - b.era, a.won - b.won, a.top - b.top, starSum(a) - starSum(b)]) if (d) return d > 0;
+	return a.ts > b.ts;
+}
+const readLocal = (key) => { try { const t = localStorage.getItem(key); return t ? cleanSave(JSON.parse(t)) : null; } catch { return null; } };
+const writeLocal = (key, s) => { try { localStorage.setItem(key, JSON.stringify(s)); return true; } catch { return false; } };
+let save = readLocal(KEY) || cleanSave(null), localOk = true;
+let cloudDoc = null, cloudBusy = false, cloudAgain = false, cloudOk = false;
 
 function store() {
 	save.ts = Date.now();
-	try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* see above */ }
+	const other = readLocal(KEY); // a second tab may have got further meanwhile
+	if (other && better(other, save)) save = other;
+	localOk = writeLocal(KEY, save);
 	pushCloud();
+}
+// Replaces the save on purpose and keeps the one before, so that this can be undone.
+function replaceSave(s) {
+	if (save.ts) writeLocal(OLD_KEY, save);
+	s.sound = save.sound; s.era = Math.max(Date.now(), save.era + 1);
+	save = s; store();
 }
 async function pushCloud() {
 	if (!cloudDoc) return;
 	if (cloudBusy) { cloudAgain = true; return; }
 	cloudBusy = true;
-	try { await cloudDoc.set({ json: JSON.stringify(save) }); } catch { /* the copy in this browser stays */ }
+	try { await cloudDoc.set({ json: JSON.stringify(save) }); cloudOk = true; } catch { cloudOk = false; /* the copy in this browser stays */ }
 	cloudBusy = false;
+	if (screen === "saves") savePlace();
 	if (cloudAgain) { cloudAgain = false; pushCloud(); }
 }
-// On claude.ai the progress also follows the player to other devices.
+// On claude.ai the progress also follows the player to other devices, if they may save there.
 async function joinCloud(bootTs) {
 	try {
 		if (!window.claude || !claude.use) return;
@@ -60,9 +78,10 @@ async function joinCloud(bootTs) {
 		cloudDoc = doc;
 		if (snap.exists) {
 			const other = cleanSave(JSON.parse(snap.data().json));
-			if (other.ts > bootTs && !chosen) {
-				save = other;
-				try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* fine */ }
+			if (better(other, { ...save, ts: bootTs })) {
+				if (save.ts && better(save, { ...other, era: save.era })) writeLocal(OLD_KEY, save);
+				save = other; cloudOk = true;
+				localOk = writeLocal(KEY, save);
 				if (screen !== "play") show(screen);
 				return;
 			}
@@ -71,24 +90,48 @@ async function joinCloud(bootTs) {
 	} catch { /* offline or signed out */ }
 }
 
-// The progress as a short code to send to someone: base 36 fields and a check digit pair.
-const codeSum = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 1296, 7).toString(36).padStart(2, "0");
-function toCode() {
-	let stars = 0n;
-	for (let n = 100; n > 0; n--) stars = stars * 4n + BigInt(save.stars[n] || 0);
-	const own = save.own.reduce((a, i) => a | (1 << i), 0);
-	const s = ["bw1", ...[save.top, save.won ? 1 : 0, save.coins, own, save.eq, save.hearts, save.armor, save.magnet ? 1 : 0, save.pot].map((v) => v.toString(36)), stars.toString(36)].join("-");
-	return (s + "-" + codeSum(s)).toUpperCase();
+// The progress as a code of 16 letters and digits, short enough to write down. It holds
+// how many stars there are, not in which level. Letters that look like digits are left out.
+const SIGNS = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+const FIELDS = [7, 1, 24, 9, 4, 3, 2, 1, 2, 9]; // bits, 62 in all; 18 more bits check for typos
+const codeCheck = (v) => ((v * 0x9e3779b97f4a7c15n) & 0xffffffffffffffffn) >> 46n;
+const codeMask = (c) => ((c + 1n) * 0x2545f4914f6cdd1dn) & 0x3fffffffffffffffn;
+function toCode(s = save) {
+	const own = s.own.reduce((a, i) => a | (1 << i), 0) >> 1, all = [s.top, s.won ? 1 : 0, s.coins, own, s.eq, s.hearts, s.armor, s.magnet ? 1 : 0, s.pot, starSum(s)];
+	let v = 0n;
+	all.forEach((x, i) => { v = (v << BigInt(FIELDS[i])) | BigInt(x); });
+	const c = codeCheck(v);
+	let k = ((v ^ codeMask(c)) << 18n) | c, t = "";
+	for (let i = 0; i < 16; i++) { t = SIGNS[Number(k & 31n)] + t; k >>= 5n; }
+	return t.match(/.{4}/g).join("-");
 }
+const ownList = (bits) => WEAPONS.map((_, i) => i).filter((i) => (bits >> i) & 1);
 function fromCode(text) {
-	const s = text.replace(/\s/g, "").toLowerCase(), cut = s.lastIndexOf("-");
-	if (!/^bw1(-[0-9a-z]{1,40}){11}$/.test(s) || codeSum(s.slice(0, cut)) !== s.slice(cut + 1)) return null;
+	const long = text.replace(/\s/g, "").match(/bw1(-[0-9a-z]{1,40}){11}/i);
+	if (long) return fromLongCode(long[0].toLowerCase());
+	const t = text.toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
+	if (!/^[0-9A-HJKMNP-TV-Z]{16}$/.test(t)) return null;
+	let k = 0n;
+	for (const c of t) k = (k << 5n) | BigInt(SIGNS.indexOf(c));
+	const c = k & 0x3ffffn;
+	let v = (k >> 18n) ^ codeMask(c);
+	if (codeCheck(v) !== c) return null;
+	const f = [];
+	for (let i = FIELDS.length - 1; i >= 0; i--) { const b = BigInt(FIELDS[i]); f[i] = Number(v & ((1n << b) - 1n)); v >>= b; }
+	const [top, won, coins, own, eq, hearts, armor, magnet, pot, sum] = f, done = won ? 100 : top - 1, stars = {};
+	for (let n = 1; n <= done; n++) stars[n] = clamp(Math.floor(sum / done) + (n <= sum % done ? 1 : 0), 1, 3);
+	return cleanSave({ top, won: won === 1, coins, own: ownList(own << 1), eq, hearts, armor, magnet: magnet === 1, pot, stars });
+}
+// Codes from the first version of the game: base 36 fields and a check digit pair.
+function fromLongCode(s) {
+	const cut = s.lastIndexOf("-"), sum = [...s.slice(0, cut)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 1296, 7);
+	if (parseInt(s.slice(cut + 1), 36) !== sum) return null;
 	const f = s.split("-"), [top, won, coins, own, eq, hearts, armor, magnet, pot] = f.slice(1, 10).map((v) => parseInt(v, 36));
 	let k = 0n;
 	for (const c of f[10]) k = k * 36n + BigInt(parseInt(c, 36));
 	const stars = {};
 	for (let n = 1; n <= 100; n++) { stars[n] = Number(k % 4n); k /= 4n; }
-	return cleanSave({ top, won: won === 1, coins, own: WEAPONS.map((_, i) => i).filter((i) => (own >> i) & 1), eq, hearts, armor, magnet: magnet === 1, pot, stars });
+	return cleanSave({ top, won: won === 1, coins, own: ownList(own), eq, hearts, armor, magnet: magnet === 1, pot, stars });
 }
 
 // Rules of play -------------------------------------------------------------
@@ -711,17 +754,20 @@ function show(name) {
 	document.querySelectorAll(".purse b").forEach((e) => (e.textContent = de(save.coins)));
 	soundLabel();
 	if (name === "title") {
-		$("go").textContent = save.ts ? "Weiter mit Level " + save.top : "Spiel starten";
-	} else if (name === "map") buildMap();
+		const w = worldOf(save.top);
+		$("go").textContent = save.ts ? `Level ${save.top} spielen` : "Spiel starten";
+		$("story").hidden = !!save.ts; $("progress").hidden = !save.ts;
+		$("progress").innerHTML = `<b>Welt ${w + 1}: ${WORLDS[w].name}</b><span>${de(starSum())} von 300 Sternen</span><span><span class="coin"></span>${de(save.coins)} Münzen</span>`;
+	} else if (name === "saves") buildSaves();
+	else if (name === "map") buildMap();
 	else if (name === "shop") buildShop();
 	else if (name === "result") buildResult();
 	else if (name === "end") $("endText").textContent = `Lars hat alle 100 Level bestanden. Flamm Grudo ist gelöscht, und die Blue Blys feiern in ihrer blauen Welt. Du hast ${de(starSum())} von 300 Sternen.`;
 	resize(); paint();
 	const f = document.querySelector(`#${name} [data-first]`);
-	if (f) f.focus({ preventScroll: name === "map" });
+	if (f) f.focus({ preventScroll: true });
 	if (name === "play") cv.focus({ preventScroll: true });
 }
-const starSum = () => Object.values(save.stars).reduce((a, b) => a + b, 0);
 
 function enter(n) {
 	picked = n; wake();
@@ -734,7 +780,7 @@ function enter(n) {
 	} else play(n);
 }
 function play(n) {
-	newGame(n); paused = false; hudKey = "";
+	newGame(n); paused = false; hudKey = ""; document.body.classList.remove("paused");
 	$("pause").hidden = true;
 	show("play");
 	banner(levelText(n));
@@ -744,7 +790,7 @@ function banner(s) { $("banner").textContent = s; $("banner").classList.add("on"
 
 function setPause(on) {
 	if (screen !== "play" || paused === on || (on && G.won)) return;
-	paused = on; $("pause").hidden = !on;
+	paused = on; $("pause").hidden = !on; document.body.classList.toggle("paused", on);
 	Object.assign(inp, { l: false, r: false, jump: false, atk: false, down: false });
 	if (on) { store(); $("resume").focus(); } else cv.focus({ preventScroll: true });
 }
@@ -753,7 +799,7 @@ function buildMap() {
 	$("starSum").textContent = `${starSum()} von 300 Sternen`;
 	$("worlds").innerHTML = WORLDS.map((w, i) => {
 		const lock = i * 10 + 1 > save.top;
-		return `<article style="--a:${w.sky[0]};--b:${w.hills[2]};--on:${i === 7 || i === 9 ? "#fff" : "#0b1b52"}" class="${lock ? "lock" : ""}"><header><h3>Welt ${i + 1}: ${w.name}</h3><p>Boss: ${w.boss}</p></header><canvas width="180" height="180" data-boss="${i}" aria-hidden="true"></canvas><ol>${Array.from({ length: 10 }, (_, k) => {
+		return `<article style="--a:${w.sky[0]};--b:${w.hills[2]};--on:${i >= 7 ? "#fff" : "#0b1b52"}" class="${lock ? "lock" : ""}"><header><h3>Welt ${i + 1}: ${w.name}</h3><p>Boss: ${w.boss}</p></header><canvas width="180" height="180" data-boss="${i}" aria-hidden="true"></canvas><ol>${Array.from({ length: 10 }, (_, k) => {
 			const n = i * 10 + k + 1, open = n <= save.top;
 			return `<li><button id="level-${n}" data-n="${n}" ${open ? "" : "disabled"} class="${n === save.top && !save.won ? "now" : ""} ${k === 9 ? "boss" : ""}" aria-label="${levelText(n)}${open ? "" : ", noch gesperrt"}">${n}</button>${save.stars[n] ? starRow(save.stars[n]) : ""}</li>`;
 		}).join("")}</ol></article>`;
@@ -801,6 +847,45 @@ function buildResult() {
 	const can = k > 0 && save.coins >= WEAPONS[k].price;
 	$("resShop").textContent = can ? `${WEAPONS[k].name} kaufen` : "Zum Laden";
 	$("next").textContent = `Weiter zu Level ${r.n + 1}`;
+	$("resSave").hidden = r.n % 10 > 0 || cloudOk; // once a world, if the save is on this device only
+}
+
+// The save: where it is kept, the code, loading a code and undoing that.
+const facts = (s) => `Level ${s.top}, ${de(starSum(s))} Sterne, ${de(s.coins)} Münzen`;
+function savePlace() {
+	$("savePlace").textContent = cloudOk ? "Gesichert auf diesem Gerät und in deinem Claude-Konto." : localOk ? "Gesichert nur auf diesem Gerät. Safari und das Symbol auf dem Home-Bildschirm haben getrennte Spielstände. Mit dem Code nimmst du deinen Stand mit." : "Dieser Browser speichert nichts. Schreib dir den Code auf, bevor du das Spiel schließt.";
+}
+function buildSaves() {
+	$("saveNow").textContent = facts(save); savePlace();
+	$("codeOut").innerHTML = toCode().split("-").map((t) => `<span>${t}</span>`).join("");
+	$("codeOut").setAttribute("aria-label", toCode());
+	$("codeMsg").textContent = $("loadMsg").textContent = "";
+	$("loadAsk").hidden = $("wipeAsk").hidden = true;
+	const old = readLocal(OLD_KEY);
+	$("oldBox").hidden = !old;
+	if (old) $("oldText").textContent = facts(old);
+}
+// Two ways to copy, both started inside the tap: older iPhones only know the second one.
+async function copyCode() {
+	const text = toCode(), box = document.createElement("textarea");
+	let modern = null, ok = false;
+	try { modern = navigator.clipboard.writeText(text); modern.catch(() => {}); } catch { /* not there */ }
+	box.value = text; box.readOnly = true; box.className = "copy"; document.body.append(box);
+	try { box.focus({ preventScroll: true }); box.select(); box.setSelectionRange(0, text.length); ok = document.execCommand("copy"); } catch { /* not allowed */ }
+	box.remove(); $("codeCopy").focus({ preventScroll: true });
+	if (!ok && modern) try { await modern; ok = true; } catch { /* not allowed */ }
+	$("codeMsg").textContent = ok ? "Kopiert. Mach zur Sicherheit auch ein Bildschirmfoto." : "Kopieren klappt hier nicht. Mach ein Bildschirmfoto oder schreib den Code ab.";
+}
+let loaded = null;
+function askLoad() {
+	loaded = fromCode($("codeIn").value);
+	$("loadAsk").hidden = !loaded;
+	$("loadMsg").textContent = loaded ? "" : "Dieser Code stimmt nicht. Er hat 16 Zeichen. Vergleiche ihn bitte noch einmal.";
+	if (!loaded) return;
+	const back = save.ts && loaded.top < save.top;
+	$("loadText").textContent = `Im Code: ${facts(loaded)}.` + (save.ts ? ` Jetzt: ${facts(save)}.` : "") + (back ? " Achtung, der Code ist weiter zurück als dein jetziger Stand." : "");
+	$("loadYes").textContent = `Level ${loaded.top} laden`;
+	$("loadAsk").scrollIntoView({ block: "nearest" }); $("loadYes").focus({ preventScroll: true });
 }
 
 // HUD: only touched when something in it changed.
@@ -848,7 +933,7 @@ function press(k, on) {
 }
 addEventListener("keydown", (e) => {
 	if (e.ctrlKey || e.metaKey || e.altKey) return;
-	if (screen !== "play") { if (e.key === "Escape" && ["map", "shop", "help"].includes(screen)) show("title"); return; }
+	if (screen !== "play") { if (e.key === "Escape" && ["map", "shop", "help", "saves"].includes(screen)) show("title"); return; }
 	if (e.code === "Escape" || e.code === "KeyP") { e.preventDefault(); if (!e.repeat) setPause(!paused); return; }
 	if (paused) return;
 	if (KEYS[e.code]) { e.preventDefault(); if (!e.repeat) press(KEYS[e.code], true); }
@@ -857,7 +942,6 @@ addEventListener("keydown", (e) => {
 });
 addEventListener("keyup", (e) => { if (KEYS[e.code]) press(KEYS[e.code], false); });
 addEventListener("blur", () => setPause(true));
-document.addEventListener("visibilitychange", () => { if (document.hidden) setPause(true); });
 const touchOn = () => document.body.classList.add("touch");
 if (matchMedia("(pointer: coarse)").matches) touchOn();
 addEventListener("touchstart", touchOn, { once: true, passive: true });
@@ -903,23 +987,17 @@ $("btnPot").onclick = () => { drink(); cv.focus({ preventScroll: true }); };
 $("swap").onclick = () => { nextWeapon(); cv.focus({ preventScroll: true }); };
 $("wipe").onclick = () => { $("wipeAsk").hidden = false; $("wipeNo").focus(); };
 $("wipeNo").onclick = () => { $("wipeAsk").hidden = true; $("wipe").focus(); };
-$("wipeYes").onclick = () => { const s = save.sound; save = cleanSave(null); save.sound = s; chosen = true; $("wipeAsk").hidden = true; store(); show("title"); };
-
-$("codeOpen").onclick = () => { const b = $("codeBox"); b.hidden = !b.hidden; $("codeOut").value = toCode(); $("codeMsg").textContent = ""; };
-$("codeOut").onfocus = () => $("codeOut").select();
-$("codeCopy").onclick = async () => {
-	try { await navigator.clipboard.writeText($("codeOut").value); $("codeMsg").textContent = "Code kopiert. Du kannst ihn jetzt einfügen und verschicken."; } catch { $("codeOut").focus(); $("codeOut").select(); $("codeMsg").textContent = "Der Code ist markiert. Kopiere ihn von Hand."; }
-};
-let codeSure = "";
-$("codeIn").oninput = () => { codeSure = ""; $("codeLoad").textContent = "Code laden"; };
-$("codeLoad").onclick = () => {
-	const text = $("codeIn").value, s = fromCode(text);
-	if (!s) { $("codeMsg").textContent = "Dieser Code stimmt nicht. Kopiere ihn bitte noch einmal vollständig."; return; }
-	if (save.ts && codeSure !== text) { codeSure = text; $("codeLoad").textContent = "Ja, laden"; $("codeMsg").textContent = `Der Code steht bei Level ${s.top} mit ${de(s.coins)} Münzen. Dein jetziger Spielstand wird dabei ersetzt.`; return; }
-	s.sound = save.sound; save = s; chosen = true; store();
-	$("codeIn").value = ""; $("codeIn").oninput(); $("codeBox").hidden = true;
-	show("title");
-};
+$("wipeYes").onclick = () => { replaceSave(cleanSave(null)); show("title"); };
+$("codeCopy").onclick = copyCode;
+$("codeIn").oninput = () => { $("loadAsk").hidden = true; $("loadMsg").textContent = ""; };
+$("loadForm").onsubmit = (e) => { e.preventDefault(); askLoad(); };
+$("loadNo").onclick = () => { $("loadAsk").hidden = true; $("codeIn").focus(); };
+$("loadYes").onclick = () => { if (!loaded) return; replaceSave(loaded); loaded = null; $("codeIn").value = ""; show("title"); };
+$("oldLoad").onclick = () => { const s = readLocal(OLD_KEY); if (s) { replaceSave(s); show("title"); } };
+// The phone may close the game at any time once it is in the background.
+const keep = () => { if (save.ts || screen === "play") store(); };
+document.addEventListener("visibilitychange", () => { if (document.hidden) { setPause(true); keep(); } });
+addEventListener("pagehide", keep);
 
 // Clockwork ---------------------------------------------------------------------------
 
@@ -939,7 +1017,7 @@ function frame(now) {
 }
 
 function start(data) {
-	if (data && data.save) { const s = cleanSave(data.save); if (s.ts > save.ts) save = s; }
+	if (data && data.save) { const s = cleanSave(data.save); if (better(s, save)) save = s; }
 	if (data && typeof data.code === "string") $("codeIn").value = data.code;
 	const at0 = save.ts;
 	show("title");
