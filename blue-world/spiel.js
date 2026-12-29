@@ -94,10 +94,42 @@ function fromCode(text) {
 // Sound ---------------------------------------------------------------------
 
 let ac = null, nextNote = 0, beat = 0;
+let asked = 0, still = null;
+// Safari starts sound only inside a tap or key press, puts it to sleep again
+// ("interrupted") and mutes it with the ring switch unless we ask for playback.
 function wake() {
 	if (!save.sound) return;
-	try { ac = ac || new AudioContext(); if (ac.state === "suspended") ac.resume().catch(() => {}); } catch { ac = null; }
+	try {
+		if (navigator.audioSession) navigator.audioSession.type = "playback";
+		else if (!still && /iP(hone|ad|od)/.test(navigator.userAgent)) { still = new Audio(silence()); still.loop = true; still.setAttribute("playsinline", ""); still.play().catch(() => { still = null; }); }
+	} catch { /* the ring switch decides */ }
+	try {
+		if (ac && ac.state === "running") return;
+		// A context that did not wake up although we asked for it is replaced.
+		if (ac && asked && Date.now() - asked > 1500) { ac.close().catch(() => {}); ac = null; }
+		if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); nextNote = 0; asked = 0; }
+		if (!asked) asked = Date.now();
+		const now = ac, src = ac.createBufferSource();
+		src.buffer = ac.createBuffer(1, 1, 22050); src.connect(ac.destination); src.start(0);
+		now.resume().then(() => { if (now === ac && now.state === "running") asked = 0; }).catch(() => {});
+	} catch { ac = null; }
 }
+// A tenth of a second of silence as a WAV file.
+function silence() {
+	const n = 800, b = new Uint8Array(44 + n).fill(128), v = new DataView(b.buffer);
+	[..."RIFF"].forEach((c, k) => (b[k] = c.charCodeAt(0))); [..."WAVEfmt "].forEach((c, k) => (b[8 + k] = c.charCodeAt(0))); [..."data"].forEach((c, k) => (b[36 + k] = c.charCodeAt(0)));
+	v.setUint32(4, 36 + n, true); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); v.setUint32(40, n, true);
+	return "data:audio/wav;base64," + btoa(String.fromCharCode(...b));
+}
+// Every kind of touch or key may be the one that Safari accepts.
+for (const k of ["pointerup", "touchend", "keydown"]) addEventListener(k, wake, { capture: true, passive: true });
+function setSound(on) {
+	save.sound = on; store();
+	if (still && !on) { still.pause(); still = null; }
+	if (on) { wake(); setTimeout(() => sfx.win(), 150); }
+	soundLabel();
+}
+const soundLabel = () => document.querySelectorAll(".mute").forEach((m) => { m.textContent = save.sound ? "Ton ist an" : "Ton ist aus"; m.setAttribute("aria-pressed", save.sound); });
 function tone(f0, f1, len, type = "square", vol = 0.05, at = 0) {
 	if (!ac || !save.sound || ac.state !== "running") return;
 	const o = ac.createOscillator(), g = ac.createGain(), t = at || ac.currentTime;
@@ -614,13 +646,24 @@ function heart(c, x, y, s) {
 	c.fillStyle = "#ff3f6c"; c.fill(); line(c, "#6a0f2c", 1.6);
 }
 
+// The picture keeps its height during a plain jump. It moves when Lars stands
+// higher or lower than before, when he falls, or when a spring lifts him far up.
+function cameraHeight() {
+	if (VH >= LH) return LH - VH + Math.min(130, (VH - LH) * 0.6);
+	const p = G.p;
+	if (G.level === undefined || p.ground || p.y > G.level) G.level = p.y;
+	else if (p.y < G.level - 118) G.level = p.y + 118;
+	const want = clamp(G.level - VH * 0.66, 0, LH - VH + (document.body.classList.contains("touch") ? 70 : 0));
+	G.camY = G.fresh === undefined ? want : G.camY + (want - G.camY) * 0.1;
+	return G.camY;
+}
 function drawGame() {
 	const { L, p, t } = G, c = cx, th = WORLDS[L.w], b = G.boss;
 	let want = clamp(p.x + p.dir * 40 - VW * 0.45, 0, L.width - VW);
 	if (b.awake && b.hp > 0) want = VW >= L.arena.x1 - L.arena.x0 ? (L.arena.x0 + L.arena.x1 - VW) / 2 : clamp(want, L.arena.x0 - 12, L.arena.x1 + 12 - VW);
 	G.cam = G.fresh === undefined ? want : G.cam + (want - G.cam) * 0.12;
+	const camY = cameraHeight();
 	G.fresh = 0;
-	const camY = VH >= LH ? LH - VH + Math.min(130, (VH - LH) * 0.6) : clamp(p.y - VH * 0.66, 0, LH - VH + (document.body.classList.contains("touch") ? 70 : 0));
 	const sh = G.shake > 0 && !calm.matches ? G.shake * 14 : 0;
 	const X = G.cam + (Math.random() - 0.5) * sh, Y = camY + (Math.random() - 0.5) * sh;
 	c.setTransform(scale, 0, 0, scale, 0, 0);
@@ -736,7 +779,7 @@ function show(name) {
 	for (const s of document.querySelectorAll("main > section")) s.hidden = s.id !== name;
 	$("hud").hidden = name !== "play";
 	document.querySelectorAll(".purse b").forEach((e) => (e.textContent = de(save.coins)));
-	document.querySelectorAll(".mute").forEach((e) => (e.textContent = save.sound ? "Ton aus" : "Ton an"));
+	soundLabel();
 	if (name === "title") {
 		$("go").textContent = save.ts ? "Weiter mit Level " + save.top : "Spiel starten";
 	} else if (name === "map") buildMap();
@@ -917,7 +960,7 @@ document.addEventListener("click", (e) => {
 	else if (b.dataset.n) enter(+b.dataset.n);
 	else if (b.dataset.buy) purchase(b.dataset.buy);
 	else if (b.dataset.eq) { save.eq = +b.dataset.eq; store(); show("shop"); }
-	else if (b.classList.contains("mute")) { save.sound = !save.sound; store(); wake(); document.querySelectorAll(".mute").forEach((m) => (m.textContent = save.sound ? "Ton aus" : "Ton an")); }
+	else if (b.classList.contains("mute")) setSound(!save.sound);
 });
 $("go").onclick = () => enter(save.top);
 $("start").onclick = () => play(picked);
