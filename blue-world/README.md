@@ -26,11 +26,17 @@ kämpfen. Schafft er es?
 | ![Lars kämpft in einer Höhle gegen Wachen](docs/bilder/hoehle.png) Dämonenwache in der Höhle | ![Feuerbalken in einem Tempel](docs/bilder/tempel.png) Fallen im Sonnentempel |
 | ![Schwingende Äxte in einer Burg](docs/bilder/burg.png) Schwingende Äxte in der Drachenburg | ![Ritt auf dem Riesenhasen](docs/bilder/riesenhase.png) Ritt auf dem Riesenhasen |
 | ![Kampf gegen Flamm Grudo](docs/bilder/flamm-grudo.png) Flamm Grudo, Level 100 | ![Kampf gegen Zornak](docs/bilder/zornak.png) Dämonenkönig Zornak, Level 200 |
+| ![Hasen tanzen unter einer Discokugel](docs/bilder/hasenparty.png) Geheime Hasenparty | ![Ein Feuermonster sitzt in der Badewanne](docs/bilder/badezimmer.png) Besetzt! |
+| ![Lars bei Nacht mit Mond und Glühwürmchen](docs/bilder/nacht.png) Nachtwanderung, Level 4 | ![Lars fällt durch eine Falltür](docs/bilder/falltuer.png) Knack! Eine Falltür |
 | ![Kleidung im Laden](docs/bilder/kleidung.png) Kleidung mit Vorteilen | ![Die Weltkarte](docs/bilder/weltkarte.png) Weltkarte |
 
 ## Das steckt drin
 
 - 200 Level, 20 Bosse und ein Wächter am Ende jedes Levels
+- Geheimgänge in fast jedem Level und Falltüren, die in acht verschiedene Räume führen, vom
+  Monsterkeller bis zur geheimen Hasenparty
+- 12 Tierarten, 8 Feen und 11 schräge Figuren, die etwas zu sagen haben
+- Diebische Waschbären, Goldhasen, Hinterhalte, Nachtwanderungen und die Rache der Hühner
 - 19 verschiedene Gegner, vom kleinen Feuerling bis zum Steingolem
 - 19 Waffen, 8 Kleidungen, 4 Reittiere, Rüstungen, Herzen und Tränke
 - 11 Power-ups in Blasen und Truhen

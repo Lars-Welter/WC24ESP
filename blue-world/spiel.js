@@ -11,7 +11,7 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 // Saved game ----------------------------------------------------------------
 
 const KEY = "blue-world-save", OLD_KEY = "blue-world-previous";
-const FRESH = { v: 1, ts: 0, era: 0, top: 1, won: false, stars: {}, coins: 0, own: [0], eq: 0, hearts: 0, armor: 0, magnet: false, pot: 0, sound: true, won2: false, clothes: [0], wear: 0, mounts: [], mount: 0 };
+const FRESH = { v: 1, ts: 0, era: 0, top: 1, won: false, stars: {}, coins: 0, own: [0], eq: 0, hearts: 0, armor: 0, magnet: false, pot: 0, sound: true, won2: false, clothes: [0], wear: 0, mounts: [], mount: 0, found: {} };
 
 const maxPot = (s) => MAX_POTIONS + (s.won ? 2 : 0);
 function cleanSave(o) {
@@ -36,6 +36,7 @@ function cleanSave(o) {
 	if (Array.isArray(o.mounts)) for (let i = 1; i < MOUNTS.length; i++) if (o.mounts.includes(i)) s.mounts.push(i);
 	s.mount = s.mounts.includes(o.mount) ? o.mount : 0;
 	s.sound = o.sound !== false;
+	for (let n = 1; n <= LEVELS; n++) if (o.found && o.found[n]) s.found[n] = 1; // secret passages
 	return s;
 }
 const starSum = (s = save) => Object.values(s.stars).reduce((a, b) => a + b, 0);
@@ -151,11 +152,12 @@ const inp = { l: false, r: false, down: false, jump: false, atk: false, jumpBuf:
 const maxHp = () => (5 + save.hearts) * 2; // counted in half hearts
 
 function newGame(n) {
-	const L = makeLevel(n);
+	const L = makeLevel(n), total = L.coins.length; // coins in cellars come on top
 	for (const k of EXTRAS) if (!L[k]) L[k] = [];
+	addLife(L, n);
 	G = {
 		ride: save.mount, rideWait: 0, pow: freshPower(),
-		L, n, t: 0, coins: 0, picked: 0, total: L.coins.length, deaths: 0, kills: 0,
+		L, n, t: 0, coins: 0, picked: 0, total, deaths: 0, kills: 0,
 		p: { x: 3 * T, y: L.g[3] * T, vx: 0, vy: 0, dir: 1, w: 20, h: 40, hp: maxHp(), inv: 0, ground: true, coyote: 0, atk: -1, cd: 0, run: 0, drop: 0, hits: null, on: null, air: 1 },
 		safe: { x: 3 * T, y: L.g[3] * T }, spawn: { x: 3 * T, y: L.g[3] * T },
 		shots: [], haz: [], loose: [], parts: [], texts: [], boss: null, open: false, won: 0, shake: 0, cam: 0, dead: 0, stop: 0,
@@ -176,7 +178,7 @@ function makeBoss() {
 	const { L, n } = G, big = L.boss, end = n === 100 || n === LEVELS, two = n > 100;
 	const size = n === LEVELS ? 2.3 : end ? 2.15 : two ? (big ? 1.5 : 1) : big ? 1.7 : 1.05;
 	const pool = Math.min(GUARDS.length, 1 + Math.floor((n + 4) / 7));
-	const hp = enemyHp(n) * (end ? 54 : big ? 26 : 6.2) * (n < 4 ? 0.75 : 1);
+	const hp = enemyHp(n) * (end ? 54 : big ? 26 : 6.2) * (two ? 1.25 : 1 + Math.max(0, n - 45) / 170) * (n < 4 ? 0.75 : 1);
 	G.boss = {
 		x: L.guard.x, y: L.guard.y, dir: -1, vx: 0, vy: 0, size, w: 56 * size, h: 66 * size, hp, max: hp, st: "sleep", t: 0, atks: big ? WORLDS[L.w].atk : two ? GUARDS2[(n * 5) % GUARDS2.length] : GUARDS[(n * 5) % pool],
 		i: 0, flash: 0, awake: false, big, name: big ? WORLDS[L.w].boss : "Käfigwächter", look: L.w, open: 0, arm: 0, n: 0, id: -1,
@@ -185,7 +187,7 @@ function makeBoss() {
 
 const groundRow = (x) => { const g = G.L.g, c = Math.floor(x / T); return c < 0 || c >= g.length ? 0 : g[c]; };
 const groundY = (x) => groundRow(x) * T;
-const foeDmg = () => Math.max(1, (G.L.w > 9 ? 5 + Math.floor((G.L.w - 9) / 3) : 1 + Math.floor((G.L.w + 1) / 2.5)) - save.armor - (wears(7) ? 1 : 0));
+const foeDmg = () => Math.max(1, (G.L.w > 9 ? 5 + Math.floor((G.L.w - 9) / 2) : 1 + Math.floor((G.L.w + 1) / 2.2) + (G.L.w > 3 ? 1 : 0)) - save.armor - (wears(7) ? 1 : 0));
 const hitBox = (a, b) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 && a.y > b.y - b.h && a.y - a.h < b.y;
 const body = (e, k = 0.8) => ({ x: e.x, y: e.y, w: e.w * k, h: e.h * k });
 
@@ -201,7 +203,7 @@ function spill(x, y, n) {
 	for (let i = 0; i < n; i++) G.loose.push({ x, y: y - 16, vx: (Math.random() - 0.5) * 220, vy: -220 - Math.random() * 200, t: 0 });
 }
 function gain(x, y) {
-	const v = Math.round(coinValue(G.L.w) * (wears(4) ? 1.5 : 1));
+	const v = Math.ceil(coinValue(G.L.w) * (wears(4) ? 1.5 : 1) * (G.room ? 0.5 : 1)); // small change in the cellars
 	G.coins += v; save.coins += v;
 	sfx.coin(); say(x, y - 8, "+" + v, "#ffe45c");
 }
@@ -222,7 +224,7 @@ function respawn() {
 	Object.assign(p, { x: G.spawn.x, y: G.spawn.y, vx: 0, vy: 0, hp: maxHp(), inv: 1.6, ground: true, atk: -1, cd: 0, on: null });
 	G.ride = save.mount; G.rideWait = 0; G.pow = freshPower();
 	G.safe = { ...G.spawn };
-	G.shots = []; G.haz = []; G.dead = 0;
+	G.shots = []; G.haz = []; G.dead = 0; G.room = G.warp = null; G.angel = false; G.trail = [];
 	G.L.enemies = G.L.enemies.filter((e) => !e.minion);
 	// The guardian recovers only a little, so every attempt brings you closer.
 	if (G.boss && G.boss.hp > 0) { const hp = G.boss.hp; makeBoss(); G.boss.hp = Math.min(G.boss.max, hp + G.boss.max * 0.33); }
@@ -285,8 +287,9 @@ function movePlayer(dt) {
 	// sideways, against the ground columns
 	let nx = p.x + p.vx * dt;
 	const half = p.w / 2;
-	nx = clamp(nx, half, L.width - half);
-	if (G.boss.awake && G.boss.hp > 0) nx = clamp(nx, L.arena.x0 + half, L.arena.x1 - half);
+	nx = G.room ? clamp(nx, G.room.x0 + half, G.room.x1 - half) : clamp(nx, half, L.width - half);
+	if (G.room) { /* no arena down here */ }
+	else if (G.boss.awake && G.boss.hp > 0) nx = clamp(nx, L.arena.x0 + half, L.arena.x1 - half);
 	else if (!G.open) nx = Math.min(nx, L.arena.x1 - half);
 	for (const s of [-1, 1]) if (groundY(nx + s * half) < p.y - 3) {
 		const c = Math.floor((nx + s * half) / T);
@@ -319,6 +322,7 @@ function movePlayer(dt) {
 	const plain = p.ground && !p.on && groundRow(p.x - 26) === groundRow(p.x + 26);
 	if (plain && !L.spikes.some((s) => p.x > s.x - 40 && p.x < s.x + s.w + 40)) G.safe = { x: p.x, y: p.y };
 
+	if (p.y > LAVA + 22 && G.angel) { G.angel = false; Object.assign(p, { x: G.safe.x, y: G.safe.y, vx: 0, vy: 0, inv: 1.6 }); say(p.x, p.y - 60, "Hab dich!", "#fff"); sfx.fairy(); puff(p.x, p.y - 30, "#fff", 20); }
 	if (p.y > LAVA + 22) {
 		puff(p.x, LAVA, (WORLDS[L.w].pool || ["", "#ff8a1f"])[1], 18, 220);
 		p.inv = 0; hurt(p.x + 1, Math.max(1, foeDmg()));
@@ -392,7 +396,7 @@ function stepBoss(b, dt) {
 	if (b.hp <= 0) return;
 	if (G.pow.freeze > 0) dt *= 0.4;
 	if (!b.awake) {
-		if (p.x > A.x0 + 46 && !G.dead) { b.awake = true; b.st = "rest"; b.t = b.big ? 1.5 : 0.8; if (b.big) banner(b.name); }
+		if (p.x > A.x0 + 46 && !G.dead && !G.room) { b.awake = true; b.st = "rest"; b.t = b.big ? 1.5 : 0.8; if (b.big) banner(b.name); }
 		return;
 	}
 	const rage = b.hp / b.max < 0.33 ? 2 : b.hp / b.max < 0.66 ? 1 : 0, lo = A.x0 + b.w / 2, hi = A.x1 - b.w / 2;
@@ -481,11 +485,13 @@ function step(dt) {
 		if (G.won > 1.6) finish();
 		return;
 	}
+	if (G.warp) { stepWarp(dt); return; }
 	p.inv -= dt; p.cd -= dt;
 	movePlayer(dt);
 	if (G.dead) return;
 	stepExtras(dt);
-	if (G.dead) return;
+	stepLife(dt);
+	if (G.dead || G.warp) return;
 
 	// weapon
 	const k = WEAPONS[save.eq];
@@ -496,6 +502,7 @@ function step(dt) {
 			const r = { x: p.x + p.dir * (k.reach / 2 + 2), y: p.y + 6, w: k.reach + 8, h: 58 };
 			for (const e of targets()) if (e.hp > 0 && !p.hits.has(e) && hitBox(r, e)) { p.hits.add(e); strike(e, k.dmg, p.x + p.dir * k.reach * 0.7); }
 			for (const c of L.crates) if (!c.open && !p.hits.has(c) && hitBox(r, { x: c.x, y: c.y, w: 30, h: 28 })) smash(c);
+			hitLife(r, p.hits);
 			for (const h of L.chests) if (!h.open && hitBox(r, { x: h.x, y: h.y, w: 30, h: 28 })) openChest(h);
 			for (const s of G.shots) if (!s.mine && ["fire", "orb", "arrow", "blade"].includes(s.kind) && hitBox(r, s)) { s.t = 0; puff(s.x, s.y, "#ffd84a", 5); }
 		}
@@ -552,6 +559,7 @@ function step(dt) {
 		if (s.mine) {
 			const sy = s.floor === undefined ? s.y + s.h / 2 : s.y;
 			for (const e of targets()) if (e.hp > 0 && s.t > 0 && !s.hits.has(e) && hitBox({ ...s, y: sy }, e)) { s.hits.add(e); if (s.kind === "bomb") boom(s.x, s.y, 84, s.dmg, true); else strike(e, s.dmg, s.x); if (!s.pierce) s.t = 0; }
+			hitLife({ ...s, y: sy }, s.hits);
 			for (const c of L.crates) if (!c.open && hitBox({ ...s, y: s.y + s.h / 2 }, { x: c.x, y: c.y, w: 30, h: 28 })) { smash(c); if (!s.pierce) s.t = 0; }
 		} else if (hitBox(slim, s.kind === "ball" ? { ...s, w: 24, h: 30 } : s.kind === "ground" ? { ...s, w: 14, h: 18 } : { x: s.x, y: s.y + s.h * 0.4, w: s.w * 0.8, h: s.h * 0.8 })) { if (hurt(s.x) && s.kind !== "ground" && s.kind !== "ball") s.t = 0; }
 	}
@@ -561,7 +569,7 @@ function step(dt) {
 
 	if (G.open && hitBox(me, { x: L.cage.x, y: L.cage.y, w: 40, h: 60 })) { G.won = 0.01; sfx.win(); puff(L.cage.x, L.cage.y - 30, "#8ff0ff", 26, 220); }
 }
-function smash(c) { c.open = true; sfx.hit(); puff(c.x, c.y - 12, "#d59a5b", 10); spill(c.x, c.y, 3); }
+function smash(c) { c.open = true; sfx.hit(); puff(c.x, c.y - 12, "#d59a5b", 10); spill(c.x, c.y, 3); popCrate(c); }
 function drink() {
 	const p = G && G.p;
 	if (!p || G.dead || G.won) return;
@@ -569,8 +577,8 @@ function drink() {
 	save.pot--; p.hp = Math.min(maxHp(), p.hp + 6); say(p.x, p.y - 50, "+3 Herzen", "#8ff0ff"); sfx.flag(); puff(p.x, p.y - 24, "#8ff0ff", 12); store();
 }
 function nextWeapon() {
-	const best = save.won ? save.own.slice(-5) : save.own; // nobody needs the wooden sword in part 2
-	save.eq = best[(best.indexOf(save.eq) + 1) % best.length]; if (G) { G.p.cd = 0.15; G.p.atk = -1; } sfx.swing();
+	const best = save.own.slice().sort((a, b) => b - a).slice(0, 5); // the five strongest, strongest first
+	save.eq = best[(best.indexOf(save.eq) + 1) % best.length]; if (G) say(G.p.x, G.p.y - 62, WEAPONS[save.eq].name, "#fff"); if (G) { G.p.cd = 0.15; G.p.atk = -1; } sfx.swing();
 }
 
 function finish() {
@@ -583,7 +591,7 @@ function finish() {
 	else if (n === save.top && n < LEVELS) save.top++;
 	if (n === LEVELS) save.won2 = true;
 	store();
-	G.result = { n, first, bonus, many, stars, coins: G.coins, clean: !G.deaths };
+	G.result = { n, first, bonus, many, stars, coins: G.coins, clean: !G.deaths, secret: L.life.doors.length > 0, found: !!save.found[n] };
 	show(n === 100 || n === LEVELS ? "end" : "result");
 }
 
@@ -681,6 +689,7 @@ function drawGame() {
 	const { L, p, t } = G, c = cx, th = WORLDS[L.w], b = G.boss;
 	let want = clamp(p.x + p.dir * 40 - VW * 0.45, 0, L.width - VW);
 	if (b.awake && b.hp > 0) want = VW >= L.arena.x1 - L.arena.x0 ? (L.arena.x0 + L.arena.x1 - VW) / 2 : clamp(want, L.arena.x0 - 12, L.arena.x1 + 12 - VW);
+	if (G.room) { const R = G.room, w = R.x1 - R.x0; want = w < VW ? R.x0 - (VW - w) / 2 : clamp(want, R.x0 - 14, R.x1 + 14 - VW); }
 	G.cam = G.fresh === undefined ? want : G.cam + (want - G.cam) * 0.12;
 	const camY = cameraHeight();
 	G.fresh = 0;
@@ -688,10 +697,13 @@ function drawGame() {
 	const X = G.cam + (Math.random() - 0.5) * sh, Y = camY + (Math.random() - 0.5) * sh;
 	c.setTransform(scale, 0, 0, scale, 0, 0);
 	drawBackdrop(c, L.w, X, VW, VH, t, L.boss && b.awake && b.hp > 0 ? 0.12 : 0);
+	drawPig(c, t);
 	c.translate(-X, -Y);
 	const x0 = X - 40, x1 = X + VW + 40, seen = (x, m = 60) => x > x0 - m && x < x1 + m;
 	if (L.wall) drawInside(c, L, X - 10, X + VW + 10, t);
+	if (G.room) drawRoomBack(c, t);
 	drawGround(c, L, X - 10, X + VW + 10, Y + VH + 10, t);
+	if (G.room) drawRoomFront(c, t, X, Y);
 	if (L.wall) { drawRoof(c, L, X - 10, X + VW + 10); for (const d of L.doors) if (seen(d.x)) drawDoor(c, d, L, t); }
 	drawTraps(c, L, t, seen);
 	for (const h of L.halls) if (seen(h.x1)) drawGate(c, h, L, t);
@@ -718,6 +730,7 @@ function drawGame() {
 	}
 	for (const s of L.crates) if (!s.open && seen(s.x)) { box(c, s.x - 15, s.y - 28, 30, 28, 4, "#c98a4b"); line(c, INK, 1.8); c.fillStyle = "#8f5a2a"; c.fillRect(s.x - 14, s.y - 20, 28, 4); c.fillRect(s.x - 14, s.y - 9, 28, 4); star(c, s.x, s.y - 14, 7, "#ffe45c"); }
 	if (seen(L.cage.x, 100)) at(c, L.cage.x, L.cage.y, () => drawCage(c, G.won > 0, t));
+	drawLife(c, t, seen);
 	for (const s of L.coins) if (seen(s.x)) drawCoin(c, s.x, s.y + Math.sin(t * 3 + s.x) * 2, t);
 	for (const s of G.loose) if (s.heart) heart(c, s.x, s.y, 9); else drawCoin(c, s.x, s.y, t);
 
@@ -758,6 +771,8 @@ function drawGame() {
 	c.globalAlpha = 1;
 	c.setTransform(scale, 0, 0, scale, 0, 0);
 	drawNight(c, X, Y);
+	c.save(); c.translate(-X, -Y); drawTalk(c, t, X, seen); c.restore();
+	drawWarp(c, X, Y);
 }
 
 // Title and final picture: Lars and the Blue Blys on the left, Flamm Grudo on the right.
@@ -863,13 +878,14 @@ function setPause(on) {
 }
 
 function buildMap() {
-	$("starSum").textContent = `${de(starSum())} von ${starMax()} Sternen`;
+	const known = Object.keys(save.found).length;
+	$("starSum").textContent = `${de(starSum())} von ${starMax()} Sternen` + (known ? `, ${known} ${known > 1 ? "Geheimgänge" : "Geheimgang"}` : "");
 	$("worlds").innerHTML = WORLDS.slice(0, save.won ? 20 : 10).map((w, i) => {
 		const white = [7, 8, 9, 11, 12, 13, 14, 15, 18, 19].includes(i), two = i > 9 && white;
 		const lock = i * 10 + 1 > save.top;
 		return `<article style="--a:${two ? w.hills[2] : w.sky[0]};--b:${two ? w.dark : w.hills[2]};--on:${white ? "#fff" : "#0b1b52"}" class="${lock ? "lock" : ""}"><header><h3>Welt ${i + 1}: ${w.name}</h3><p>Boss: ${w.boss}</p></header><canvas width="180" height="180" data-boss="${i}" aria-hidden="true"></canvas><ol>${Array.from({ length: 10 }, (_, k) => {
 			const n = i * 10 + k + 1, open = n <= save.top;
-			return `<li><button id="level-${n}" data-n="${n}" ${open ? "" : "disabled"} class="${n === save.top && !save.stars[n] ? "now" : ""} ${k === 9 ? "boss" : ""}" aria-label="${levelText(n)}${open ? "" : ", noch gesperrt"}">${n}</button>${save.stars[n] ? starRow(save.stars[n]) : ""}</li>`;
+			return `<li><button id="level-${n}" data-n="${n}" ${open ? "" : "disabled"} class="${n === save.top && !save.stars[n] ? "now" : ""} ${k === 9 ? "boss" : ""}${save.found[n] ? " found" : ""}" aria-label="${levelText(n)}${save.found[n] ? ", Geheimgang gefunden" : ""}${open ? "" : ", noch gesperrt"}">${n}</button>${save.stars[n] ? starRow(save.stars[n]) : ""}</li>`;
 		}).join("")}</ol></article>`;
 	}).join("");
 	for (const c of document.querySelectorAll("[data-boss]")) { const x = c.getContext("2d"), i = +c.dataset.boss; const z = i > 9 ? 1.42 : 1.62; x.translate(88, 170); x.scale(z, z); drawMonster(x, i, i * 1.7, { dir: 1, open: 0.6, arm: 0.2 }); }
@@ -877,16 +893,27 @@ function buildMap() {
 	if (now) { now.scrollIntoView({ block: "center" }); now.focus({ preventScroll: true }); }
 }
 
+// Damage per second, so that all weapons can be compared. The list in WEAPONS rises with it.
+function power(i) {
+	const k = WEAPONS[i], s = k.shot;
+	return Math.round((s && !k.reach ? k.dmg * s.n * (s.kind === "moon" ? 2 : 1) : k.dmg + (s ? s.dmg : 0)) / k.cd / 10);
+}
+// What to buy next: the first weapon that is better than all Lars has.
+function nextBuy() {
+	const best = Math.max(...save.own), l = WEAPONS.map((_, i) => i).filter((i) => !save.own.includes(i) && (i < 10 || save.won));
+	const up = l.filter((i) => i > best); return up.length ? up[0] : l.length ? l[0] : -1;
+}
 function buildShop() {
 	const buy = (id, price, more = "") => `<button data-buy="${id}" ${save.coins < price ? "disabled" : ""}>${more || "Kaufen"} <span class="coin"></span>${de(price)}</button>`;
-	const next = WEAPONS.findIndex((_, i) => !save.own.includes(i));
-	const top = save.won ? 3000 : 375, shown = WEAPONS.map((_, i) => i).filter((i) => i < 10 || save.won);
-	if (save.won) shown.sort((a, b) => (b > 9) - (a > 9) || a - b); // the new ones first
-	$("weapons").innerHTML = shown.map((i) => {
-		const k = WEAPONS[i], own = save.own.includes(i), eq = save.eq === i;
-		const sum = k.dmg * (k.shot ? k.shot.n : 1) + (k.reach && k.shot ? k.shot.dmg : 0), power = i < 10 ? sum : Math.round(((k.shot && k.shot.kind === "moon" ? 2 : 1) * sum * 3.2) / k.cd / 100) * 10; // new ones: by speed too
-		return `<li class="${eq ? "eq" : ""}${i === next ? " next" : ""}"><canvas width="150" height="170" data-w="${i}" aria-hidden="true"></canvas><h3>${k.name}</h3><p>${k.text}</p><p class="pow">Stärke ${de(power)}<span><i style="width:${Math.min(100, (100 * Math.log(power / 6)) / Math.log(top / 6))}%"></i></span></p>${eq ? '<button disabled class="worn">In der Hand</button>' : own ? `<button data-eq="${i}" class="alt">Nehmen</button>` : buy("w" + i, k.price)}</li>`;
-	}).join("");
+	const next = nextBuy(), now = power(save.eq), all = WEAPONS.map((_, i) => i).filter((i) => i < 10 || save.won), top = power(all.length - 1), best = Math.max(...save.own);
+	const ware = (i) => {
+		const k = WEAPONS[i], own = save.own.includes(i), eq = save.eq === i, much = power(i), more = much - now;
+		return `<li class="${eq ? "eq" : ""}${i === next ? " next" : ""}"><canvas width="150" height="170" data-w="${i}" aria-hidden="true"></canvas><h3>${k.name}</h3><p>${k.text}</p><p class="pow"><em>${!k.shot ? "Nahkampf" : k.reach ? "Nah und fern" : "Fernkampf"}</em>Stärke ${de(much)}${eq ? "" : ` <b class="${more > 0 ? "up" : ""}">${more > 0 ? "+" : "\u2212"}${de(Math.abs(more))}</b>`}<span><i style="width:${Math.max(4, (100 * Math.log(much / 2.4)) / Math.log(top / 2.4))}%"></i></span></p>${eq ? '<button disabled class="worn">In der Hand</button>' : own ? `<button data-eq="${i}" class="alt">Nehmen</button>` : buy("w" + i, k.price)}</li>`;
+	};
+	// first what makes Lars stronger, the next step in front, then old pieces one has skipped
+	const fresh = all.filter((i) => !save.own.includes(i)).sort((a, b) => (b > best) - (a > best) || a - b);
+	$("weapons").innerHTML = fresh.map(ware).join(""); $("weapons").hidden = $("newHead").hidden = !fresh.length;
+	$("owned").innerHTML = save.own.slice().sort((a, b) => b - a).map(ware).join("");
 	for (const c of document.querySelectorAll("[data-w]")) { const x = c.getContext("2d"), i = +c.dataset.w, bow = i === 7 || i === 15, z = { 17: 1.42, 18: 1.62 }[i] || 1.95; x.translate(bow ? 88 : 62, bow ? 88 : 138); x.rotate(0.32); x.scale(z, z); drawWeapon(x, i); }
 	const pp = potionPrice(save.top), done = '<button disabled class="worn">Gekauft</button>', hearts = save.won ? HEART_PRICE.length : HEARTS_1, armor = save.won ? ARMOR_PRICE.length : ARMOR_1;
 	$("extras").innerHTML = [
@@ -922,9 +949,9 @@ function buildResult() {
 	$("resTitle").textContent = r.n % 10 ? `Level ${r.n} geschafft` : `${WORLDS[w].boss} ist besiegt`;
 	$("resStars").innerHTML = starRow(r.stars);
 	$("resText").textContent = r.n % 10 ? "Ein Blue Bly ist wieder frei." : `Die Welt ${WORLDS[w].name} gehört wieder den Blue Blys.`;
-	$("resList").innerHTML = [["Bis zum Käfig gekommen", true], ["80 % der Münzen gesammelt", r.many], ["Ohne Niederlage", r.clean]].map(([a, b]) => `<li class="${b ? "on" : ""}">${a}</li>`).join("");
+	$("resList").innerHTML = [["Bis zum Käfig gekommen", true], ["80 % der Münzen gesammelt", r.many], ["Ohne Niederlage", r.clean], ...(r.secret ? [["Geheimgang gefunden", r.found]] : [])].map(([a, b]) => `<li class="${b ? "on" : ""}">${a}</li>`).join("");
 	$("resCoins").textContent = `${de(r.coins)} Münzen gesammelt, ${de(r.bonus)} als Belohnung`;
-	const k = WEAPONS.findIndex((_, i) => !save.own.includes(i) && (i < 10 || save.won));
+	const k = nextBuy();
 	const can = k > 0 && save.coins >= WEAPONS[k].price;
 	$("resShop").textContent = can ? `${WEAPONS[k].name} kaufen` : "Zum Laden";
 	$("next").textContent = `Weiter zu Level ${r.n + 1}`;
@@ -1008,6 +1035,12 @@ function hints() {
 	}
 	if (G.pow.wings > 0 && !G.p.ground) s = "Drücke Sprung immer wieder, um zu fliegen";
 	else if (!s && L.halls.some((h) => h.st === 1 && G.p.x > h.x1 - 120)) s = "Besiege alle Wachen, dann öffnet sich das Tor";
+	if (!s && !G.room && !G.won) { // the first secrets need a word, later ones do not
+		const near = (o) => Math.abs(o.x - G.p.x) < 150, F = L.life;
+		if (F.doors.some((d) => d.st === 1 && near(d))) s = "Stell dich vor den Eingang und bleib kurz stehen";
+		else if (G.n < 12 && F.doors.some((d) => d.st === 0 && near(d))) s = "Da wackelt doch was. Schlag mal zu!";
+		else if (G.n < 9 && F.runners.some((r) => r.st === 1)) s = "Hinterher! Fang ihn ein!";
+	}
 	if ($("hint").textContent !== s) { $("hint").textContent = s; $("hint").hidden = !s; }
 }
 

@@ -131,6 +131,8 @@ claude-share { position: absolute; top: 12px; right: 12px; }
 #worlds li { display: grid; justify-items: center; align-content: start; gap: 5px; }
 #worlds li:nth-child(even) { transform: translateY(14px); }
 #worlds li button { width: 100%; max-width: 64px; height: 56px; padding: 0; border-radius: 20px; font-size: 20px; }
+#worlds li .found { position: relative; }
+#worlds li .found::after { content: ""; position: absolute; right: -4px; top: -5px; width: 15px; height: 15px; border-radius: 50%; background: #3fae6e; border: 2.5px solid var(--ink); }
 #worlds li .boss { border-radius: 50%; background: var(--gold); }
 #worlds li .boss:disabled { background: #d5dff0; }
 #worlds li .now { background: var(--fire); color: #fff; }
@@ -158,12 +160,15 @@ claude-share { position: absolute; top: 12px; right: 12px; }
 #worldPic { width: 176px; height: 120px; justify-self: center; }
 .pow { font-weight: 800; }
 .pow span { display: block; height: 10px; border-radius: 5px; background: #0b1b5226; margin: 3px 0 8px; }
+.pow em { display: block; width: max-content; font-style: normal; font-size: 14px; background: var(--ink); color: #fff; border-radius: 8px; padding: 1px 9px; margin-bottom: 5px; }
+.pow b { font-weight: 800; color: #55629a; } .pow .up { color: #0c6b38; }
 .pow i { display: block; height: 100%; border-radius: 5px; background: var(--deep); }
 @media (max-width: 520px) {
 	.goods li { grid-template-columns: 84px 1fr; grid-template-rows: none; column-gap: 14px; }
 	.goods canvas { grid-row: 1 / span 4; width: 84px; height: 95px; align-self: center; }
 	.goods li > :not(canvas) { grid-column: 2; }
 }
+@media (max-width: 350px) { .goods li { grid-template-columns: 66px 1fr; column-gap: 10px; padding-inline: 12px; } .goods canvas { width: 66px; height: 75px; } .goods h3 { font-size: 18px; } }
 dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; margin: 0; } dt { font-weight: 800; } dd { margin: 0; }
 .touch .keys, body:not(.touch) .fingers { display: none; }
 .sub { display: grid; gap: 10px; background: var(--sky); border-radius: 16px; padding: 14px; }

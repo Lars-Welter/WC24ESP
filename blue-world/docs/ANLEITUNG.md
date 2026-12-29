@@ -83,6 +83,49 @@ In jedem siebten Level einer Welt ist es drinnen dunkel. Die Lampe des Höhlenfo
 
 ![Ein dunkles Level in den Tropfsteinhöhlen](bilder/dunkel.png)
 
+## Geheimnisse und Begegnungen
+
+**Geheimgänge** gibt es ab Level 3 in fast jedem Level. Achte auf Büsche, die wackeln und dich
+ansehen, und auf Risse in der Wand. Schlag dagegen, stell dich vor den Eingang und bleib kurz stehen.
+Gefundene Gänge bekommen auf der Karte einen grünen Punkt.
+
+**Falltüren** erkennst du an den Brettern im Boden. Wer rechtzeitig springt, kommt darüber. Wer
+hineinfällt, verliert nichts und landet in einem Raum. Die Leiter rechts führt wieder nach oben.
+
+| Raum | Was dich erwartet |
+| --- | --- |
+| Opas Sparstrumpf | Münzen und eine Truhe |
+| Monsterkeller | Gegner, Münzen und eine Truhe |
+| Geheime Hasenparty | Tanz unter der Discokugel |
+| Hühnerhaus | sehr viele Hühner |
+| Feengrotte | drei Feen auf einmal |
+| Schlafendes Monster | wer es nicht weckt, wird belohnt |
+| Badezimmer | besetzt |
+| Mannis Werkstatt | ein Blautrank |
+
+**Feen** schweben in Sprunghöhe. Berühre sie:
+
+| Fee | Wirkung |
+| --- | --- |
+| Heilfee | zwei Herzen zurück |
+| Glücksfee | Münzregen |
+| Windfee | Flügel |
+| Schutzfee | Schild |
+| Sternenfee | kurz unbesiegbar |
+| Wachsfee | Riesenlars |
+| Kicherfee | Lars trägt eine Weile Hasenohren und springt höher |
+| Rettungsfee | fängt dich einmal auf, wenn du in die Lava fällst |
+
+**Tiere** tun dir nichts. Auf Schafen und Schweinen kannst du hüpfen, Enten und Katzen laufen dir
+nach. Nur die Hühner solltest du nicht zu oft ärgern.
+
+**Rudi, der Waschbär,** klaut Münzen und rennt weg. Fang ihn, dann bekommst du alles zurück und noch
+etwas dazu. Der **Goldhase** ist schnell, aber der Fang lohnt sich.
+
+**Hinterhalte** beginnen ab Level 13: Plötzlich springen Monster von beiden Seiten herbei.
+
+![Lars fällt durch eine Falltür](bilder/falltuer.png)
+
 ## Power-ups
 
 | Blase | Wirkung |
@@ -101,6 +144,10 @@ In jedem siebten Level einer Welt ist es drinnen dunkel. Die Lampe des Höhlenfo
 ![Waffen im Laden](bilder/laden.png)
 
 ### Waffen
+
+Unter „Neue Waffen“ steht die nächste stärkere ganz vorn, unter „Deine Waffen“ die stärkste. Die Stärke
+ist der Schaden pro Sekunde, daneben steht der Unterschied zur Waffe in der Hand. Der Knopf zum
+Wechseln geht im Level durch deine fünf stärksten.
 
 | Waffe | Preis | Besonderheit |
 | --- | --- | --- |

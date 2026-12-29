@@ -12,9 +12,9 @@ const EXTRAS = ["items", "chests", "axes", "stamps", "drips", "bars", "darts", "
 
 const wears = (i) => save.wear === i;
 const runSpeed = () => RUN * (wears(1) ? 1.12 : 1) * (G.ride === 3 ? 1.3 : 1);
-const jumpSpeed = () => JUMP * (wears(3) ? 1.07 : 1) * (G.ride === 1 ? 1.14 : 1);
+const jumpSpeed = () => JUMP * (wears(3) || G.bunny > 0 ? 1.07 : 1) * (G.ride === 1 ? 1.14 : 1);
 const strength = () => (G.pow.fury > 0 ? 2 : 1) * (G.pow.giant > 0 ? 1.5 : 1);
-const roofY = (x) => { const r = G.L.roof, v = r && r[Math.floor(x / T)]; return v > 0 ? v * T : -1e9; };
+const roofY = (x) => { if (G.room) return G.room.top; const r = G.L.roof, v = r && r[Math.floor(x / T)]; return v > 0 ? v * T : -1e9; };
 const freshPower = () => ({ star: 0, fury: 0, wings: 0, giant: 0, shield: 0, freeze: 0 });
 
 function takePower(type) {
@@ -95,7 +95,7 @@ function stepExtras(dt) {
 		if (h.st === 1 && h.list.every((e) => e.hp <= 0)) { h.st = 2; banner("Das Tor ist offen"); sfx.flag(); G.shake = 0.3; spill(h.x1 - 50, h.y - 20, 8); }
 	}
 	// at home in the dark: the light shrinks when you walk into a dark building
-	const night = L.dark && L.wall[Math.floor(p.x / T)] && !(G.boss.awake && G.boss.hp > 0) ? 1 : 0;
+	const night = !G.room && (L.nightfall || (L.dark && L.wall[Math.floor(p.x / T)])) && !(G.boss.awake && G.boss.hp > 0) ? 1 : 0;
 	G.night = (G.night || 0) + (night - (G.night || 0)) * Math.min(1, dt * 3);
 }
 function openChest(h) {
@@ -249,7 +249,7 @@ function drawBeam(c, h, t) {
 
 function drawHero(c, t) {
 	const { p, pow } = G, big = pow.giant > 0 ? 1.55 : 1, seat = G.ride ? SEAT[G.ride] : 0;
-	const o = { run: G.ride ? 0 : p.run, air: !p.ground && !G.ride, vy: p.vy, t, swing: p.atk, weapon: save.eq, armor: save.armor, fit: save.wear, ride: !!G.ride };
+	const o = { run: G.ride ? 0 : p.run, air: !p.ground && !G.ride, vy: p.vy, t, swing: p.atk, weapon: save.eq, armor: save.armor, fit: G.bunny > 0 ? 3 : save.wear, ride: !!G.ride };
 	const hop = G.ride === 1 && p.run && p.ground ? -Math.abs(Math.sin(p.run * 0.8)) * 9 : 0;
 	if (pow.wings > 0) at(c, p.x - p.dir * 4, p.y - 26 - seat, () => { const f = Math.sin(t * (p.ground ? 5 : 20)) * 0.5 - 0.3; for (const s of [-1, 1]) { c.save(); c.rotate(s * f); c.scale(s, 1); c.beginPath(); c.moveTo(2, 6); c.quadraticCurveTo(8, -24, 34, -22); c.quadraticCurveTo(32, -12, 27, -9); c.quadraticCurveTo(29, -2, 20, 0); c.quadraticCurveTo(18, 8, 2, 6); c.closePath(); c.fillStyle = "#fff"; c.fill(); line(c, INK, 1.7); c.restore(); } });
 	if (pow.star > 0) for (let i = 0; i < 5; i++) { const a = t * 4 + i * 1.257; star(c, p.x + Math.cos(a) * 30, p.y - 24 + Math.sin(a) * 30, 5, i % 2 ? "#ffe45c" : "#8ff0ff"); }
@@ -262,7 +262,8 @@ function drawHero(c, t) {
 }
 function drawNight(c, X, Y) {
 	if (!(G.night > 0.02)) return;
-	const p = G.p, x = p.x - X, y = p.y - 26 - Y, r = wears(2) ? 330 : 190, g = c.createRadialGradient(x, y, r * 0.35, x, y, r), a = G.night * 0.9;
+	const p = G.p, x = p.x - X, y = p.y - 26 - Y, r = wears(2) ? 330 : G.L.nightfall ? 235 : 190, g = c.createRadialGradient(x, y, r * 0.35, x, y, r), a = G.night * 0.9;
 	g.addColorStop(0, "rgba(4,6,26,0)"); g.addColorStop(1, `rgba(4,6,26,${a})`);
 	c.fillStyle = g; c.fillRect(-20, -20, VW + 40, VH + 40);
+	if (G.L.nightfall) drawNightSky(c, X, Y);
 }

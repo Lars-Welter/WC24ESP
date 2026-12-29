@@ -12,6 +12,7 @@ Reihenfolge als einfache Skripte, sie teilen sich einen Namensraum.
 | `musik.js`, `musik2.js` | Lieder als Notentext und die Übersetzung in Töne |
 | `ton.js` | Abspielen von Musik und Geräuschen, Tontest |
 | `regeln2.js` | Regeln für Teil 2: Decken, Tore, Fallen, Power-ups, Reiten, neue Gegner und Bossangriffe |
+| `leben.js` | Falltüren, Geheimgänge, Räume, Tiere, Feen, Figuren, Diebe und Hinterhalte in allen Leveln |
 | `spiel.js` | Spielregeln, Eingabe, Menüs, Spielstand |
 | `stil.css` | Aussehen der Menüs |
 
@@ -28,6 +29,11 @@ In Teil 2 hat jeder der zehn Tage einer Welt einen eigenen Plan (`PLAN`): drauß
 Bausteine und wie lang. Tag 3 stellt zum Beispiel eine Wache mit Tor auf, Tag 7 ist dunkel, Tag 8 ist
 voller Truhen.
 
+Danach legt `addLife(L, n)` aus `leben.js` alles Lebendige darüber. Das hat einen eigenen Zufall,
+deshalb bleiben Boden, Münzen und Fallen eines Levels gleich, wenn man hier etwas ändert. Geheime
+Räume hängen als zusätzliche Spalten rechts hinter dem Level (`L.rooms`). `G.room` sagt, ob Lars
+gerade in einem steckt.
+
 ## Der Ablauf
 
 Das Spiel rechnet in festen Schritten von 1/120 Sekunde (`step`) und zeichnet danach ein Bild
@@ -41,6 +47,11 @@ Neue Waffen gehören ans Ende der Liste, denn die Spielstände merken sich die P
 **Ein Gegner:** Werte in `KIND2` (Leben, Breite, Höhe, Münzen), Verhalten in `FOE_STEP`, Zeichnung in
 `FOES2`. Danach den Namen bei einer Welt unter `foes` eintragen.
 
+Die Waffen in `WEAPONS` werden mit der Position stärker. Laden und Wechselknopf verlassen sich darauf.
+
+**Eine Figur:** Name, Ort und Sprüche in `FOLK`, Zeichnung in `FOLK_ART`. Tiere stehen in `PETS`,
+`PET_TALK` und `PET_ART`, Feen in `FAIRIES`.
+
 **Ein Lied:** Der Notentext ist oben in `musik.js` erklärt. Jede Welt hat zwei Lieder, die sich von
 Level zu Level abwechseln.
 
@@ -49,6 +60,9 @@ Level zu Level abwechseln.
 Alle Dateien in einen Ordner auf dem Webspace laden, `docs` und `README.md` werden dort nicht
 gebraucht. Die Datei `.htaccess` gilt nur für Apache. Sie leitet `www` und die frühere Adresse
 `/blue-world/` auf die Hauptadresse, denn der Browser merkt sich den Spielstand je Adresse.
+
+Bei jeder neuen Fassung in `index.html` die Zahl hinter `?v=` erhöhen. Sonst mischt ein Browser alte
+und neue Dateien aus seinem Zwischenspeicher.
 
 ## Spielstand
 
