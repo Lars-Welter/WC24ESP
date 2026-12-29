@@ -564,7 +564,8 @@ function step(dt) {
 function smash(c) { c.open = true; sfx.hit(); puff(c.x, c.y - 12, "#d59a5b", 10); spill(c.x, c.y, 3); }
 function drink() {
 	const p = G && G.p;
-	if (!p || G.dead || G.won || save.pot < 1 || p.hp >= maxHp()) return;
+	if (!p || G.dead || G.won) return;
+	if (save.pot < 1 || p.hp >= maxHp()) { say(p.x, p.y - 50, save.pot < 1 ? "Kein Trank mehr" : "Herzen sind voll", "#fff"); return; }
 	save.pot--; p.hp = Math.min(maxHp(), p.hp + 6); say(p.x, p.y - 50, "+3 Herzen", "#8ff0ff"); sfx.flag(); puff(p.x, p.y - 24, "#8ff0ff", 12); store();
 }
 function nextWeapon() {
@@ -591,10 +592,11 @@ function finish() {
 const cv = $("scene"), cx = cv.getContext("2d");
 let VW = 700, VH = 416, scale = 1;
 function resize() {
+	// a very low window shows more of the level
 	const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
 	if (!r.width || !r.height) return;
 	cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
-	VW = clamp(416 * (r.width / r.height), 400, 860); VH = VW * (r.height / r.width);
+	VW = clamp(416 * (r.width / r.height), 400, r.height < 300 ? 1040 : 860); VH = VW * (r.height / r.width);
 	scale = cv.width / VW;
 }
 new ResizeObserver(() => { resize(); if (screen !== "play" || paused) paint(); }).observe(cv);
@@ -671,7 +673,7 @@ function cameraHeight() {
 	const p = G.p;
 	if (G.level === undefined || p.ground || p.y > G.level) G.level = p.y;
 	else if (p.y < G.level - 118) G.level = p.y + 118;
-	const want = clamp(G.level - VH * 0.66, 0, LH - VH + (document.body.classList.contains("touch") ? 70 : 0));
+	const want = clamp(G.level - VH * 0.66, 0, LH - VH + (document.body.classList.contains("touch") ? (VH < 370 ? 40 : 70) : 0));
 	G.camY = G.fresh === undefined ? want : G.camY + (want - G.camY) * 0.1;
 	return G.camY;
 }
@@ -803,7 +805,7 @@ let picked = 1;
 
 function show(name) {
 	screen = name;
-	if (name !== "play") { paused = false; Object.assign(inp, { l: false, r: false, jump: false, atk: false, down: false }); }
+	if (name !== "play") { paused = false; release(); }
 	document.body.dataset.screen = name;
 	for (const s of document.querySelectorAll("main > section")) s.hidden = s.id !== name;
 	$("hud").hidden = name !== "play";
@@ -856,7 +858,7 @@ function banner(s) { $("banner").textContent = s; $("banner").classList.add("on"
 function setPause(on) {
 	if (screen !== "play" || paused === on || (on && G.won)) return;
 	paused = on; $("pause").hidden = !on; document.body.classList.toggle("paused", on);
-	Object.assign(inp, { l: false, r: false, jump: false, atk: false, down: false });
+	release();
 	if (on) { store(); $("resume").focus(); } else cv.focus({ preventScroll: true });
 }
 
@@ -1031,24 +1033,36 @@ const touchOn = () => document.body.classList.add("touch");
 if (matchMedia("(pointer: coarse)").matches) touchOn();
 addEventListener("touchstart", touchOn, { once: true, passive: true });
 
-// Left and right are one pad, so a thumb can slide between them.
-const fingers = new Map(), pad = $("pad");
-function padMove(e) {
-	const r = pad.getBoundingClientRect();
-	fingers.set(e.pointerId, e.clientX < r.left + r.width / 2 ? "l" : "r");
-	const v = [...fingers.values()];
-	inp.l = v.includes("l"); inp.r = v.includes("r");
-	pad.dataset.on = inp.l ? "l" : inp.r ? "r" : "";
+// The keys on the screen. Every touch event lists all fingers that are really down, so the
+// keys are worked out anew each time. Nothing can stay pressed when a phone forgets to
+// report that a finger was lifted. Left and right are one pad: a thumb can slide between
+// them, and the newest finger decides.
+const pad = $("pad"), KEYPADS = [["btnJump", "jump"], ["btnAtk", "atk"]];
+const side = (x) => { const r = pad.getBoundingClientRect(); return x < r.left + r.width / 2 ? "l" : "r"; };
+function steer(way) { inp.l = way === "l"; inp.r = way === "r"; pad.dataset.on = way; }
+function button(id, k, on) { if ($(id).classList.contains("on") === on && inp[k] === on) return; press(k, on); $(id).classList.toggle("on", on); }
+let touched = false;
+function touches(e) {
+	const all = [...e.touches], ours = all.filter((f) => $("touch").contains(f.target));
+	if (e.cancelable && $("touch").contains(e.target)) e.preventDefault();
+	if (screen !== "play" || paused || (!ours.length && !touched)) return;
+	touched = ours.length > 0;
+	const way = ours.filter((f) => pad.contains(f.target)).pop();
+	steer(way ? side(way.clientX) : "");
+	for (const [id, k] of KEYPADS) button(id, k, ours.some((f) => $(id).contains(f.target)));
 }
-const padEnd = (e) => { fingers.delete(e.pointerId); const v = [...fingers.values()]; inp.l = v.includes("l"); inp.r = v.includes("r"); pad.dataset.on = v[0] || ""; };
-pad.addEventListener("pointerdown", (e) => { e.preventDefault(); pad.setPointerCapture(e.pointerId); padMove(e); });
-pad.addEventListener("pointermove", (e) => { if (fingers.has(e.pointerId)) padMove(e); });
-pad.addEventListener("pointerup", padEnd); pad.addEventListener("pointercancel", padEnd);
-for (const [id, k] of [["btnJump", "jump"], ["btnAtk", "atk"]]) {
-	const b = $(id), off = () => { press(k, false); b.classList.remove("on"); };
-	b.addEventListener("pointerdown", (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); press(k, true); b.classList.add("on"); });
-	b.addEventListener("pointerup", off); b.addEventListener("pointercancel", off);
-}
+for (const t of ["touchstart", "touchmove", "touchend", "touchcancel"]) document.addEventListener(t, touches, { passive: false });
+function release() { touched = false; steer(""); for (const [id] of KEYPADS) $(id).classList.remove("on"); Object.assign(inp, { jump: false, atk: false, down: false }); }
+// The same keys with a mouse.
+let mouseKey = null;
+addEventListener("pointerdown", (e) => {
+	if (e.pointerType === "touch" || !$("touch").contains(e.target)) return;
+	e.preventDefault();
+	const k = KEYPADS.find(([id]) => $(id).contains(e.target));
+	if (k) { mouseKey = k; button(...k, true); } else if (pad.contains(e.target)) { mouseKey = ["pad"]; steer(side(e.clientX)); }
+});
+addEventListener("pointermove", (e) => { if (mouseKey && mouseKey[0] === "pad" && e.pointerType !== "touch") steer(side(e.clientX)); });
+for (const t of ["pointerup", "pointercancel"]) addEventListener(t, (e) => { if (!mouseKey || e.pointerType === "touch") return; if (mouseKey[0] === "pad") steer(""); else button(...mouseKey, false); mouseKey = null; });
 document.addEventListener("contextmenu", (e) => { if (screen === "play") e.preventDefault(); });
 
 document.addEventListener("click", (e) => {
@@ -1069,9 +1083,13 @@ $("next").onclick = () => enter(G.n + 1);
 $("again").onclick = () => play(G.n);
 $("resume").onclick = () => setPause(false);
 $("restart").onclick = () => play(G.n);
-$("btnPause").onclick = () => setPause(true);
-$("btnPot").onclick = () => { drink(); cv.focus({ preventScroll: true }); };
-$("swap").onclick = () => { nextWeapon(); cv.focus({ preventScroll: true }); };
+// A phone sends no click while another finger holds a key, so these listen to the finger
+// itself. A click without a finger comes from the keyboard (detail 0).
+for (const [id, when, fn] of [["btnPause", "pointerup", () => setPause(true)], ["btnPot", "pointerdown", drink], ["swap", "pointerdown", nextWeapon]]) {
+	const b = $(id), go = () => { fn(); if (!paused) cv.focus({ preventScroll: true }); };
+	b.addEventListener(when, (e) => { e.preventDefault(); go(); });
+	b.addEventListener("click", (e) => { if (e.detail === 0) go(); });
+}
 $("wipe").onclick = () => { $("wipeAsk").hidden = false; $("wipeNo").focus(); };
 $("wipeNo").onclick = () => { $("wipeAsk").hidden = true; $("wipe").focus(); };
 $("wipeYes").onclick = () => { replaceSave(cleanSave(null)); show("title"); };
