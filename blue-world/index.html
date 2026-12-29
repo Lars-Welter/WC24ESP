@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Blue World</title>
+<meta name="claude:search" content="Blue World is a German side-scrolling jump and fight game with 100 levels in ten worlds. The player runs, jumps over lava, collects coins, buys better weapons in a shop, beats guardians and bosses, and finally faces the fire monster Flamm Grudo to free the round Blue Blys. Bright blue cartoon look with orange fire monsters. A platformer, jump and run or arcade adventure for keyboard and touch.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Titan+One&display=swap">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body data-screen="title">
+<div id="stage">
+	<canvas id="scene" tabindex="0" role="img" aria-label="Spielfeld von Blue World"></canvas>
+
+	<div id="hud" hidden>
+		<div id="hearts" role="img"></div>
+		<div class="purse"><span class="coin"></span><b id="hudCoins">0</b></div>
+		<span id="hudLevel"></span>
+		<button id="btnPause" class="round" aria-label="Pause"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 5v14M17 5v14" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></button>
+		<div id="bossbar" hidden><span id="bossName"></span><div><i id="bossHp"></i></div></div>
+		<div class="tools">
+			<button id="swap" class="round"><canvas id="swapPic" width="88" height="88" aria-hidden="true"></canvas><kbd>Q</kbd></button>
+			<button id="btnPot" class="round" aria-label="Blautrank trinken"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M9 3h6v5l4.5 9a3 3 0 0 1-2.7 4H7.2a3 3 0 0 1-2.7-4L9 8z" fill="#fff" stroke="#0b1b52" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.3 14h9.4l1.5 3.3a1.5 1.5 0 0 1-1.4 2.2H7.2a1.5 1.5 0 0 1-1.4-2.2z" fill="#1d7bff"/></svg><b id="potN">0</b><kbd>E</kbd></button>
+		</div>
+		<p id="banner" role="status"></p>
+		<p id="hint" hidden></p>
+		<div id="pause" class="card" role="dialog" aria-labelledby="pauseT" hidden>
+			<h2 id="pauseT">Pause</h2>
+			<button id="resume" class="main">Weiterspielen</button>
+			<button id="restart">Level neu starten</button>
+			<button data-go="map">Zur Weltkarte</button>
+			<button class="mute">Ton aus</button>
+		</div>
+	</div>
+
+	<main>
+		<section id="title">
+			<div class="lead">
+				<h1>Blue World</h1>
+				<p>Das große Feuermonster Flamm Grudo will die Welt der Blue Blys erobern. Lars, der Kämpfer, stellt sich ihm entgegen. Vorher muss er aber die Level und Kämpfe bestehen.</p>
+			</div>
+			<nav>
+				<button id="go" class="main" data-first>Spiel starten</button>
+				<div>
+					<button data-go="map">Weltkarte</button>
+					<button data-go="shop">Laden</button>
+					<button data-go="help">Steuerung</button>
+				</div>
+			</nav>
+			<claude-share></claude-share>
+		</section>
+
+		<section id="help" hidden>
+			<div class="card">
+				<h2>Steuerung</h2>
+				<dl>
+					<dt>Laufen</dt><dd><kbd>←</kbd> <kbd>→</kbd> oder <kbd>A</kbd> <kbd>D</kbd></dd>
+					<dt>Springen</dt><dd><kbd>Leertaste</kbd>, <kbd>↑</kbd> oder <kbd>W</kbd></dd>
+					<dt>Schlagen</dt><dd><kbd>X</kbd> oder <kbd>J</kbd>, halten geht auch</dd>
+					<dt>Herunter</dt><dd><kbd>↓</kbd> auf einer Plattform</dd>
+					<dt>Blautrank</dt><dd><kbd>E</kbd></dd>
+					<dt>Waffe wechseln</dt><dd><kbd>Q</kbd></dd>
+					<dt>Pause</dt><dd><kbd>P</kbd> oder <kbd>Esc</kbd></dd>
+				</dl>
+				<p>Auf Handy und Tablet erscheinen Knöpfe auf dem Bildschirm. Am Ende jedes Levels bewacht ein Monster einen Käfig: Besiege es und befreie den Blue Bly.</p>
+				<button data-go="title" class="main" data-first>Zurück</button>
+				<button class="mute">Ton aus</button>
+				<button id="wipe" class="quiet">Spielstand löschen</button>
+				<div id="wipeAsk" hidden>
+					<p>Alle Level, Münzen und Waffen gehen verloren.</p>
+					<button id="wipeNo">Behalten</button>
+					<button id="wipeYes" class="main">Ja, löschen</button>
+				</div>
+			</div>
+		</section>
+
+		<section id="map" class="page" hidden>
+			<header class="bar">
+				<button data-go="title">Zurück</button>
+				<h2>Weltkarte</h2>
+				<div class="purse"><span class="coin"></span><b>0</b></div>
+				<button data-go="shop" class="main">Laden</button>
+			</header>
+			<p id="starSum"></p>
+			<div id="worlds"></div>
+		</section>
+
+		<section id="shop" class="page" hidden>
+			<header class="bar">
+				<button data-go="title">Zurück</button>
+				<h2>Laden</h2>
+				<div class="purse"><span class="coin"></span><b>0</b></div>
+				<button data-go="map" class="main" data-first>Zur Karte</button>
+			</header>
+			<ul id="extras"></ul>
+			<ul id="weapons"></ul>
+		</section>
+
+		<section id="world" hidden>
+			<div class="card">
+				<h2 id="worldName"></h2>
+				<p id="worldText"></p>
+				<button id="start" class="main" data-first>Los geht's</button>
+			</div>
+		</section>
+
+		<section id="result" hidden>
+			<div class="card">
+				<h2 id="resTitle"></h2>
+				<div id="resStars"></div>
+				<p id="resText"></p>
+				<ul id="resList"></ul>
+				<p id="resCoins"></p>
+				<button id="next" class="main" data-first></button>
+				<button id="resShop" data-go="shop"></button>
+				<div class="pair"><button id="again">Nochmal</button><button data-go="map">Weltkarte</button></div>
+			</div>
+		</section>
+
+		<section id="end" hidden>
+			<div class="lead">
+				<h1>Die Welt ist wieder blau</h1>
+				<p id="endText"></p>
+			</div>
+			<nav><button class="main" data-go="map" data-first>Weltkarte</button><div><button data-go="title">Zum Start</button></div></nav>
+		</section>
+	</main>
+</div>
+
+<div id="touch" aria-label="Steuerung">
+	<div id="pad" role="group" aria-label="Laufen"><span>◀</span><span>▶</span></div>
+	<button id="btnAtk">Schlag</button>
+	<button id="btnJump">Sprung</button>
+</div>
+
+<script src="welt.js"></script>
+<script src="figuren.js"></script>
+<script src="spiel.js"></script>
+</body>
+</html>

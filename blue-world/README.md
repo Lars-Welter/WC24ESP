@@ -1,0 +1,26 @@
+# Blue World
+
+Ein Spring- und Kampfspiel mit 100 Leveln für den Browser. Es ist unabhängig von
+der Wordclock-Firmware in diesem Repository.
+
+Das große Feuermonster Flamm Grudo will die Welt der Blue Blys erobern. Lars, der
+Kämpfer, sammelt Münzen, kauft bessere Waffen und besiegt in jedem Level einen
+Wächter. Alle zehn Level wartet ein Boss, in Level 100 Flamm Grudo selbst.
+
+**Starten:** `index.html` im Browser öffnen. Der Spielstand bleibt im Browser gespeichert.
+
+| Aktion | Taste |
+| --- | --- |
+| Laufen | Pfeiltasten oder A und D |
+| Springen | Leertaste, Pfeil hoch oder W |
+| Schlagen | X oder J |
+| Blautrank, Waffe wechseln, Pause | E, Q, P |
+
+Auf Handy und Tablet erscheinen Knöpfe auf dem Bildschirm.
+
+| Datei | Inhalt |
+| --- | --- |
+| `welt.js` | Welten, Waffen, Preise und der Baukasten für die Level |
+| `figuren.js` | Zeichnungen: Lars, Blue Blys, Monster, Landschaften |
+| `spiel.js` | Spielregeln, Eingabe, Ton, Menüs, Spielstand |
+| `stil.css` | Aussehen der Menüs |
