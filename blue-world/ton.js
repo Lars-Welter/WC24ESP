@@ -46,7 +46,8 @@ function wake() {
 		}
 		if (!ac) {
 			ac = new (window.AudioContext || window.webkitAudioContext)();
-			out = ac.createDynamicsCompressor(); out.threshold.value = -10; out.ratio.value = 8; out.connect(ac.destination);
+			out = ac.createDynamicsCompressor(); out.threshold.value = -10; out.ratio.value = 8;
+			const room = ac.createGain(); room.gain.value = 0.85; out.connect(room); room.connect(ac.destination);
 			nextNote = 0; asked = Date.now();
 		}
 		const now = ac, src = ac.createBufferSource();

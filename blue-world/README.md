@@ -23,7 +23,7 @@ Auf Handy und Tablet erscheinen Knöpfe auf dem Bildschirm.
 | --- | --- |
 | `welt.js` | Welten, Waffen, Preise und der Baukasten für die Level |
 | `figuren.js` | Zeichnungen: Lars, Blue Blys, Monster, Landschaften |
-| `musik.js` | Die Lieder der zehn Welten und der Bosse |
+| `musik.js` | Zwei Lieder für jede Welt, dazu die der Bosse |
 | `ton.js` | Abspielen von Musik und Geräuschen, Tontest |
 | `spiel.js` | Spielregeln, Eingabe, Menüs, Spielstand |
 | `stil.css` | Aussehen der Menüs |
