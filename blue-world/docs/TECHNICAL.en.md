@@ -7,14 +7,14 @@ they share one namespace. The texts in the code are German, the comments are Eng
 
 | File | Content |
 | --- | --- |
-| `english.js` | all texts in English and the change of language |
-| `welt.js`, `welt2.js`, `welt3.js` | worlds, weapons, prices and the level parts for parts 1, 2 and 3, also clothes, mounts and power-ups |
+| `english2.js`, `english.js` | all texts in English and the change of language |
+| `welt.js`, `welt2.js`, `welt3.js`, `welt4.js` | worlds, weapons, prices and the level parts for parts 1 to 4, also clothes, mounts and power-ups |
 | `malen.js` | painting tools: light and shadow, a store for pictures, eyes, fur, Lars |
-| `landschaft.js` | the 30 landscapes, sky, ground, caves, rooms, air and traps |
-| `figuren.js`, `figuren2.js`, `figuren3.js` | drawings: Blue Blys, monsters, bosses, weapons, mounts |
-| `musik.js`, `musik2.js`, `musik3.js` | songs as note text and their translation into sounds |
+| `landschaft.js` | the 40 landscapes, sky, ground, caves, rooms, air and traps |
+| `figuren.js`, `figuren2.js`, `figuren3.js`, `figuren4.js` | drawings: Blue Blys, monsters, bosses, weapons, mounts |
+| `musik.js`, `musik2.js`, `musik3.js`, `musik4.js` | songs as note text and their translation into sounds |
 | `ton.js` | playing music and sounds, sound test |
-| `regeln2.js`, `regeln3.js` | rules for parts 2 and 3: gates, traps, power-ups, riding, enemies, boss attacks, lasers, updraughts |
+| `regeln2.js`, `regeln3.js`, `regeln4.js` | rules for parts 2 to 4: swimming and air, gates, traps, power-ups, riding, enemies, boss attacks, lasers, updraughts |
 | `leben.js` | trapdoors, secret passages, rooms, animals, fairies, characters, thieves and ambushes in all levels |
 | `album.js` | cards, difficulty |
 | `dorf.js` | Rabbit Village, houses, tasks, the page “More” |
@@ -22,7 +22,9 @@ they share one namespace. The texts in the code are German, the comments are Eng
 | `zuzweit.js` | Lotte Longear, second keyboard and gamepads |
 | `bauen.js` | daily level, level builder, codes and links for your own levels |
 | `launen.js` | special days, names and moods of the guards, dares, the riddle owl, more sayings |
-| `film.js` | the films, the trips between the worlds and the cinema |
+| `zugaben.js` | postcards, lever rooms, rabbit children, twins, hats, seasons and the chest of finds |
+| `spielarten.js` | boss parade, mirror world, fishing, raids and ghost races |
+| `film.js`, `film4.js` | the films, the trips between the worlds and the cinema |
 | `spiel.js` | rules of the game, input, menus, saves |
 | `stil.css` | look of the menus |
 
@@ -41,6 +43,18 @@ long. Day 3 sets up a guard with a gate, for example, day 7 is dark, day 8 is fu
 After that `addLife(L, n)` in `leben.js` puts everything alive on top. It has a chance of its own, so ground,
 coins and traps of a level stay the same if you change something here. Secret rooms are extra columns to the
 right behind the level (`L.rooms`). `G.room` tells whether Lars is in one of them.
+
+`zugaben.js` rolls dice of its own to choose which level gets a lever room, a rabbit child or twins (`planOf`). That
+does not change the ground either.
+
+A world with `sea: true` is under water. There `swim` takes over from gravity and `stepAir` counts the air. Rooms behind
+trapdoors are dry (`wet()` is false then).
+
+## Other ways to play
+
+Boss parade, raid, race, daily level and your own levels run as a `job`: an object with a level (`make`), equipment
+(`kit`), a step of its own (`step`), a display (`over`) and an end (`end`). `play(n, job)` starts it, and `giveBack` hands
+back the real equipment afterwards. In the mirror world only the picture and the keys are turned round.
 
 ## The course of the game
 
@@ -87,6 +101,14 @@ rest by itself.
 `{k}` are numbers, all others are texts that are translated themselves. If an entry is missing, the German text
 is shown.
 
+**A hat:** an entry at the end of `HUTS` with name, sentence, price and drawing. The position is part of the save code, and
+there is no room for more than 16 hats.
+
+**A lever room:** a line in `RIDDLES`. `lev` says for every lever where it stands and which gates it opens. `gearNext` looks
+for the way out and also gives the hint.
+
+**A raid:** a line in `RAIDS` with level, name and sentence.
+
 **A song:** the note text is explained at the top of `musik.js`. Every world has two songs that take turns from
 level to level.
 
@@ -104,11 +126,12 @@ files from its cache.
 They are in `localStorage` under `blue-world-save`. When loading, `cleanSave` checks every value.
 
 The code holds level, coins, equipment, difficulty, Rabbit Village and the number of stars. It has 16
-characters in part 1, 24 in part 2 and 28 as soon as part 3, houses or another difficulty come in. A checksum
+characters in part 1, 24 in part 2 and 28 as soon as part 3, houses or another difficulty come in, and
+36 from part 4 on or with hats. Older codes still work. A checksum
 finds typing errors. Letters that look like digits do not occur.
 
-Album, secret passages and your own levels are not in the code. Your own levels are stored under
-`blue-world-levels`, the language under `blue-world-lang`, the chosen graphics under
+Album, chest of finds, secret passages and your own levels are not in the code. Your own levels are stored under
+`blue-world-levels`, the best races under `blue-world-races`, the language under `blue-world-lang`, the chosen graphics under
 `blue-world-grafik`.
 
 The call `window.claude` only concerns the version on claude.ai. Everywhere else it is skipped.

@@ -4,12 +4,12 @@
 
 [Deutsch](README.md) · **English**
 
-A jump and fight game with **300 levels in 30 worlds**, right in your browser. Nothing to install,
+A jump and fight game with **400 levels in 40 worlds**, right in your browser. Nothing to install,
 no sign-in, for computers, tablets and phones. In English and German.
 
 **[Play now: lerex.org](https://lerex.org)**
 
-![Title screen of part 3: Lars with the Sun Blade in front of Rudi's golden giant robot](docs/pictures/title-part-3.png)
+![Title screen of part 4: Lars with the trident in front of Cuthbert Octopus in a party hat](docs/pictures/title-part-4.png)
 
 ## The story
 
@@ -25,10 +25,18 @@ Grabclaw the raccoon has stolen it and flown into space. Lars borrows Grandpa Ra
 after him, past the Cheese Moon, the Rust Planet and the Black Hole. But why did Rudi take the sun in
 the first place?
 
+**Part 4, levels 301 to 400:** Everyone is at the party, except one: nobody invited Cuthbert Octopus. Now he
+sulks at the bottom of the sea and makes the water rise. Lars puts on a goldfish bowl and dives down, through
+Sunny Reef, Ship Graveyard and Deep Sea Trench to Octopus Castle.
+
 ## Pictures
 
 | | |
 | --- | --- |
+| ![Lars dives through Jellyfish Bay](docs/pictures/underwater.png) Under water, level 322 | ![Cuthbert Octopus with a bow tie in his castle](docs/pictures/cuthbert.png) Cuthbert Octopus, level 400 |
+| ![A sack of potatoes with eyes stands before a rabbit with a lantern](docs/pictures/raid.png) Rudi's raid: whoever stands still is a sack | ![A temple guard comes up from the pond with a swim ring](docs/pictures/fishing.png) Fishing in the village pond |
+| ![Lotte holds a lever in a chamber](docs/pictures/lever-room.png) Lotte's lever room | ![Two guards quarrel](docs/pictures/twins.png) Twin guards in a quarrel |
+| ![Lars rides a seahorse](docs/pictures/seahorse.png) With a seahorse and a colander | ![Two pale ghosts run behind Lars](docs/pictures/race.png) Ghost race |
 | ![Lars floats on a flying saucer above an updraught on the moon](docs/pictures/ufo.png) Over the moon by flying saucer | ![Lasers and neon signs on the Neon Planet](docs/pictures/laser.png) Lasers on the Neon Planet |
 | ![Fight against a golden giant robot](docs/pictures/rudi.png) Rudi 3000, level 300 | ![Fight against Zornak](docs/pictures/zornak.png) Zornak, King of Demons, level 200 |
 | ![Rabbit Village with fairground and fairy garden](docs/pictures/rabbit-village.png) Rabbit Village | ![Rabbits and a skeleton dance in the cellar](docs/pictures/dance-cellar.png) Dance Cellar |
@@ -44,8 +52,8 @@ the first place?
 
 ## The weapons
 
-It all began with a chair leg. There are 23 weapons, from the Wooden Sword to the Sun Blade. Strength is
-the damage per second.
+It all began with a chair leg. There are 26 weapons, from the Wooden Sword to the Trident of the Seven Seas.
+Strength is the damage per second.
 
 **Part 1: against Flamm Grudo**
 
@@ -95,6 +103,16 @@ the damage per second.
 </tr>
 </table>
 
+**Part 4: against Cuthbert, under water**
+
+<table>
+<tr>
+<td align="center" width="20%"><img src="docs/bilder/waffen/schwertfisch.png" width="96" alt="Swordfish"><br><b>Swordfish</b><br>Strength 3,481</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/blubberkanone.png" width="96" alt="Bubble Cannon"><br><b>Bubble Cannon</b><br>Strength 4,333</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/dreizack-der-sieben-meere.png" width="96" alt="Trident of the Seven Seas"><br><b>Trident of the Seven Seas</b><br>Strength 8,200</td>
+</tr>
+</table>
+
 | | |
 | --- | --- |
 | ![Three ice stars fly at the enemies](docs/pictures/fight-star-bow.png) Star Bow: three shots at once | ![A quake runs across the ground](docs/pictures/fight-thunder-axe.png) Thunder Axe: boom, and everybody wobbles |
@@ -104,32 +122,43 @@ Prices and special features are in the [player's guide](docs/GUIDE.en.md#weapons
 
 ## What is in it
 
-- 300 levels, 30 bosses and a guard at the end of every level. The guards have names and moods: some are
+- 400 levels, 40 bosses and a guard at the end of every level. The guards have names and moods: some are
   late, some are asleep, and one claims to be a chicken
-- **58 special days** such as Slippery Day, Sleepy Day, Windy Day or Chicken Day, each with its own rules
+- **78 special days** such as Slippery Day, Sleepy Day, Windy Day or Chicken Day, each with its own rules
 - **Dares** from level 3 on: one extra task per level, with coins and ten ranks from Scaredy-hare to
   Legend with Long Ears
 - Three difficulties: Cosy, Normal and Heroic, to be changed at any time
 - **Rabbit Village:** every Blue Bly you free moves in. Twelve houses to build, from the wishing well to
   the observatory, and Grandpa Rabbit always has a task for you
 - **Two players:** Lotte Longear helps by herself or is steered by a second person
+- **Under water:** for a hundred levels Lars swims, breathes at bubble vents and dodges sea mines, snapping
+  clams and whirlpools
+- **Boss parade:** all the bosses you have beaten, one after another, against the clock
+- **Mirror world:** every finished level once more from right to left, with stars of its own
+- **Rudi's raids:** in ten levels you play the raccoon and sneak past the night watch
+- **Ghost race:** send your best run as a link, and others race against your ghost
+- **Lever rooms** to puzzle over, **twin guards** who quarrel and **rabbit children** who want to go home
+- **Rudi's postcards:** 30 cards to his granny lie in the levels and tell what really happened
+- **Hat shop** with 16 hats of no use at all, for mounts too
+- **Fishing** in the village pond, from the stickleback to a boss with a swim ring
+- **Seasons:** snow in December, Easter eggs, beach balls in summer and pumpkins in autumn
 - **Daily level:** a new one every day, the same for everyone, with your own best run as a pale Lars
 - **Level builder:** build your own levels from 32 parts and send them as a link
-- **Films** at the beginning and after levels 100, 200 and 300, plus a short trip before every new
+- **Films** at the beginning and after levels 100, 200, 300 and 400, plus a short trip before every new
   world. The **cinema** shows the big films again
-- **30 landscapes** with sunbeams, pollen, snow and fireflies, and simple graphics for older
+- **40 landscapes** with sunbeams, pollen, snow and fireflies, and simple graphics for older
   devices
-- **Album** with 101 cards and four **mini games** at the fairground
-- Secret passages in almost every level and trapdoors that lead into twelve different rooms, from the
+- **Album** with 125 cards and four **mini games** at the fairground
+- Secret passages in almost every level and trapdoors that lead into thirteen different rooms, from the
   monster cellar to the secret bunny party
-- 15 kinds of animals, 8 fairies and 14 odd characters with more than 200 sayings
-- 270 level titles, and every rescued Blue Bly has a name and an opinion
-- 26 different enemies, from the little ember to the raccoon bandit
-- 23 weapons, 10 sets of clothes, 6 mounts, armour, hearts and potions
-- 13 power-ups in bubbles and chests
+- 18 kinds of animals, 8 fairies and 17 odd characters with more than 200 sayings
+- 360 level titles, and every rescued Blue Bly has a name and an opinion
+- 34 different enemies, from the little ember to the squid
+- 26 weapons, 12 sets of clothes, 7 mounts, armour, hearts and potions
+- 14 power-ups in bubbles and chests
 - Caves, temples and castles with axes, stampers and boulders, and in space lasers, conveyor belts,
   updraughts, teleporters and low gravity
-- 60 songs for the worlds and separate music for the bosses, all made live in the browser
+- 80 songs for the worlds and separate music for the bosses, all made live in the browser
 - English and German, to be changed on the title screen
 - Saved on your device, and as a code to take along
 

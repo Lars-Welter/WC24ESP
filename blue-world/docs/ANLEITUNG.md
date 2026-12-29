@@ -88,6 +88,35 @@ Teil 3 öffnet sich, sobald Zornak in Level 200 besiegt ist.
 
 ![Der Kampf gegen Rudi 3000](bilder/rudi.png)
 
+### Teil 4: Kunibert und das Meer
+
+Teil 4 öffnet sich, sobald Rudi 3000 in Level 300 besiegt ist.
+
+| Welt | Level | Boss |
+| --- | --- | --- |
+| Sonnenriff | 301 bis 310 | Klaus von Kneif |
+| Seegraswald | 311 bis 320 | Diva Serafina |
+| Quallenbucht | 321 bis 330 | Tante Quabbel |
+| Schiffsfriedhof | 331 bis 340 | Käpt'n Gräte |
+| Perlental | 341 bis 350 | Madame Klapp |
+| Blubberberge | 351 bis 360 | Baron Stachelback |
+| Eismeer | 361 bis 370 | Walter Walross |
+| Unterstadt | 371 bis 380 | Hausmeister Hai |
+| Tiefseegraben | 381 bis 390 | Frau Laterna |
+| Krakenburg | 391 bis 400 | Kunibert Krake |
+
+![Kunibert Krake in seiner Burg](bilder/kunibert.png)
+
+## Schwimmen und Luft
+
+Unter Wasser läuft und schwimmt Lars. Halte **Springen** gedrückt, um zu steigen, und lass los, um zu sinken. Mit
+Pfeil runter geht es schneller nach unten. Schlagen geht wie immer.
+
+Die Luft reicht 25 Sekunden, auf „Gemütlich“ 40. An **Blasenquellen** am Boden füllt sie sich wieder auf. Sie liegen nie
+weit auseinander, und bei jedem Boss gibt es zwei. Ist die Luft leer, kostet das alle zwei Sekunden ein Herz.
+
+![Lars in der Quallenbucht](bilder/unterwasser.png)
+
 ## Gegner in Teil 2
 
 | Gegner | Was er tut | Tipp |
@@ -121,6 +150,19 @@ goldenen Schild oder in der goldenen Rüstung hält besonders viel aus.
 | Stachelstern | schwebt und sticht | nicht hineinspringen |
 | Waschbärbandit | einer von Rudis Cousins, flink | zuerst zuschlagen |
 
+## Gegner in Teil 4
+
+| Gegner | Was er tut | Tipp |
+| --- | --- | --- |
+| Wabbelqualle | schwebt auf und ab | nicht daraufspringen, sie ist elektrisch |
+| Beißerchen | zielt erst und beißt dann | ausweichen, bremsen kann es nicht |
+| Kneifkrabbe | läuft seitwärts und kneift | darüberschwimmen |
+| Kugelfisch | pustet sich auf, dann fliegen Stacheln | vorher treffen oder Abstand halten |
+| Zitteraal | blitzt in Abständen | nur zwischen den Blitzen angreifen |
+| Schwertfisch | nimmt Anlauf und stürmt los | nach oben oder unten weg |
+| Tintenfisch | spuckt Tinte, die dich verfolgt | Tinte zerschlagen |
+| Panzerkröte | macht zu, wenn man klopft | warten, bis sie wieder herausschaut |
+
 ## Fallen
 
 - **Äxte** schwingen hin und her. Laufe los, wenn sie wegschwingen.
@@ -131,6 +173,9 @@ goldenen Schild oder in der goldenen Rüstung hält besonders viel aus.
 - **Laser** gehen an und aus. Laufe los, wenn sie aus sind.
 - **Laufbänder** schieben dich, manchmal in die falsche Richtung.
 - **Aufwinde** tragen dich nach oben, **Teleporter** an eine andere Stelle.
+- **Seeminen** gehen hoch, wenn du sie berührst. Ein Schlag aus der Entfernung trifft auch Gegner daneben.
+- **Klappmuscheln** zittern, bevor sie zuschnappen. Offen sind sie harmlos.
+- **Strömungen** schieben, **Strudel** ziehen dich in die Mitte. Schwimm kräftig dagegen an.
 
 Im All ist die Schwerkraft kleiner: Sprünge gehen höher und weiter.
 
@@ -140,7 +185,7 @@ In jedem siebten Level einer Welt ist es drinnen dunkel. Die Lampe des Höhlenfo
 
 ## Besondere Tage
 
-An 58 Tagen gelten andere Regeln, ab Welt 2 zweimal je Welt. Am Anfang des Levels steht, was los ist.
+An 78 Tagen gelten andere Regeln, ab Welt 2 zweimal je Welt. Am Anfang des Levels steht, was los ist.
 
 | Tag | Was anders ist |
 | --- | --- |
@@ -168,6 +213,11 @@ nicht mehr.
 
 ![Ein Wächter hat sich als riesiges Huhn verkleidet](bilder/riesenhuhn.png)
 
+In dreißig Leveln stehen **Zwillinge** am Käfig. Sie teilen sich eine Lebensleiste, und alle paar Sekunden
+geraten sie in Streit. Dann hauen sie sich gegenseitig, und du hast freie Bahn.
+
+![Ach und Krach streiten sich](bilder/zwillinge.png)
+
 ## Mutproben
 
 Ab Level 3 gibt es in jedem Level eine Mutprobe, zum Beispiel „Besiege den Wächter ohne einen Treffer“ oder
@@ -194,6 +244,7 @@ hineinfällt, verliert nichts und landet in einem Raum. Die Leiter rechts führt
 | Schlafendes Monster | wer es nicht weckt, wird belohnt |
 | Badezimmer | besetzt |
 | Mannis Werkstatt | ein Blautrank |
+| Lottes Hebelkammer | Gitter, Hebel und ein Schlüssel |
 | Hühnerspiel, Tanzkeller, Hasenrennbahn, Rätseleule | ein Minispiel |
 
 **Feen** schweben in Sprunghöhe. Berühre sie:
@@ -218,6 +269,37 @@ etwas dazu. Der **Goldhase** ist schnell, aber der Fang lohnt sich.
 **Hinterhalte** beginnen ab Level 13: Plötzlich springen Monster von beiden Seiten herbei.
 
 ![Lars fällt durch eine Falltür](bilder/falltuer.png)
+
+**Lottes Hebelkammer** gibt es ab Welt 2 einmal je Welt. Jedes Gitter hat eine Farbe, jeder Hebel öffnet bestimmte
+Farben, aber nur, solange ihn jemand hält. Hau auf einen Hebel, dann läuft Lotte hin und hält ihn fest. Du holst
+den Schlüssel und gehst zur Tür. Wer lange steht, bekommt einen Tipp: Der richtige Hebel blinkt.
+
+![Lotte hält einen Hebel fest](bilder/hebelkammer.png)
+
+**Hasenkinder** sitzen einmal je Welt in einem kleinen Käfig am Weg. Berühre ihn, dann läuft das Kind mit. Es hat
+drei Herzen und sehr viele Fragen. Kommt es heil am großen Käfig an, gibt es Münzen dazu. Wird es zu oft
+getroffen, fliegt es in einer Blase nach Hause.
+
+![Ein Hasenkind läuft hinter Lars her](bilder/hasenkind.png)
+
+**Rudis Postkarten:** In jeder der ersten 30 Welten hat Rudi eine Karte an seine Oma verloren. Achte auf das Funkeln in
+der Luft. In der **Fundkiste** unter „Mehr“ kannst du sie lesen, dort steht auch, in welchem Level noch eine fehlt. Wer
+alle hat, bekommt Omas Antwort und einen Hut.
+
+![Postkarten in der Fundkiste](bilder/fundkiste.png)
+
+## Jahreszeiten
+
+Das Spiel schaut auf den Kalender. In jedem Level liegen dann drei Dinge zum Einsammeln.
+
+| Zeit | Was los ist |
+| --- | --- |
+| Dezember bis Dreikönig | Schnee und Geschenke |
+| rund um Ostern | versteckte Ostereier |
+| Juli und August | Wasserbälle |
+| Ende September bis Anfang November | leuchtende Kürbisse |
+
+![Schnee und Geschenke im Dezember](bilder/winter.png)
 
 ## Power-ups
 
@@ -267,8 +349,11 @@ Wechseln geht im Level durch deine fünf stärksten.
 | <img src="bilder/waffen/lichtklinge.png" width="56" alt=""> | **Lichtklinge** | Nahkampf | 1.706 | 110.000 | Macht wusch und wumm. So schnell, dass man sie kaum sieht |
 | <img src="bilder/waffen/planetenhammer.png" width="56" alt=""> | **Planetenhammer** | Nah und fern | 2.396 | 160.000 | Klopft an, und der ganze Planet macht auf. Mit Beben in beide Richtungen |
 | <img src="bilder/waffen/sonnenklinge.png" width="56" alt=""> | **Sonnenklinge** | Nah und fern | 3.185 | 230.000 | Ein echter Sonnenstrahl mit Griff. Bitte nicht hineinsehen |
+| <img src="bilder/waffen/schwertfisch.png" width="56" alt=""> | **Schwertfisch** | Nahkampf | 3.481 | 250.000 | Er hat zugestimmt. Glaubt Lars. Schneidet Wellen und Käse |
+| <img src="bilder/waffen/blubberkanone.png" width="56" alt=""> | **Blubberkanone** | Nah und fern | 4.333 | 290.000 | Schießt Seifenblasen, die es ernst meinen. Drei auf einmal |
+| <img src="bilder/waffen/dreizack-der-sieben-meere.png" width="56" alt=""> | **Dreizack der sieben Meere** | Nah und fern | 8.200 | 340.000 | Pikst dreimal gleichzeitig. Beim Essen darf Lars ihn nicht benutzen |
 
-Die Waffen ab Drachenzahn gibt es in Teil 2, die ab Kometenpeitsche in Teil 3.
+Die Waffen ab Drachenzahn gibt es in Teil 2, die ab Kometenpeitsche in Teil 3 und die ab Schwertfisch in Teil 4.
 
 ### Kleidung
 
@@ -284,6 +369,8 @@ Die Waffen ab Drachenzahn gibt es in Teil 2, die ab Kometenpeitsche in Teil 3.
 | Raumanzug | 45.000 | Halte Sprung gedrückt, dann sinkt Lars so langsam wie eine Feder |
 | Discostar | 80.000 | Glitzer im Blut: Jeder fünfte Schlag trifft dreimal so hart |
 | Sonnenritter | 130.000 | Von innen warm: Alle zehn Sekunden heilt ein halbes Herz |
+| Taucheranzug | 90.000 | Die Luft reicht fast doppelt so lange. Quietscht beim Gehen |
+| Haikostüm | 150.000 | Schwimmt viel schneller, und kleine Fische halten Abstand |
 
 ### Reittiere
 
@@ -295,9 +382,12 @@ Die Waffen ab Drachenzahn gibt es in Teil 2, die ab Kometenpeitsche in Teil 3.
 | Blauer Drache | 26.000 | Gleitet durch die Luft, wenn du Sprung hältst. Fensterplatz garantiert |
 | Mondkuh | 60.000 | Springt über den Mond und auch über alles andere. Kleine Gegner rennt sie um |
 | Untertasse | 100.000 | Schwebt, wenn du Sprung hältst, und ist flott unterwegs. Parkt immer im Halteverbot |
+| Seepferdchen | 120.000 | Hat alle Abzeichen. Schwimmt schnell und klettert durchs Wasser wie ein Aufzug |
 
 Ein Reittier fängt einen Treffer ab und läuft dann weg. Ein gekauftes Reittier kommt nach 20 Sekunden
 oder am nächsten Rettungspunkt zurück.
+
+![Lars auf dem Seepferdchen](bilder/seepferdchen.png)
 
 ## Hasendorf
 
@@ -324,6 +414,22 @@ es Münzen.
 
 ![Das Hasendorf mit Festwiese](bilder/hasendorf.png)
 
+### Hutladen
+
+Am Stand mit den Hüten gibt es 16 Stück, vom Zylinder bis zur Sahnetorte. Sie bringen gar nichts und sehen toll aus.
+Auch Reittiere tragen welche. Drei Hüte kann man nicht kaufen: Rudis Ersatzmütze gibt es für alle Postkarten, den
+Goldenen Angelhut für ein volles Angelbuch und die Bosskrone für die Große Bossparade.
+
+![Der Hutladen](bilder/hutladen.png)
+
+### Angeln am Dorfteich
+
+Stell dich auf den Steg und wirf die Angel aus. Zuckt der Schwimmer nur, warte ab. Taucht er richtig unter, zieh
+sofort und drück dann schnell, bis der Balken voll ist. Es gibt 16 verschiedene Fänge, darunter Opas Gebiss und
+einen echten Boss, der eigentlich nur baden wollte.
+
+![Ein Boss am Haken](bilder/angeln.png)
+
 ## Minispiele
 
 | Spiel | Worum es geht |
@@ -335,6 +441,40 @@ es Münzen.
 
 Sie stecken hinter Falltüren und Geheimgängen. Mit der Festwiese im Hasendorf spielst du sie, sooft du
 willst.
+
+## Bossparade
+
+Unter „Mehr“ warten alle Bosse, die du schon besiegt hast, direkt hintereinander: je Teil oder alle auf einmal. Du
+bekommst eine passende Waffe. Nach jedem Sieg gibt es ein paar Herzen zurück, jede Niederlage kostet zehn Sekunden.
+Deine Bestzeit bleibt stehen.
+
+![Glutzahn will eine Revanche](bilder/bossparade.png)
+
+## Spiegelwelt
+
+Der Knopf auf der Weltkarte dreht alles um: Jedes geschaffte Level läuft dann von rechts nach links. Dafür gibt es
+eigene Spiegelsterne.
+
+![Level 34 in der Spiegelwelt](bilder/spiegelwelt.png)
+
+## Rudis Raubzüge
+
+Ab Level 41 spielst du unter „Mehr“ den Waschbären. Rudi kämpft nicht, er klaut. Meide die Laternen der
+Nachtwache. Steh still, dann bist du ein **Sack Kartoffeln**, und niemand schaut zweimal hin. Ein Schlag von hinten
+klaut der Wache die Börse. Wirst du erwischt, ist ein Teil der Beute weg.
+
+Einen Stern gibt es fürs Ankommen, zwei ab 60 Prozent der Beute und drei ab 85 Prozent, wenn dich niemand erwischt hat.
+Am nächsten Morgen bringt Rudi alles zurück. Meistens, weil Oma davon gehört hat.
+
+![Ein Sack Kartoffeln vor der Nachtwache](bilder/raubzug.png)
+
+## Geisterrennen
+
+Such dir ein geschafftes Level aus und lauf es, so schnell du kannst. Alle haben dieselbe Ausrüstung. Dein bester
+Lauf wird zu einem **Link**, den du verschicken kannst. Wer ihn öffnet, rennt gegen deinen Geist und kann dir seinen
+Lauf zurückschicken. Im Link stecken nur das Level, die Zeit, der Weg und der Name, den du selbst eintippst.
+
+![Ein Rennen gegen zwei Geister](bilder/rennen.png)
 
 ## Zu zweit
 
@@ -365,13 +505,13 @@ Link oder ein Code. Wer ihn öffnet, kann dein Level sofort spielen.
 
 ## Album
 
-Für jedes Tier, jede Fee, jede Figur und jeden Gegner gibt es eine Karte, zusammen 101. Für jede volle
+Für jedes Tier, jede Fee, jede Figur und jeden Gegner gibt es eine Karte, zusammen 125. Für jede volle
 Sammlung gibt es Münzen. Die Bibliothek im Hasendorf verrät, wo die fehlenden stecken.
 
 ## Filme und Kino
 
-Vor dem ersten Level erzählt ein Film, wie alles begann. Weitere Filme kommen nach Level 100, 200 und
-300. Vor jeder neuen Welt gibt es eine kurze Reise, bei der sich der Boss schon einmal vorstellt.
+Vor dem ersten Level erzählt ein Film, wie alles begann. Weitere Filme kommen nach Level 100, 200, 300
+und 400. Vor jeder neuen Welt gibt es eine kurze Reise, bei der sich der Boss schon einmal vorstellt.
 
 - **Überspringen:** Knopf oben links, Enter oder Esc
 - **Anhalten:** auf das Bild tippen, Leertaste oder P
@@ -391,5 +531,6 @@ Der Spielstand bleibt auf dem Gerät. Unter „Spielstand“ steht er auch als C
 kopiere ihn, und gib ihn auf einem anderen Gerät ein. Vor dem Laden siehst du beide Stände im
 Vergleich, und der ersetzte Stand lässt sich zurückholen.
 
-Im Code stecken Level, Sterne, Münzen, Ausrüstung, Schwierigkeit und das Hasendorf. Das Album, die
-gefundenen Geheimgänge, die Mutproben und eigene Level bleiben auf dem Gerät.
+Im Code stecken Level, Sterne, Münzen, Ausrüstung, Schwierigkeit, das Hasendorf und die Hüte. Das
+Album, die Fundkiste, Spiegelsterne, Bestzeiten, gefundene Geheimgänge, Mutproben und eigene Level bleiben auf dem
+Gerät. Codes aus älteren Fassungen gelten weiter.

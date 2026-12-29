@@ -7,14 +7,14 @@ Reihenfolge als einfache Skripte, sie teilen sich einen Namensraum.
 
 | Datei | Inhalt |
 | --- | --- |
-| `english.js` | alle Texte auf Englisch und die Umschaltung der Sprache |
-| `welt.js`, `welt2.js`, `welt3.js` | Welten, Waffen, Preise und der Baukasten für Teil 1, 2 und 3, dazu Kleidung, Reittiere und Power-ups |
+| `english2.js`, `english.js` | alle Texte auf Englisch und die Umschaltung der Sprache |
+| `welt.js`, `welt2.js`, `welt3.js`, `welt4.js` | Welten, Waffen, Preise und der Baukasten für Teil 1 bis 4, dazu Kleidung, Reittiere und Power-ups |
 | `malen.js` | Werkzeuge zum Malen: Licht und Schatten, Zwischenspeicher für Bilder, Augen, Fell, Lars |
-| `landschaft.js` | die 30 Landschaften, Himmel, Boden, Höhlen, Innenräume, Luft und Fallen |
-| `figuren.js`, `figuren2.js`, `figuren3.js` | Zeichnungen: Blue Blys, Monster, Bosse, Waffen, Reittiere |
-| `musik.js`, `musik2.js`, `musik3.js` | Lieder als Notentext und die Übersetzung in Töne |
+| `landschaft.js` | die 40 Landschaften, Himmel, Boden, Höhlen, Innenräume, Luft und Fallen |
+| `figuren.js`, `figuren2.js`, `figuren3.js`, `figuren4.js` | Zeichnungen: Blue Blys, Monster, Bosse, Waffen, Reittiere |
+| `musik.js`, `musik2.js`, `musik3.js`, `musik4.js` | Lieder als Notentext und die Übersetzung in Töne |
 | `ton.js` | Abspielen von Musik und Geräuschen, Tontest |
-| `regeln2.js`, `regeln3.js` | Regeln für Teil 2 und 3: Tore, Fallen, Power-ups, Reiten, Gegner, Bossangriffe, Laser, Aufwinde |
+| `regeln2.js`, `regeln3.js`, `regeln4.js` | Regeln für Teil 2 bis 4: Schwimmen und Luft, Tore, Fallen, Power-ups, Reiten, Gegner, Bossangriffe, Laser, Aufwinde |
 | `leben.js` | Falltüren, Geheimgänge, Räume, Tiere, Feen, Figuren, Diebe und Hinterhalte in allen Leveln |
 | `album.js` | Karten, Schwierigkeit |
 | `dorf.js` | Hasendorf, Häuser, Aufgaben, die Seite „Mehr“ |
@@ -22,7 +22,9 @@ Reihenfolge als einfache Skripte, sie teilen sich einen Namensraum.
 | `zuzweit.js` | Lotte Langohr, zweite Tastatur und Gamepads |
 | `bauen.js` | Level des Tages, Baukasten, Codes und Links für eigene Level |
 | `launen.js` | besondere Tage, Namen und Launen der Wächter, Mutproben, die Rätseleule, mehr Sprüche |
-| `film.js` | die Filme, die Reisen zwischen den Welten und das Kino |
+| `zugaben.js` | Postkarten, Hebelkammern, Hasenkinder, Zwillinge, Hüte, Jahreszeiten und die Fundkiste |
+| `spielarten.js` | Bossparade, Spiegelwelt, Angeln, Raubzüge und Geisterrennen |
+| `film.js`, `film4.js` | die Filme, die Reisen zwischen den Welten und das Kino |
 | `spiel.js` | Spielregeln, Eingabe, Menüs, Spielstand |
 | `stil.css` | Aussehen der Menüs |
 
@@ -43,6 +45,18 @@ Danach legt `addLife(L, n)` aus `leben.js` alles Lebendige darüber. Das hat ein
 deshalb bleiben Boden, Münzen und Fallen eines Levels gleich, wenn man hier etwas ändert. Geheime
 Räume hängen als zusätzliche Spalten rechts hinter dem Level (`L.rooms`). `G.room` sagt, ob Lars
 gerade in einem steckt.
+
+`zugaben.js` würfelt noch einmal für sich, welches Level eine Hebelkammer, ein Hasenkind oder Zwillinge bekommt
+(`planOf`). Auch das ändert am Boden nichts.
+
+Eine Welt mit `sea: true` liegt unter Wasser. Dort übernimmt `swim` statt der Schwerkraft, und `stepAir` zählt die Luft.
+Räume hinter Falltüren sind trocken (`wet()` ist dann falsch).
+
+## Andere Spielarten
+
+Bossparade, Raubzug, Rennen, Level des Tages und eigene Level laufen als `job`: ein Objekt mit Level (`make`),
+Ausrüstung (`kit`), eigenem Schritt (`step`), Anzeige (`over`) und Ende (`end`). `play(n, job)` startet es, und
+`giveBack` gibt danach die echte Ausrüstung zurück. In der Spiegelwelt drehen sich nur Bild und Tasten um.
 
 ## Der Ablauf
 
@@ -91,6 +105,14 @@ Welt, der Spruch des Bosses steht in `TAUNT`. Eine Sprechblase kommt mit `says` 
 bekommt es eine Klammer: `{n}`, `{m}` und `{k}` sind Zahlen, alle anderen sind Texte, die selbst
 übersetzt werden. Fehlt ein Eintrag, erscheint der deutsche Text.
 
+**Ein Hut:** Eintrag am Ende von `HUTS` mit Name, Satz, Preis und Zeichnung. Die Position steht im Code des Spielstands,
+und mehr als 16 Hüte passen dort nicht hinein.
+
+**Eine Hebelkammer:** Zeile in `RIDDLES`. `lev` sagt je Hebel, wo er steht und welche Gitter er öffnet. `gearNext` sucht
+den Lösungsweg und liefert auch den Tipp.
+
+**Ein Raubzug:** Zeile in `RAIDS` mit Level, Name und Satz.
+
 **Ein Lied:** Der Notentext ist oben in `musik.js` erklärt. Jede Welt hat zwei Lieder, die sich von
 Level zu Level abwechseln.
 
@@ -108,11 +130,13 @@ und neue Dateien aus seinem Zwischenspeicher.
 Er liegt im `localStorage` unter `blue-world-save`. Beim Laden prüft `cleanSave` jeden Wert.
 
 Der Code enthält Level, Münzen, Ausrüstung, Schwierigkeit, Hasendorf und die Zahl der Sterne. Er hat
-16 Zeichen in Teil 1, 24 in Teil 2 und 28, sobald Teil 3, Häuser oder eine andere Schwierigkeit dazukommen.
+16 Zeichen in Teil 1, 24 in Teil 2 und 28, sobald Teil 3, Häuser oder eine andere Schwierigkeit dazukommen, und 36 ab Teil 4 oder mit Hüten.
+Ältere Codes gelten weiter.
 Eine Prüfsumme erkennt Tippfehler. Buchstaben, die wie Ziffern aussehen, kommen
 nicht vor.
 
-Album, Geheimgänge und eigene Level stehen nicht im Code. Eigene Level liegen unter `blue-world-levels`,
+Album, Fundkiste, Geheimgänge und eigene Level stehen nicht im Code. Eigene Level liegen unter `blue-world-levels`, die besten
+Rennen unter `blue-world-races`,
 die Sprache unter `blue-world-lang`, die gewählte Grafik unter `blue-world-grafik`.
 
 Der Aufruf `window.claude` betrifft nur die Fassung auf claude.ai. Überall sonst wird er übersprungen.

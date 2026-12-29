@@ -4,12 +4,12 @@
 
 **Deutsch** · [English](README.en.md)
 
-Ein Spring- und Kampfspiel mit **300 Leveln in 30 Welten**, direkt im Browser. Ohne
+Ein Spring- und Kampfspiel mit **400 Leveln in 40 Welten**, direkt im Browser. Ohne
 Installation, ohne Anmeldung, für Computer, Tablet und Handy.
 
 **[Jetzt spielen: lerex.org](https://lerex.org)**
 
-![Titelbild von Teil 3: Lars steht mit der Sonnenklinge vor Rudis goldenem Riesenroboter](docs/bilder/titel-teil-3.png)
+![Titelbild von Teil 4: Lars steht mit dem Dreizack vor Kunibert Krake mit Partyhut](docs/bilder/titel-teil-4.png)
 
 ## Die Geschichte
 
@@ -26,10 +26,18 @@ Raffzahn, der Waschbär, hat sie geklaut und ist damit ins All geflogen. Lars le
 Rakete und fliegt hinterher, über Käsemond, Schrottplanet und Schwarzes Loch. Aber warum hat Rudi die
 Sonne überhaupt genommen?
 
+**Teil 4, Level 301 bis 400:** Alle feiern, nur einer nicht: Kunibert Krake wurde nicht eingeladen. Jetzt
+sitzt er beleidigt auf dem Meeresgrund und lässt das Wasser steigen. Lars setzt sich ein Goldfischglas
+auf und taucht hinab, durch Sonnenriff, Schiffsfriedhof und Tiefseegraben bis zur Krakenburg.
+
 ## Bilder
 
 | | |
 | --- | --- |
+| ![Lars taucht durch die Quallenbucht](docs/bilder/unterwasser.png) Unter Wasser, Level 322 | ![Kunibert Krake mit Fliege in seiner Burg](docs/bilder/kunibert.png) Kunibert Krake, Level 400 |
+| ![Ein Sack Kartoffeln mit Augen steht vor einem Hasen mit Laterne](docs/bilder/raubzug.png) Rudis Raubzug: Wer stillsteht, ist ein Sack | ![Ein Tempelwächter taucht mit Badering aus dem Teich auf](docs/bilder/angeln.png) Angeln am Dorfteich |
+| ![Lotte hält in einer Kammer einen Hebel fest](docs/bilder/hebelkammer.png) Lottes Hebelkammer | ![Zwei Wächter streiten sich](docs/bilder/zwillinge.png) Zwillingswächter im Streit |
+| ![Lars reitet auf einem Seepferdchen](docs/bilder/seepferdchen.png) Mit Seepferdchen und Nudelsieb | ![Zwei blasse Geister laufen hinter Lars her](docs/bilder/rennen.png) Geisterrennen |
 | ![Lars schwebt mit einer Untertasse über einem Aufwind auf dem Mond](docs/bilder/ufo.png) Mit der Untertasse über den Mond | ![Laser und Leuchtreklame auf dem Neonplaneten](docs/bilder/laser.png) Laser auf dem Neonplaneten |
 | ![Kampf gegen einen goldenen Riesenroboter](docs/bilder/rudi.png) Rudi 3000, Level 300 | ![Kampf gegen Zornak](docs/bilder/zornak.png) Dämonenkönig Zornak, Level 200 |
 | ![Das Hasendorf mit Festwiese und Feengarten](docs/bilder/hasendorf.png) Das Hasendorf | ![Hasen und ein Skelett tanzen im Keller](docs/bilder/tanzkeller.png) Tanzkeller |
@@ -45,7 +53,7 @@ Sonne überhaupt genommen?
 
 ## Die Waffen
 
-Angefangen hat alles mit einem Stuhlbein. 23 Waffen gibt es, vom Holzschwert bis zur Sonnenklinge. Die Stärke ist der Schaden pro Sekunde.
+Angefangen hat alles mit einem Stuhlbein. 26 Waffen gibt es, vom Holzschwert bis zum Dreizack der sieben Meere. Die Stärke ist der Schaden pro Sekunde.
 
 **Teil 1: gegen Flamm Grudo**
 
@@ -95,6 +103,16 @@ Angefangen hat alles mit einem Stuhlbein. 23 Waffen gibt es, vom Holzschwert bis
 </tr>
 </table>
 
+**Teil 4: gegen Kunibert, unter Wasser**
+
+<table>
+<tr>
+<td align="center" width="20%"><img src="docs/bilder/waffen/schwertfisch.png" width="96" alt="Schwertfisch"><br><b>Schwertfisch</b><br>Stärke 3.481</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/blubberkanone.png" width="96" alt="Blubberkanone"><br><b>Blubberkanone</b><br>Stärke 4.333</td>
+<td align="center" width="20%"><img src="docs/bilder/waffen/dreizack-der-sieben-meere.png" width="96" alt="Dreizack der sieben Meere"><br><b>Dreizack der sieben Meere</b><br>Stärke 8.200</td>
+</tr>
+</table>
+
 | | |
 | --- | --- |
 | ![Drei Eissterne fliegen auf die Gegner zu](docs/bilder/kampf-sternenbogen.png) Sternenbogen: drei Schüsse auf einmal | ![Ein Beben läuft über den Boden](docs/bilder/kampf-donneraxt.png) Donneraxt: Rums, und alle wackeln |
@@ -104,32 +122,44 @@ Preise und Besonderheiten stehen in der [Spielanleitung](docs/ANLEITUNG.md#waffe
 
 ## Das steckt drin
 
-- 300 Level, 30 Bosse und ein Wächter am Ende jedes Levels. Die Wächter haben Namen und Launen: Manche
+- 400 Level, 40 Bosse und ein Wächter am Ende jedes Levels. Die Wächter haben Namen und Launen: Manche
   kommen zu spät, manche schlafen, und einer behauptet, er sei ein Huhn
-- **58 besondere Tage** wie Rutschtag, Schlaftag, Windtag oder Hühnertag, an denen andere Regeln gelten
+- **78 besondere Tage** wie Rutschtag, Schlaftag, Windtag oder Hühnertag, an denen andere Regeln gelten
 - **Mutproben** ab Level 3: eine Zusatzaufgabe je Level, mit Münzen und zehn Rängen vom Angsthasen bis zur
   Legende mit langen Löffeln
 - Drei Schwierigkeiten: Gemütlich, Normal und Heldenhaft, jederzeit umschaltbar
 - **Hasendorf:** Jeder befreite Blue Bly zieht ein. Zwölf Häuser zum Bauen, vom Wunschbrunnen bis zur
   Sternwarte, und Opa Hase hat immer eine Aufgabe
 - **Zu zweit:** Lotte Langohr hilft von allein oder wird von einer zweiten Person gesteuert
+- **Unterwasserwelt:** Hundert Level lang schwimmt Lars, holt an Blasenquellen Luft und weicht Seeminen,
+  Klappmuscheln und Strudeln aus
+- **Bossparade:** alle besiegten Bosse direkt hintereinander, gegen die Uhr
+- **Spiegelwelt:** jedes geschaffte Level noch einmal von rechts nach links, mit eigenen Sternen
+- **Rudis Raubzüge:** In zehn Leveln spielst du den Waschbären und schleichst an der Nachtwache vorbei
+- **Geisterrennen:** Deinen besten Lauf verschickst du als Link, andere rennen gegen deinen Geist
+- **Hebelkammern** zum Knobeln, **Zwillingswächter**, die sich streiten, und **Hasenkinder**, die nach Hause
+  wollen
+- **Rudis Postkarten:** 30 Karten an seine Oma liegen in den Leveln und erzählen, wie es wirklich war
+- **Hutladen** mit 16 Hüten ohne jeden Nutzen, auch für Reittiere
+- **Angeln** am Dorfteich, vom Stichling bis zum Boss mit Badering
+- **Jahreszeiten:** Schnee im Dezember, Ostereier, Wasserbälle im Sommer und Kürbisse im Herbst
 - **Level des Tages:** jeden Tag ein neues, für alle gleich, mit dem eigenen besten Lauf als blassem Lars
 - **Baukasten:** eigene Level aus 32 Teilen bauen und als Link verschicken
-- **Filme** am Anfang und nach Level 100, 200 und 300, dazu eine kurze Reise vor jeder neuen Welt.
+- **Filme** am Anfang und nach Level 100, 200, 300 und 400, dazu eine kurze Reise vor jeder neuen Welt.
   Im **Kino** kann man die großen Filme noch einmal ansehen
-- **30 Landschaften** mit Sonnenstrahlen, Pollen, Schnee und Glühwürmchen, für ältere
+- **40 Landschaften** mit Sonnenstrahlen, Pollen, Schnee und Glühwürmchen, für ältere
   Geräte auch als einfache Grafik
-- **Album** mit 101 Karten und vier **Minispiele** auf der Festwiese
-- Geheimgänge in fast jedem Level und Falltüren, die in zwölf verschiedene Räume führen, vom
+- **Album** mit 125 Karten und vier **Minispiele** auf der Festwiese
+- Geheimgänge in fast jedem Level und Falltüren, die in dreizehn verschiedene Räume führen, vom
   Monsterkeller bis zur geheimen Hasenparty
-- 15 Tierarten, 8 Feen und 14 schräge Figuren mit über 200 Sprüchen
-- 270 Leveltitel, und jeder befreite Blue Bly hat einen Namen und seine eigene Meinung
-- 26 verschiedene Gegner, vom kleinen Feuerling bis zum Waschbärbanditen
-- 23 Waffen, 10 Kleidungen, 6 Reittiere, Rüstungen, Herzen und Tränke
-- 13 Power-ups in Blasen und Truhen
+- 18 Tierarten, 8 Feen und 17 schräge Figuren mit über 200 Sprüchen
+- 360 Leveltitel, und jeder befreite Blue Bly hat einen Namen und seine eigene Meinung
+- 34 verschiedene Gegner, vom kleinen Feuerling bis zum Tintenfisch
+- 26 Waffen, 12 Kleidungen, 7 Reittiere, Rüstungen, Herzen und Tränke
+- 14 Power-ups in Blasen und Truhen
 - Höhlen, Tempel und Burgen mit Äxten, Stampfern und Rollsteinen, im All auch Laser, Laufbänder,
   Aufwinde, Teleporter und wenig Schwerkraft
-- 60 Lieder für die Welten, dazu eigene Musik für die Bosse, alles live im Browser erzeugt
+- 80 Lieder für die Welten, dazu eigene Musik für die Bosse, alles live im Browser erzeugt
 - Deutsch und Englisch, umschaltbar auf der Startseite
 - Spielstand auf dem Gerät und als Code zum Mitnehmen
 

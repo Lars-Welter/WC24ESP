@@ -79,7 +79,7 @@ const ENGLISH_2 = {
 	"Die Perlenwache": "The Pearl Guard",
 	"Stachlige Gesellschaft": "Prickly Company",
 	"Schnauzbart-Patrouille": "Moustache Patrol",
-	"Feierabendverkehr": "Rush Hour",
+	"Rushhour unten": "Rush Hour Below",
 	"Augen im Dunkeln": "Eyes in the Dark",
 	"Acht Wachen für acht Arme": "Eight Guards for Eight Arms",
 	"Wettschwimmen": "Swimming Race",
@@ -343,7 +343,7 @@ const ENGLISH_2 = {
 	"Lieber Rudi! Dunkel heißt nur, dass die Welt auch mal die Augen zumacht. Komm nach Hause, es gibt Kuchen. Bring den Jungen mit. Und gib das Kissen zurück! Deine Oma": "Dear Rudi! Dark only means that the world closes its eyes for a while, too. Come home, there's cake. Bring the boy. And give that pillow back! Love, Granny",
 
 	// Lever rooms
-	"Lottes Hebelkammer": "Lottie's lever room",
+	"Lottes Hebelkammer": "Lotte's lever room",
 	"Ich halte! Geh schnell durch!": "I'm holding it! Go through, quick!",
 	"Uff. Schwer. Aber ich halte!": "Oof. Heavy. But I'm holding!",
 	"Keine Sorge, ich habe Möhrenmuskeln!": "Don't worry, I have carrot muscles!",
@@ -357,7 +357,7 @@ const ENGLISH_2 = {
 	"Offen! Wir sind Genies!": "Open! We're geniuses!",
 	"Geschafft! Die Truhe gehört uns!": "Done! The chest is ours!",
 	"Rätsel gelöst! +{n}": "Puzzle solved! +{n}",
-	"Hau auf einen Hebel. Lotte hält ihn und die Gitter mit denselben Farben gehen auf": "Hit a lever. Lottie holds it and the gates of the same colours open",
+	"Hau auf einen Hebel. Lotte hält ihn und die Gitter mit denselben Farben gehen auf": "Hit a lever. Lotte holds it and the gates of the same colours open",
 	"Probier den Hebel, der blinkt": "Try the lever that is blinking",
 	"Stell dich vor die Tür und bleib kurz stehen": "Stand in front of the door and wait a moment",
 
@@ -471,6 +471,7 @@ const ENGLISH_2 = {
 	"Ohne Hut": "No hat",
 	"Frische Luft für die Ohren.": "Fresh air for the ears.",
 	"Sitzt": "Wearing",
+	"Aufsetzen": "Put on",
 
 	// Seasons
 	"Geschenk": "Present", "Geschenk!": "Present!",

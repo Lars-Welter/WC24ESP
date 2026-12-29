@@ -63,7 +63,7 @@ Object.assign(POWERS, { seahorse: ["Seepferdchen!", 0] });
 [
 	["Nasse Füße", "Im grünen Dickicht", "Willkommen in der Glibberbucht", "Alle Mann von Bord", "Bitte nicht klopfen", "Heiße Quellen", "Kalte Dusche", "Nächster Halt: Unterstadt", "Licht an, Licht aus", "Vor dem Tor der Krakenburg"],
 	["Höhle mit Meerblick", "Wurzelwerk", "Wo es leuchtet", "Im Bauch der Rostigen Rita", "Haus der tausend Muscheln", "Im Schornstein", "Unter der Eisdecke", "Tiefgarage", "Ganz unten links", "Kuniberts Vorratskammer"],
-	["Krabbenparade", "Die Graswache", "Quallenalarm", "Meuterei!", "Die Perlenwache", "Stachlige Gesellschaft", "Schnauzbart-Patrouille", "Feierabendverkehr", "Augen im Dunkeln", "Acht Wachen für acht Arme"],
+	["Krabbenparade", "Die Graswache", "Quallenalarm", "Meuterei!", "Die Perlenwache", "Stachlige Gesellschaft", "Schnauzbart-Patrouille", "Rushhour unten", "Augen im Dunkeln", "Acht Wachen für acht Arme"],
 	["Wettschwimmen", "Mit der Strömung", "Schaumschläger", "Volle Kraft voraus", "Galopp im Glitzer", "Blubb und weg", "Auf dem Eisbergexpress", "Rohrpost", "Der schnellste Weg nach unten", "Endspurt mit Flosse"],
 	["Vorsicht, Seeigel", "Verheddert", "Fass mich nicht an!", "Kanonen und andere Unfälle", "Zuklappen verboten", "Zu heiß gebadet", "Ausgerutscht unter Wasser", "Alarm im Keller", "Die Falle kichert", "Kuniberts Klingeldraht"],
 	["Auf und ab", "Über den Wipfeln", "Schweben mit Tante Quabbel", "Mastspitze", "Perlen im Wind", "Blasen steigen auf", "Zwischen den Schollen", "Hochhaus mit Flut", "Kein Boden in Sicht", "Die Türme der Burg"],

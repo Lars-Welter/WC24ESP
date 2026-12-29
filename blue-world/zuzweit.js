@@ -27,9 +27,12 @@ function hurtLotte(q, from) {
 	if (q.hp <= 0) toBubble(q);
 	return true;
 }
+// In the lever room Lotte is part of the riddle, so the one who tags along steps aside.
+const atLevers = () => save.duo === 1 && !!(G.room && G.room.gears);
 function stepLotte(dt) {
 	const q = G.q, p = G.p, L = G.L, human = save.duo === 2;
 	if (!q) return;
+	if (atLevers()) { Object.assign(q, { x: p.x, y: p.y, vx: 0, vy: 0, on: null }); return; }
 	q.inv -= dt; q.cd -= dt;
 	if (q.bubble > 0) {
 		// she floats back to Lars in a bubble
@@ -93,7 +96,7 @@ function drawLotte(c, o) {
 	c.restore();
 }
 function drawPartner(c, t) {
-	const q = G.q; if (!q || G.dead) return;
+	const q = G.q; if (!q || G.dead || atLevers()) return;
 	if (q.bubble > 0) { at(c, q.x, q.y + 8 + Math.sin(t * 3) * 4, () => drawLotte(c, { t }), q.dir, 0.8); oval(c, q.x, q.y - 8 + Math.sin(t * 3) * 4, 25, 25, "rgba(220,245,255,.32)"); line(c, "#fff", 2.4); c.beginPath(); c.arc(q.x, q.y - 8 + Math.sin(t * 3) * 4, 19, 3.6, 4.5); line(c, "#fff", 3.4); return; }
 	if (q.inv > 0 && save.duo === 2 && Math.floor(t * 14) % 2) return;
 	c.save(); c.globalAlpha = 0.2; if (q.ground) oval(c, q.x, q.y + 1, 13, 3, "#00104a"); c.restore();

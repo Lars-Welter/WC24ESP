@@ -87,6 +87,35 @@ Part 3 opens as soon as Zornak is beaten in level 200.
 
 ![The fight against Rudi 3000](pictures/rudi.png)
 
+### Part 4: Cuthbert and the sea
+
+Part 4 opens as soon as Rudi 3000 is beaten in level 300.
+
+| World | Levels | Boss |
+| --- | --- | --- |
+| Sunny Reef | 301 to 310 | Nigel von Nip |
+| Seagrass Forest | 311 to 320 | Diva Serafina |
+| Jellyfish Bay | 321 to 330 | Auntie Wobble |
+| Ship Graveyard | 331 to 340 | Captain Fishbone |
+| Pearl Valley | 341 to 350 | Madame Snap |
+| Bubbling Mountains | 351 to 360 | Baron Spikecheek |
+| Icy Sea | 361 to 370 | Walter Walrus |
+| Undertown | 371 to 380 | Shark the Caretaker |
+| Deep Sea Trench | 381 to 390 | Mrs Lantern |
+| Octopus Castle | 391 to 400 | Cuthbert Octopus |
+
+![Cuthbert Octopus in his castle](pictures/cuthbert.png)
+
+## Swimming and air
+
+Under water Lars walks and swims. Hold **jump** to rise and let go to sink. The down arrow takes you down faster.
+Hitting works as always.
+
+The air lasts 25 seconds, 40 on “Cosy”. **Bubble vents** on the ground fill it up again. They are never far apart, and
+every boss fight has two. Without air you lose a heart every two seconds.
+
+![Lars in Jellyfish Bay](pictures/underwater.png)
+
 ## Enemies in part 2
 
 | Enemy | What it does | Tip |
@@ -120,6 +149,19 @@ the golden armour can take a lot.
 | Spiky Star | floats and stings | do not jump into it |
 | Raccoon Bandit | one of Rudi's cousins, quick | strike first |
 
+## Enemies in part 4
+
+| Enemy | What it does | Tip |
+| --- | --- | --- |
+| Wobbly Jellyfish | floats up and down | do not jump on it, it is electric |
+| Little Biter | takes aim, then bites | dodge, it cannot brake |
+| Pinchy Crab | walks sideways and pinches | swim over it |
+| Puffer Fish | blows itself up, then spines fly | hit it first or keep away |
+| Electric Eel | sparks every now and then | attack only between the sparks |
+| Swordfish | takes a run and charges | get away up or down |
+| Squid | spits ink that follows you | smash the ink |
+| Armoured Turtle | shuts when you knock | wait until it looks out again |
+
 ## Traps
 
 - **Axes** swing to and fro. Run when they swing away.
@@ -130,6 +172,9 @@ the golden armour can take a lot.
 - **Lasers** go on and off. Run when they are off.
 - **Conveyor belts** push you, sometimes the wrong way.
 - **Updraughts** carry you up, **teleporters** to another place.
+- **Sea mines** blow up when you touch them. A blow from a distance also hits the enemies nearby.
+- **Clams** tremble before they snap. While open they are harmless.
+- **Currents** push you, **whirlpools** pull you to the middle. Swim hard against them.
 
 Gravity is lower in space: jumps go higher and further.
 
@@ -139,7 +184,7 @@ In every seventh level of a world it is dark inside. The lamp of the Cave Explor
 
 ## Special days
 
-On 58 days the rules are different, twice in every world from world 2 on. The start of the level tells you what
+On 78 days the rules are different, twice in every world from world 2 on. The start of the level tells you what
 is going on.
 
 | Day | What is different |
@@ -167,6 +212,11 @@ If you lose to the same guard several times, it gets easier: after the third def
 
 ![A guard dressed up as a giant chicken](pictures/giant-chicken.png)
 
+In thirty levels **twins** stand at the cage. They share one life bar, and every few seconds they start to quarrel.
+Then they hit each other, and you can do as you like.
+
+![Twin guards in a quarrel](pictures/twins.png)
+
 ## Dares
 
 From level 3 on every level has a dare, such as “Beat the guard without being hit” or “Collect 90 percent of
@@ -193,6 +243,7 @@ lose nothing and land in a room. The ladder on the right leads back up.
 | Sleeping monster | you get a reward if you don't wake it |
 | The Bathroom | occupied |
 | Manny's Workshop | a blue potion |
+| Lotte's lever room | gates, levers and a key |
 | Chicken Game, Dance Cellar, Rabbit Racetrack, Riddle Owl | a mini game |
 
 **Fairies** float at jumping height. Touch them:
@@ -217,6 +268,37 @@ The **golden rabbit** is fast, but it is worth catching.
 **Ambushes** start at level 13: all of a sudden monsters jump at you from both sides.
 
 ![Lars falls through a trapdoor](pictures/trapdoor.png)
+
+**Lotte's lever room** is there once in every world from world 2 on. Every gate has a colour and every lever opens
+certain colours, but only while somebody holds it. Hit a lever, and Lotte runs there and holds it. You fetch the key
+and go to the door. If you stand still for long, you get a hint: the right lever blinks.
+
+![Lotte holds a lever](pictures/lever-room.png)
+
+**Rabbit children** sit in a small cage by the way, once in every world. Touch it and the child comes along. It has
+three hearts and a great many questions. If it reaches the big cage safely, you get extra coins. If it is hit too
+often, it flies home in a bubble.
+
+![A rabbit child follows Lars](pictures/rabbit-child.png)
+
+**Rudi's postcards:** in each of the first 30 worlds Rudi has lost a card to his granny. Look for a twinkle in the air.
+You can read them in the **chest of finds** under “More”, which also tells you in which level one is still missing.
+Find them all and you get Granny's answer and a hat.
+
+![Postcards in the chest of finds](pictures/chest-of-finds.png)
+
+## Seasons
+
+The game looks at the calendar. Then there are three things to collect in every level.
+
+| Time | What is on |
+| --- | --- |
+| December to Twelfth Night | snow and presents |
+| around Easter | hidden Easter eggs |
+| July and August | beach balls |
+| late September to early November | glowing pumpkins |
+
+![Snow and presents in December](pictures/winter.png)
 
 ## Power-ups
 
@@ -266,8 +348,12 @@ goes through your five strongest ones.
 | <img src="bilder/waffen/lichtklinge.png" width="56" alt=""> | **Light Blade** | Close combat | 1,706 | 110,000 | Goes swish and boom. So fast that you hardly see it |
 | <img src="bilder/waffen/planetenhammer.png" width="56" alt=""> | **Planet Hammer** | Near and far | 2,396 | 160,000 | Knocks, and the whole planet opens up. With a quake in both directions |
 | <img src="bilder/waffen/sonnenklinge.png" width="56" alt=""> | **Sun Blade** | Near and far | 3,185 | 230,000 | A real sunbeam with a handle. Please don't look into it |
+| <img src="bilder/waffen/schwertfisch.png" width="56" alt=""> | **Swordfish** | Close combat | 3,481 | 250,000 | It agreed to this. Lars thinks. Cuts waves and cheese |
+| <img src="bilder/waffen/blubberkanone.png" width="56" alt=""> | **Bubble Cannon** | Near and far | 4,333 | 290,000 | Fires soap bubbles that mean business. Three at a time |
+| <img src="bilder/waffen/dreizack-der-sieben-meere.png" width="56" alt=""> | **Trident of the Seven Seas** | Near and far | 8,200 | 340,000 | Pokes three times at once. Lars is not allowed to use it at dinner |
 
-The weapons from Dragon Tooth on are sold in part 2, those from Comet Whip on in part 3.
+The weapons from Dragon Tooth on are sold in part 2, those from Comet Whip on in part 3 and
+those from Swordfish on in part 4.
 
 ### Clothes
 
@@ -283,6 +369,8 @@ The weapons from Dragon Tooth on are sold in part 2, those from Comet Whip on in
 | Space Suit | 45,000 | Hold jump, and Lars sinks as slowly as a feather |
 | Disco Star | 80,000 | Glitter in the blood: every fifth blow hits three times as hard |
 | Sun Knight | 130,000 | Warm inside: every ten seconds half a heart heals |
+| Diving Suit | 90,000 | Air lasts almost twice as long. Squeaks when walking |
+| Shark Costume | 150,000 | Swims much faster, and small fish keep their distance |
 
 ### Mounts
 
@@ -294,9 +382,12 @@ The weapons from Dragon Tooth on are sold in part 2, those from Comet Whip on in
 | Blue Dragon | 26,000 | Glides through the air while you hold jump. Window seat guaranteed |
 | Moon Cow | 60,000 | Jumps over the moon and over everything else. Tramples small enemies |
 | Flying Saucer | 100,000 | Hovers while you hold jump, and is pretty quick. Always parks illegally |
+| Seahorse | 120,000 | Has every swimming badge. Fast, and rises through the water like a lift |
 
 A mount takes one hit for you and then runs away. A mount you have bought comes back after 20 seconds or at
 the next checkpoint.
+
+![Lars on the seahorse](pictures/seahorse.png)
 
 ## Rabbit Village
 
@@ -323,6 +414,22 @@ pays in coins.
 
 ![Rabbit Village with the fairground](pictures/rabbit-village.png)
 
+### Hat shop
+
+The hat stall has 16 of them, from the top hat to the cream cake. They do nothing at all and look great. Mounts wear
+them too. Three hats cannot be bought: Rudi's Spare Cap is for all postcards, the Golden Fishing Hat for a full fishing
+book and the Boss Crown for the big boss parade.
+
+![The hat shop](pictures/hat-shop.png)
+
+### Fishing in the village pond
+
+Stand on the jetty and cast your line. If the float only twitches, wait. When it really goes under, pull at once and
+then press quickly until the bar is full. There are 16 different catches, among them Grandpa's dentures and a real
+boss who only wanted a bath.
+
+![A boss on the hook](pictures/fishing.png)
+
 ## Mini games
 
 | Game | What it is about |
@@ -334,6 +441,39 @@ pays in coins.
 
 They are hidden behind trapdoors and secret passages. Once the fairground stands in Rabbit Village, you can
 play them as often as you like.
+
+## Boss parade
+
+Under “More” all the bosses you have beaten are waiting one after another: part by part or all at once. You get a
+suitable weapon. Every win gives back a few hearts, every defeat costs ten seconds. Your best time is kept.
+
+![Ember Tooth wants a rematch](pictures/boss-parade.png)
+
+## Mirror world
+
+The button on the world map turns everything round: every finished level then runs from right to left, with mirror
+stars of its own.
+
+![Level 34 in the mirror world](pictures/mirror-world.png)
+
+## Rudi's raids
+
+From level 41 on you can play the raccoon under “More”. Rudi does not fight, he steals. Keep away from the lanterns of
+the night watch. Stand still and you are a **sack of potatoes**, and nobody looks twice. A blow from behind takes the
+purse of a watchman. If they catch you, part of the loot is gone.
+
+One star is for getting there, two for 60 per cent of the loot and three for 85 per cent if nobody caught you. The next
+morning Rudi brings everything back. Mostly because Granny has heard about it.
+
+![A sack of potatoes before the night watch](pictures/raid.png)
+
+## Ghost race
+
+Choose a finished level and run it as fast as you can. Everyone has the same equipment. Your best run becomes a
+**link** you can send. Whoever opens it races against your ghost and can send a run back. The link holds only the
+level, the time, the way and the name you type in yourself.
+
+![A race against two ghosts](pictures/race.png)
 
 ## Two players
 
@@ -364,13 +504,13 @@ code. Whoever opens it can play your level right away.
 
 ## Album
 
-There is a card for every animal, fairy, character and enemy, 101 in all. Every full set earns you coins. The
+There is a card for every animal, fairy, character and enemy, 125 in all. Every full set earns you coins. The
 library in Rabbit Village tells you where the missing ones are hiding.
 
 ## Films and cinema
 
-Before the first level a film tells you how it all began. More films follow after levels 100, 200 and
-300. Before every new world there is a short trip on which the boss introduces himself.
+Before the first level a film tells you how it all began. More films follow after levels 100, 200,
+300 and 400. Before every new world there is a short trip on which the boss introduces himself.
 
 - **Skip:** the button at the top left, Enter or Esc
 - **Pause:** tap the picture, space bar or P
@@ -390,5 +530,6 @@ Your progress stays on the device. Under “Saved Game” you also find it as a 
 type it in on another device. Before loading you see both saves side by side, and the replaced one can be
 brought back.
 
-The code holds level, stars, coins, equipment, difficulty and Rabbit Village. The album, the secret passages
-you found, the dares and your own levels stay on the device.
+The code holds level, stars, coins, equipment, difficulty, Rabbit Village and the hats. The album, the chest of
+finds, mirror stars, best times, secret passages, dares and your own levels stay on the device. Codes from older
+versions still work.

@@ -216,7 +216,7 @@ function makeTwin(b) {
 	const [a, d] = TWINS[Math.floor(G.n / 7) % TWINS.length];
 	guardSize(b, b.size * TWIN_K); b.hp *= 1.12; b.max = b.hp; b.pair = 0; b.name = `${a} und ${d}`; b.own = a;
 	G.twin = { ...b, x: b.x - 92, pair: 1, id: -2, own: d, i: 1, atks: b.atks.slice(), dir: -1 };
-	G.row = { next: 6, t: 0, i: Math.floor(Math.random() * TWIN_SAY.length) };
+	G.row = { next: 3.5, t: 0, i: Math.floor(Math.random() * TWIN_SAY.length) };
 }
 function stepTwins(dt) {
 	const a = G.boss, d = G.twin, R = G.row; if (!d) return;
@@ -344,7 +344,7 @@ function addMore(L, n) {
 	const open = (c, far = 0) => {
 		const x = (c + 0.5) * T; if (g[c] === PIT || !g[c] || g[c] < 6 || [-1, 1].some((k) => g[c + k] !== g[c]) || used.some((u) => Math.abs(u - c) < 5)) return false;
 		if (L.roof && L.roof[c] > g[c] - 6) return false;
-		if (near(L.spikes, x, 2.2) || near(L.geysers, x, 1.6) || near(L.axes, x, 2) || near(L.stamps, x, 1.6) || near(L.bars, x, 3.4) || near(L.fences, x, 1.6) || near(L.ports, x, 1.6) || near(L.springs, x, 1.6) || zone(L.halls, x, 1) || zone(L.belts, x, 1) || zone(L.beams, x, 1) || zone(L.rolls, x) || zone(L.rain, x)) return false;
+		if (near(L.spikes, x, 2.2) || near(L.geysers, x, 1.6) || near(L.axes, x, 2) || near(L.stamps, x, 1.6) || near(L.bars, x, 3.4) || near(L.fences, x, 1.6) || near(L.ports, x, 1.6) || near(L.springs, x, 1.6) || zone(L.halls, x, 1) || zone(L.belts, x, 1) || zone(L.beams, x, 1) || zone(L.rolls, x) || zone(L.rain, x) || zone(L.flows, x, 1) || near(L.whirls, x, 4)) return false;
 		return !far || !(near(L.flags, x, 1.6) || near(L.crates, x, 1.4) || near(L.chests, x, 1.6) || near(L.doors, x, 2) || near(F.doors, x, 3) || near(F.lids, x, 2.6) || near(F.folk, x, 2) || near(L.items, x, 1.2) || near(F.ambush, x, 1.5) || near(L.stamps, x, 2));
 	};
 	const spot = (a, b, far) => { const l = []; for (let c = Math.floor(a); c < b; c++) if (open(c, far)) l.push(c); if (!l.length) return null; const c = l[Math.floor(rnd() * l.length)]; used.push(c); return { x: (c + 0.5) * T, y: g[c] * T, c }; };
