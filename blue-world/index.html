@@ -65,8 +65,18 @@
 				<p>Auf Handy und Tablet erscheinen Knöpfe auf dem Bildschirm. Am Ende jedes Levels bewacht ein Monster einen Käfig: Besiege es und befreie den Blue Bly.</p>
 				<button data-go="title" class="main" data-first>Zurück</button>
 				<button class="mute">Ton aus</button>
+				<button id="codeOpen">Spielstand verschicken oder laden</button>
+				<div id="codeBox" class="sub" hidden>
+					<label for="codeOut">Dein Spielstand als Code</label>
+					<textarea id="codeOut" rows="3" readonly></textarea>
+					<button id="codeCopy">Code kopieren</button>
+					<label for="codeIn">Code von jemand anderem</label>
+					<textarea id="codeIn" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="BW1-..."></textarea>
+					<button id="codeLoad">Code laden</button>
+					<p id="codeMsg" role="status"></p>
+				</div>
 				<button id="wipe" class="quiet">Spielstand löschen</button>
-				<div id="wipeAsk" hidden>
+				<div id="wipeAsk" class="sub" hidden>
 					<p>Alle Level, Münzen und Waffen gehen verloren.</p>
 					<button id="wipeNo">Behalten</button>
 					<button id="wipeYes" class="main">Ja, löschen</button>

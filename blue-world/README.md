@@ -8,6 +8,7 @@ Kämpfer, sammelt Münzen, kauft bessere Waffen und besiegt in jedem Level einen
 Wächter. Alle zehn Level wartet ein Boss, in Level 100 Flamm Grudo selbst.
 
 **Starten:** `index.html` im Browser öffnen. Der Spielstand bleibt im Browser gespeichert.
+Unter „Steuerung“ lässt er sich als kurzer Code verschicken und auf einem anderen Gerät laden.
 
 | Aktion | Taste |
 | --- | --- |

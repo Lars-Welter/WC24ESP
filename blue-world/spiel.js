@@ -32,6 +32,7 @@ function cleanSave(o) {
 	return s;
 }
 let save = cleanSave(null), cloudDoc = null, cloudBusy = false, cloudAgain = false;
+let chosen = false; // a loaded code or a deliberate reset wins over the copy on other devices
 try { save = cleanSave(JSON.parse(localStorage.getItem(KEY))); } catch { /* no storage: play without it */ }
 
 function store() {
@@ -59,7 +60,7 @@ async function joinCloud(bootTs) {
 		cloudDoc = doc;
 		if (snap.exists) {
 			const other = cleanSave(JSON.parse(snap.data().json));
-			if (other.ts > bootTs) {
+			if (other.ts > bootTs && !chosen) {
 				save = other;
 				try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* fine */ }
 				if (screen !== "play") show(screen);
@@ -68,6 +69,26 @@ async function joinCloud(bootTs) {
 		}
 		if (save.ts) pushCloud();
 	} catch { /* offline or signed out */ }
+}
+
+// The progress as a short code to send to someone: base 36 fields and a check digit pair.
+const codeSum = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 1296, 7).toString(36).padStart(2, "0");
+function toCode() {
+	let stars = 0n;
+	for (let n = 100; n > 0; n--) stars = stars * 4n + BigInt(save.stars[n] || 0);
+	const own = save.own.reduce((a, i) => a | (1 << i), 0);
+	const s = ["bw1", ...[save.top, save.won ? 1 : 0, save.coins, own, save.eq, save.hearts, save.armor, save.magnet ? 1 : 0, save.pot].map((v) => v.toString(36)), stars.toString(36)].join("-");
+	return (s + "-" + codeSum(s)).toUpperCase();
+}
+function fromCode(text) {
+	const s = text.replace(/\s/g, "").toLowerCase(), cut = s.lastIndexOf("-");
+	if (!/^bw1(-[0-9a-z]{1,40}){11}$/.test(s) || codeSum(s.slice(0, cut)) !== s.slice(cut + 1)) return null;
+	const f = s.split("-"), [top, won, coins, own, eq, hearts, armor, magnet, pot] = f.slice(1, 10).map((v) => parseInt(v, 36));
+	let k = 0n;
+	for (const c of f[10]) k = k * 36n + BigInt(parseInt(c, 36));
+	const stars = {};
+	for (let n = 1; n <= 100; n++) { stars[n] = Number(k % 4n); k /= 4n; }
+	return cleanSave({ top, won: won === 1, coins, own: WEAPONS.map((_, i) => i).filter((i) => (own >> i) & 1), eq, hearts, armor, magnet: magnet === 1, pot, stars });
 }
 
 // Sound ---------------------------------------------------------------------
@@ -909,7 +930,23 @@ $("btnPot").onclick = () => { drink(); cv.focus({ preventScroll: true }); };
 $("swap").onclick = () => { nextWeapon(); cv.focus({ preventScroll: true }); };
 $("wipe").onclick = () => { $("wipeAsk").hidden = false; $("wipeNo").focus(); };
 $("wipeNo").onclick = () => { $("wipeAsk").hidden = true; $("wipe").focus(); };
-$("wipeYes").onclick = () => { const s = save.sound; save = cleanSave(null); save.sound = s; $("wipeAsk").hidden = true; store(); show("title"); };
+$("wipeYes").onclick = () => { const s = save.sound; save = cleanSave(null); save.sound = s; chosen = true; $("wipeAsk").hidden = true; store(); show("title"); };
+
+$("codeOpen").onclick = () => { const b = $("codeBox"); b.hidden = !b.hidden; $("codeOut").value = toCode(); $("codeMsg").textContent = ""; };
+$("codeOut").onfocus = () => $("codeOut").select();
+$("codeCopy").onclick = async () => {
+	try { await navigator.clipboard.writeText($("codeOut").value); $("codeMsg").textContent = "Code kopiert. Du kannst ihn jetzt einfügen und verschicken."; } catch { $("codeOut").focus(); $("codeOut").select(); $("codeMsg").textContent = "Der Code ist markiert. Kopiere ihn von Hand."; }
+};
+let codeSure = "";
+$("codeIn").oninput = () => { codeSure = ""; $("codeLoad").textContent = "Code laden"; };
+$("codeLoad").onclick = () => {
+	const text = $("codeIn").value, s = fromCode(text);
+	if (!s) { $("codeMsg").textContent = "Dieser Code stimmt nicht. Kopiere ihn bitte noch einmal vollständig."; return; }
+	if (save.ts && codeSure !== text) { codeSure = text; $("codeLoad").textContent = "Ja, laden"; $("codeMsg").textContent = `Der Code steht bei Level ${s.top} mit ${de(s.coins)} Münzen. Dein jetziger Spielstand wird dabei ersetzt.`; return; }
+	s.sound = save.sound; save = s; chosen = true; store();
+	$("codeIn").value = ""; $("codeIn").oninput(); $("codeBox").hidden = true;
+	show("title");
+};
 
 // Clockwork ---------------------------------------------------------------------------
 
@@ -930,11 +967,12 @@ function frame(now) {
 
 function start(data) {
 	if (data && data.save) { const s = cleanSave(data.save); if (s.ts > save.ts) save = s; }
+	if (data && typeof data.code === "string") $("codeIn").value = data.code;
 	const at0 = save.ts;
 	show("title");
 	requestAnimationFrame(frame);
 	document.fonts?.ready.then(() => paint());
 	joinCloud(at0);
 }
-window.claude?.hot?.snapshot(() => ({ save }));
+window.claude?.hot?.snapshot(() => ({ save, code: $("codeIn").value }));
 if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
