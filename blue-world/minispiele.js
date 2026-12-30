@@ -150,7 +150,7 @@ function drawMini(c, R, t, X, Y) {
 		at(c, Q.hare.x, Q.hare.y, () => drawRunner(c, { kind: "gold", run: Q.hare.run && Q.st !== "wait" && Q.st !== "count", dir: 1 }, t), Q.hare.run || Q.st === "wait" ? 1 : -1, 1.05);
 		if (Q.st === "run") big(c, mx, top, clockText(Q.t * 1000).replace(" min", ""));
 	}
-	for (const h of [Q.host, Q.hare]) if (h && h.sayT > 0 && h.say) bubble(c, h.x, h.y - (R.kind === "quiz" && Q.a ? 116 : 52), h.say, X, h.name || "");
+	for (const h of [Q.host, Q.hare]) if (h && h.sayT > 0 && h.say) bubble(c, h.x, h.y - (R.kind === "quiz" && Q.a ? 116 : 52), h.say, X, h.name || "", true);
 }
 // Lars on the dance floor: every key is a move.
 function danceMove(p) {

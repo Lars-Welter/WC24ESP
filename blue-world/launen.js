@@ -197,7 +197,7 @@ function drawBye(c, t) {
 }
 function drawGuardTalk(c, X, Y) {
 	const b = G.boss, q = b.hp > 0 && b.awake && b.sayT > 0 ? b : G.bye, late = !b.awake && b.kind === "late" && b.hp > 0 || b.st === "late" && b.t > 0;
-	const above = (x, y, s, name) => { const k = balloon(c, s, name), by = Math.max(Y + (VH > VW ? 120 : 64), y - k.h - 12); drawBalloon(c, k, clamp(x - k.wd / 2, X + 8, X + VW - k.wd - 8), by, x, Math.max(y, by + k.h + 6)); };
+	const above = (x, y, s, name) => { const k = balloon(c, s, name), by = Math.max(Y + (VH > VW ? 120 : 64), y - k.h - 12), bx = clamp(x - k.wd / 2, X + 8, X + VW - k.wd - 8); c.save(); c.globalAlpha *= veil(mouthOf(s, name), bx, by, k); drawBalloon(c, k, bx, by, x, Math.max(y, by + k.h + 6)); c.restore(); };
 	if (late) { // a note where the guard should stand
 		const { x } = G.L.guard, y = G.L.arena.y; if (x < X - 120 || x > X + VW + 120) return;
 		box(c, x - 2.5, y - 34, 5, 35, 1, "#8f5a2a"); line(c, INK, 1.6); above(x, y - 34, "Bin gleich zurück! Bitte nichts befreien.", b.name); return;

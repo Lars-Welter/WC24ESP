@@ -240,7 +240,7 @@ hineinfällt, verliert nichts und landet in einem Raum. Die Leiter rechts führt
 | Monsterkeller | Gegner, Münzen und eine Truhe |
 | Geheime Hasenparty | Tanz unter der Discokugel |
 | Hühnerhaus | sehr viele Hühner |
-| Feengrotte | drei Feen auf einmal |
+| Feengrotte | die Rettungsfee und Münzen |
 | Schlafendes Monster | wer es nicht weckt, wird belohnt |
 | Badezimmer | besetzt |
 | Mannis Werkstatt | ein Blautrank |

@@ -114,7 +114,7 @@ function addLife(L, n, seed) {
 		}
 		if (kind === "party") { coins(4, 10, 9); F.folk.push({ ...at(12), who: "lotte", line: 5, party: true, dir: -1 }); }
 		if (kind === "hens") { for (let i = 0; i < 9; i++) F.pets.push({ ...at(3 + i * 1.3), kind: "hen", x0: at(8).x, lim: [R.x0 + 14, R.x1 - 60] }); coins(5, 7, 9); }
-		if (kind === "grotto") for (const [i, k2] of ["heal", "angel", pick(["spark", "wind", "guard", "bunny"])].entries()) F.fairies.push({ x: at(5 + i * 4).x, y: R.y - 60, kind: k2 });
+		if (kind === "grotto") { pick([1, 2, 3, 4]); coins(3, 4, 11); coins(11, 3, 11); F.fairies.push({ x: at(8.5).x, y: R.y - 60, kind: "angel" }); }
 		if (kind === "sleeper" || kind === "bath") { coins(3, 4, 11); coins(12, 3, 11); coins(7, 4, 7); R.host = { ...at(9), t: 0, awake: 0 }; }
 		if (kind === "mole") { coins(9, 5, 11); F.folk.push({ ...at(6), who: "manni", line: int(0, 5), dir: -1, potion: true }); }
 		L.rooms.push(R);
@@ -168,14 +168,29 @@ function addLife(L, n, seed) {
 		if (c < 0) { const any = g.map((_, k) => k).filter((k) => k > 10 && k < end && g[k] !== PIT && g[k] > 5 && g[k - 1] === g[k] && g[k + 1] === g[k] && !zone(L.halls, k * T, 1) && !near(F.fairies, k * T, 9) && !(L.roof && L.roof[k] > g[k] - 6)); if (!any.length) break; c = pick(any); }
 		const s = spot(c); F.fairies.push({ x: s.x, y: s.y - 92, kind: n === 1 ? "luck" : n === 2 ? "heal" : kinds[(n * 5 + i * 3) % kinds.length] });
 	}
+	// Two fairies never wait one behind the other: at least a whole screen lies between them.
+	const spreadFairies = () => {
+		const own = F.fairies.filter((f) => f.x < end * T), kept = F.doors.filter((d) => d.room.kind === "grotto").map((d) => d.x), far = (x) => kept.every((q) => Math.abs(q - x) >= FAIRY_GAP * T);
+		for (const f of own) {
+			if (!far(f.x)) {
+				const ok = free.filter((c) => far((c + 0.5) * T) && used.every(([u, d]) => Math.abs(u - c) >= Math.min(3, d)) && !near(L.items, (c + 0.5) * T, 3));
+				if (!ok.length) { F.fairies.splice(F.fairies.indexOf(f), 1); continue; }
+				const s = spot(ok[(n * 7 + kept.length * 13) % ok.length]); f.x = s.x; f.y = s.y - 92;
+			}
+			kept.push(f.x);
+		}
+		for (const c of L.crates) if (c.pop === "fairy") { if (far(c.x)) kept.push(c.x); else c.pop = "clown"; }
+	};
 	// power-ups and a mount for part 1 as well
 	if (!two && n > 5) for (let i = 0, m = day === 5 || day === 7 ? 2 : 1; i < m; i++) { const c = place(4); if (c > 0) L.items.push({ x: spot(c).x, y: spot(c).y - 82, type: pick(["shield", "fury", "freeze", "gold", "shield", "star"]) }); }
 	if (!two && day === 6) L.items.push({ x: 8.5 * T, y: g[8] * T - 50, type: RIDES[n < 30 ? 1 : 1 + w % 4] });
 	// a surprise in some crates, a flying pig now and then
 	L.crates.forEach((c, i) => { const v = rnd(); if (v < 0.42) c.pop = ["hens", "fairy", "clown"][(n + i) % 3]; });
+	spreadFairies();
 	if (n % 6 === 3) F.pig = { at: L.arena.x0 * (0.3 + rnd() * 0.3), t: -1, text: PIG_TEXT[Math.floor(n / 6) % PIG_TEXT.length] };
 }
 
+const FAIRY_GAP = 26;
 // Rules ------------------------------------------------------------------------------------
 
 function goTo(x, y, room, fall) { G.warp = { t: 0, x, y, room, fall }; sfx.lid(); }
@@ -247,7 +262,7 @@ function stepLife(dt) {
 				if (q.potion && save.pot < maxPot(save)) { save.pot++; say(q.x, q.y - 90, "+1 Blautrank", "#8ff0ff"); } else if (f.gift) spill(q.x, q.y - 12, f.gift);
 				if (f.spell) q.cast = 1.3;
 			}
-		} else if (!close && Math.abs(dx) > 170) q.near = false;
+		} else if (!close && Math.abs(dx) > 170) { q.near = false; if (Math.abs(dx) > 240) q.sayT = Math.min(q.sayT || 0, 0.25); } // out of earshot
 		if (q.cast > 0 && (q.cast -= dt) <= 0) wonder(q);
 	}
 	for (const a of F.pets) stepPet(a, dt);
@@ -566,8 +581,25 @@ function drawBalloon(c, b, bx, by, tx, ty) {
 	c.textAlign = "left"; c.font = "700 14px Nunito, 'Trebuchet MS', sans-serif"; c.fillStyle = INK; lines.forEach((l, i) => c.fillText(l, bx + 10, by + 20 + top + i * 17));
 	if (name) { c.font = "800 11px Nunito, 'Trebuchet MS', sans-serif"; c.fillStyle = "#1d5fd8"; c.fillText(name, bx + 10, by + 16); }
 }
-function bubble(c, x, y, s, X, name = "") {
-	const b = balloon(c, s, name), by = y - b.h - 10; drawBalloon(c, b, clamp(x - b.wd / 2, X + 8, X + VW - b.wd - 8), by, x, y);
+const inBox = (o, w, h, bx, by, b, d = 0) => o.x + w > bx - d && o.x - w < bx + b.wd + d && o.y > by - d && o.y - h < by + b.h + d;
+const foesNear = () => G.L.enemies.filter((e) => !e.dead && Math.abs(e.x - G.p.x) < 420);
+// A bubble turns to glass as soon as Lars, a monster or a shot is behind it. m remembers how far it has faded.
+function veil(m, bx, by, b) {
+	const dt = clamp(G.t - (m.t ?? G.t), 0, 0.1), hit = inBox(G.p, 13, 46, bx, by, b, 4) || foesNear().some((e) => inBox(e, 16, 34, bx, by, b)) || G.shots.some((q) => inBox(q, 6, 6, bx, by, b));
+	m.t = G.t; const goal = hit ? 0.22 : 1; m.a = m.a === undefined ? goal : m.a + clamp(goal - m.a, -7 * dt, 3.5 * dt); return m.a;
+}
+const mouthOf = (s, name) => { const all = (G.mouths = G.mouths || {}), k = name + s; return (all[k] = all[k] || {}); };
+// Only one of the people along the way talks at a time. The bubble stands where it hides least: Lars first, then monsters, then coins.
+// loud: whoever matters right now (guards at night, hosts of the little games) always gets a bubble.
+function bubble(c, x, y, s, X, name = "", loud = false) {
+	const b = balloon(c, s, name), m = mouthOf(s, name), T0 = G.turn, now = G.t;
+	if (!loud) { if (T0 && T0.m !== m && now - T0.t < 0.15 && now >= T0.t) return; G.turn = { m, t: now }; }
+	if (now - (m.t ?? -9) > 0.5) { m.at = undefined; m.a = undefined; }
+	const left = (k) => clamp(x - b.wd * k, X + 8, X + VW - b.wd - 8), up = y - b.h - 10;
+	const cost = ([k, h]) => { const bx = left(k), by = up - h; return (inBox(G.p, 16, 50, bx, by, b, 6) ? 60 : 0) + foesNear().filter((e) => inBox(e, 16, 34, bx, by, b, 4)).length * 25 + G.L.coins.filter((q) => !q.got && inBox(q, 9, 18, bx, by, b)).length * 4 + (h ? 3 + h / 20 : 0) + Math.abs(k - 0.5) * 4 + (by < G.camY + 6 ? 200 : 0); };
+	if (!m.at || now > m.next && cost(m.at) >= 25) { m.at = [[0.5, 0], [0.12, 0], [0.88, 0], [0.5, 34], [0.12, 34], [0.88, 34]].map((q) => [cost(q), q]).sort((u, v) => u[0] - v[0])[0][1]; m.next = now + 0.8; if (m.k === undefined || m.a === undefined) [m.k, m.h] = m.at; }
+	const f = Math.min(1, clamp(now - (m.t ?? now), 0, 0.1) * 9); m.k += (m.at[0] - m.k) * f; m.h += (m.at[1] - m.h) * f;
+	const bx = left(m.k), by = up - m.h, a = c.globalAlpha; c.globalAlpha = a * veil(m, bx, by, b); drawBalloon(c, b, bx, by, x, y); c.globalAlpha = a;
 }
 
 // The back wall of a room, painted before the ground.

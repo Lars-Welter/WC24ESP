@@ -216,7 +216,7 @@ function raidJob(k) {
 			}
 		},
 		over(c) { big(c, VW / 2, VH > VW ? 142 : 84, `Beute ${S.loot} von ${S.all}`, 17, "#ffe45c"); if (G.t > 2 && G.t < 9) big(c, VW / 2, VH > VW ? 168 : 108, G.t < 5.5 ? "Steh still, dann bist du ein Sack Kartoffeln" : "Schlag von hinten klaut die Börse", 14); },
-		talk(c, X) { for (const w of S.watch) if (w.sayT > 0) bubble(c, w.x, w.y - 50, w.say, X, "Nachtwache"); },
+		talk(c, X) { for (const w of S.watch) if (w.sayT > 0) bubble(c, w.x, w.y - 50, w.say, X, "Nachtwache", true); },
 		heroArt(c, t) {
 			const p = G.p; if (S.still > 0.32) { at(c, p.x, p.y + 1, () => drawSack(c, t)); return; }
 			at(c, p.x, p.y + 1, () => { drawRunner(c, { kind: "thief", run: p.ground ? p.run : 1, st: 0 }, t); if (save.hat === 14) { c.translate(8, -30); c.scale(0.8, 0.8); hutOn(c, 14, t); } }, p.dir, 1.12);

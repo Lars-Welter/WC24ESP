@@ -239,7 +239,7 @@ lose nothing and land in a room. The ladder on the right leads back up.
 | Monster Cellar | enemies, coins and a chest |
 | Secret Bunny Party | dancing under the disco ball |
 | The Hen House | a great many chickens |
-| The Fairy Grotto | three fairies at once |
+| The Fairy Grotto | the Rescue Fairy and coins |
 | Sleeping monster | you get a reward if you don't wake it |
 | The Bathroom | occupied |
 | Manny's Workshop | a blue potion |

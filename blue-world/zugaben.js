@@ -381,7 +381,7 @@ function drawMore(c, t, seen) {
 function drawMoreTalk(c, X) {
 	const F = G.L.life, k = F && F.kid; if (!F) return;
 	if (k && k.sayT > 0 && !G.room) bubble(c, k.x, k.y - 40, k.say, X, k.name);
-	if (G.room && G.room.gears) { const h = G.room.gears.lotte; if (h.sayT > 0) bubble(c, h.x, h.y - 50, h.say, X, "Lotte Langohr"); }
+	if (G.room && G.room.gears) { const h = G.room.gears.lotte; if (h.sayT > 0) bubble(c, h.x, h.y - 50, h.say, X, "Lotte Langohr", true); }
 }
 function moreHint() {
 	const F = G.L.life, p = G.p, R = G.room, near = (o, d = 150) => o && Math.abs(o.x - p.x) < d; if (!F || G.won) return "";

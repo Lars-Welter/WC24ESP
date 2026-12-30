@@ -702,7 +702,7 @@ function resize() {
 	scale = cv.width / VW;
 	if (G) G.fresh = undefined; // another shape of picture: the camera jumps to its place
 }
-new ResizeObserver(() => { resize(); if (screen !== "play" || paused) paint(); }).observe(cv);
+new ResizeObserver(() => { resize(); paint(); }).observe(cv);
 
 const at = (c, x, y, fn, flip = 1, s = 1) => { c.save(); c.translate(x, y); c.scale(flip * s, s); fn(c); c.restore(); };
 
