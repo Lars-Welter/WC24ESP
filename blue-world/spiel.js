@@ -922,10 +922,10 @@ function show(name) {
 	soundLabel(); lookLabel();
 	if (name === "title") {
 		const w = worldOf(save.top);
-		$("go").textContent = save.ts ? `Level ${save.top} spielen` : "Spiel starten";
+		$("go").textContent = !isNew() ? `Level ${save.top} spielen` : "Spiel starten";
 		const news = save.top === 101 ? "Flamm Grudo ist besiegt, aber ein noch größerer Dämonenkönig ist da. Das Land der Blue Blys ist in Gefahr. Lars, du musst es schaffen!" : save.top === 201 ? "Zornak ist besiegt, aber jetzt ist es stockdunkel: Rudi Raffzahn hat die Sonne geklaut und ist damit ins All geflogen. Lars, hol sie zurück!" : save.top === 301 ? "Die Sonne scheint wieder, aber jetzt steigt das Meer. Da unten ist jemand furchtbar beleidigt. Lars, hol tief Luft!" : "";
 		if (news) $("story").textContent = news;
-		$("story").hidden = !!save.ts && !news; $("progress").hidden = !$("story").hidden;
+		$("story").hidden = !isNew() && !news; $("progress").hidden = !$("story").hidden;
 		$("progress").innerHTML = `<b>Welt ${w + 1}: ${WORLDS[w].name}</b><span>${de(starSum())} von ${starMax()} Sternen</span><span><span class="coin"></span>${de(save.coins)} Münzen</span>`;
 	} else if (name === "saves") buildSaves();
 	else if (name === "more") buildMore();
@@ -959,9 +959,12 @@ function show(name) {
 	if (name === "play") cv.focus({ preventScroll: true });
 }
 
+// Whoever has not finished the first level yet is new here, even if the village or the language button came first.
+const isNew = () => save.top === 1 && !save.stars[1];
 function enter(n, mirror = false) {
 	picked = n; wake();
 	if (mirror) { play(n, null, true); return; }
+	if (n === 1 && isNew() && !gone.has(0)) { show("mode"); return; } // the choice leads on to the first film
 	if (n % 10 === 1 && !save.stars[n]) {
 		const w = worldOf(n);
 		if (n === 301 && !gone.has(w)) { gone.add(w); playFilm(FILMS[4], () => enter(n)); return; }
@@ -1274,7 +1277,7 @@ document.addEventListener("click", (e) => {
 	else if (b.dataset.raid) raidStart(+b.dataset.raid);
 	else if (b.id === "flipBtn") { flipMap = !flipMap; buildMap(); $("flipBtn").focus({ preventScroll: true }); }
 	else if (screen === "race" && raceClick(b)) return;
-	else if (b.dataset.mode) { const first = !save.ts; setMode(+b.dataset.mode); if (first) playFilm(FILMS[0], () => enter(save.top)); else show("more"); }
+	else if (b.dataset.mode) { const first = isNew() && !gone.has(0); setMode(+b.dataset.mode); gone.add(0); if (first) playFilm(FILMS[0], () => enter(save.top)); else show("more"); }
 	else if (b.dataset.film) playFilm(FILMS[+b.dataset.film], () => show("films"));
 	else if (b.dataset.mini) playMini(b.dataset.mini);
 	else if (b.id === "dealB") { deal(); if (screen === "play") cv.focus({ preventScroll: true }); }
@@ -1292,7 +1295,7 @@ $("bName").oninput = () => { work.name = cleanName($("bName").value); $("bCode")
 $("bWorld").onchange = () => { work.w = +$("bWorld").value; buildBench(); };
 $("bForm").onsubmit = (e) => { e.preventDefault(); askLevel($("bIn").value); };
 addEventListener("hashchange", () => linkLevel() || linkRace());
-$("go").onclick = () => (save.ts ? enter(save.top) : show("mode"));
+$("go").onclick = () => enter(save.top);
 for (const b of document.querySelectorAll(".lang")) { b.textContent = LANG === "en" ? "DE" : "EN"; b.setAttribute("aria-label", LANG === "en" ? "Deutsch" : "English"); b.onclick = () => { store(); setLang(LANG === "en" ? "de" : "en"); }; }
 $("modeBtn").onclick = () => { setMode((save.mode + 1) % MODES.length); $("modeBtn").textContent = `Schwierigkeit: ${MODES[save.mode].name}`; };
 $("endGo").onclick = () => (G && G.n < LEVELS ? enter(G.n + 1) : show("map"));
