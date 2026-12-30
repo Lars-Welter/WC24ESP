@@ -387,6 +387,9 @@ those from Swordfish on in part 4.
 A mount takes one hit for you and then runs away. A mount you have bought comes back after 20 seconds or at
 the next checkpoint.
 
+A bubble never brings a worse mount. If Lars already rides one that is as good or better, there is a shield
+inside, and if he has that too, a shower of gold.
+
 ![Lars on the seahorse](pictures/seahorse.png)
 
 ## Rabbit Village

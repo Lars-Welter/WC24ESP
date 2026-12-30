@@ -387,6 +387,9 @@ Die Waffen ab Drachenzahn gibt es in Teil 2, die ab Kometenpeitsche in Teil 3 un
 Ein Reittier fängt einen Treffer ab und läuft dann weg. Ein gekauftes Reittier kommt nach 20 Sekunden
 oder am nächsten Rettungspunkt zurück.
 
+Eine Blase bringt nie ein schlechteres Reittier. Sitzt Lars schon auf einem gleich guten oder besseren, ist
+ein Schild darin, und wenn er den schon hat, Goldregen.
+
 ![Lars auf dem Seepferdchen](bilder/seepferdchen.png)
 
 ## Hasendorf

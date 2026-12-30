@@ -17,9 +17,14 @@ const strength = () => (G.pow.fury > 0 ? 2 : 1) * (G.pow.giant > 0 ? 1.5 : 1);
 const roofY = (x) => { if (G.room) return G.room.top; const r = G.L.roof, v = r && r[Math.floor(x / T)]; return v > 0 ? v * T : -1e9; };
 const freshPower = () => ({ star: 0, fury: 0, wings: 0, giant: 0, shield: 0, freeze: 0 });
 
+// Mounts from weak to strong, as in the shop. The seahorse is the best one under water and of little use on land.
+const mountRank = (r) => (r === 7 ? (G.L.sea ? 9 : 0.5) : r || 0);
+// A bubble with a mount that is no better than the one Lars rides turns into a shield, or into gold if he has a full shield.
+const giftOf = (type) => { const r = RIDES.indexOf(type); return r > 0 && G.ride && mountRank(r) <= mountRank(G.ride) ? (G.pow.shield > 1 ? "gold" : "shield") : type; };
 function takePower(type) {
+	type = giftOf(type);
 	const [name, sec] = POWERS[type], p = G.p, ride = RIDES.indexOf(type);
-	if (ride > 0) { G.ride = ride; G.rideWait = 0; }
+	if (ride > 0) { G.ride = ride; if (mountRank(ride) >= mountRank(save.mount)) G.rideWait = 0; } // his own better one is still on its way
 	else if (type === "gold") spill(p.x, p.y - 30, 14);
 	else if (type === "shield") G.pow.shield = 2;
 	else G.pow[type] = sec * (wears(5) ? 2 : 1);
@@ -31,7 +36,7 @@ function guarded(from) {
 	if (w.star > 0 || w.giant > 0) return false;
 	const save1 = () => { p.inv = 1.3; G.shake = 0.15; p.vx = (p.x < from ? -1 : 1) * 160; p.vy = -180; p.ground = false; p.on = null; sfx.hit(); return true; };
 	if (w.shield > 0) { w.shield--; say(p.x, p.y - 56, w.shield ? "Schild hält" : "Schild zerbrochen", "#8ff0ff"); puff(p.x, p.y - 24, "#8ff0ff", 14); return save1(); }
-	if (G.ride) { G.flee = { kind: G.ride, x: p.x, y: p.y, dir: p.dir, vy: -260, t: 2 }; G.ride = 0; G.rideWait = save.mount ? 20 : 0; say(p.x, p.y - 56, "Reittier weg!", "#ffb3d1"); return save1(); }
+	if (G.ride) { G.flee = { kind: G.ride, x: p.x, y: p.y, dir: p.dir, vy: -260, t: 2 }; G.ride = 0; G.rideWait = save.mount ? (G.rideWait > 0 ? G.rideWait : 20) : 0; say(p.x, p.y - 56, "Reittier weg!", "#ffb3d1"); return save1(); }
 	return null;
 }
 // Jumps in the air: wings as often as you like, a ninja once.
@@ -73,7 +78,7 @@ function stepExtras(dt) {
 	const { L, p, pow } = G, t = G.t, slim = { x: p.x, y: p.y - 3, w: 14, h: 32 };
 	for (const k of ["star", "fury", "wings", "giant", "freeze"]) if (pow[k] > 0 && (pow[k] -= dt) <= 0) pow[k] = 0;
 	if (G.flee) { const f = G.flee; f.t -= dt; f.vy += 700 * dt; f.y = Math.min(f.y + f.vy * dt, groundY(f.x)); f.x += f.dir * 300 * dt; if (f.t <= 0) G.flee = null; }
-	if (G.rideWait > 0 && (G.rideWait -= dt) <= 0 && !G.ride) { G.ride = save.mount; puff(p.x, p.y - 10, "#fff", 12); sfx.power(); }
+	if (G.rideWait > 0 && (G.rideWait -= dt) <= 0 && mountRank(save.mount) > mountRank(G.ride)) { G.ride = save.mount; puff(p.x, p.y - 10, "#fff", 12); sfx.power(); }
 	L.items = L.items.filter((i) => { if (Math.abs(i.x - p.x) > 30 || Math.abs(i.y - p.y + 20) > 38) return true; takePower(i.type); return false; });
 	for (const h of L.chests) if (!h.open && Math.abs(h.x - p.x) < 24 && Math.abs(h.y - p.y) < 30) openChest(h);
 	for (const a of L.axes) { const k = axeAngle(a, t), x = a.x + Math.sin(k) * a.len, y = a.y + Math.cos(k) * a.len; if (Math.abs(x - p.x) < 26 && Math.abs(y - 4 - (p.y - 18)) < 26) hurt(x); }

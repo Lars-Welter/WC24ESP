@@ -378,7 +378,7 @@ function drawTraps(c, L, t, seen) {
 	for (const b of L.bars) if (seen(b.x, 120)) { const a = t * b.sp + b.off; c.save(); c.translate(b.x, b.y); part(c, "drehblock", -16, -16, 16, 16, (p) => { box(p, -13, -13, 26, 26, 5, "#6a748a"); line(p, DARK, 2); bolt4(p, -9, -9, 9, 9, "#3a4260"); ball(p, 0, 0, 5.4, 5.4, "#ff8a2a", DARK, 1.6); oval(p, -1.4, -1.6, 1.8, 1.4, "#ffe9a0"); }, 2.2); c.restore(); for (let i = 1; i <= b.n; i++) fireOrb(c, b.x + Math.cos(a) * i * 19, b.y + Math.sin(a) * i * 19, 9, t + i); }
 	for (const d of L.darts) if (seen(d.x)) { c.save(); c.translate(d.x, d.y); part(c, "pfeilwand", -21, -17, 17, 21, (p) => { box(p, -18, -14, 32, 32, 4, "#6a748a"); line(p, DARK, 2); bolt4(p, -14, -10, 10, 14, "#3a4260"); ball(p, -8, 1, 8, 8, "#1a1030", "#3a4260", 2.4); fangs(p, [-12, -4, -8, -5, -4, -4], 1, null); }, 2.2); glow(c, 3, -6, 2.4, "#ff5a3a"); c.restore(); }
 	for (const h of L.chests) if (seen(h.x)) at(c, h.x, h.y, () => drawChest(c, h, t));
-	for (const i of L.items) if (seen(i.x)) at(c, i.x, i.y, () => drawBubble(c, i.type, t + i.x));
+	for (const i of L.items) if (seen(i.x)) at(c, i.x, i.y, () => drawBubble(c, giftOf(i.type), t + i.x));
 }
 function drawShot2(c, s, t) {
 	const dir = Math.sign(s.vx) || 1;

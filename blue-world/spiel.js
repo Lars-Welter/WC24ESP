@@ -618,7 +618,7 @@ function step(dt) {
 	for (const s of L.spikes) if (p.x + 7 > s.x && p.x - 7 < s.x + s.w && p.y > s.y - 11 && p.y < s.y + 4) hurt(p.x + p.dir);
 	for (const g of L.geysers) if (geyserOn(g) === 2 && hitBox(slim, { x: g.x, y: g.y, w: 22, h: 118 })) hurt(g.x);
 	for (const r of L.rain) if (p.x > r.x0 - 60 && p.x < r.x1) { if ((r.t -= dt) <= 0) { r.t = 0.8; meteor(clamp(p.x + (Math.random() - 0.35) * 260, r.x0, r.x1), groundY(r.x0)); } }
-	for (const f of L.flags) if (!f.on && Math.abs(p.x - f.x) < 26 && p.y > f.y - 90) { f.on = true; G.spawn = { x: f.x, y: f.y }; p.hp = Math.min(maxHp(), p.hp + 2); if (!G.ride) G.ride = save.mount; if (L.sea) G.air = 1; sfx.flag(); say(f.x, f.y - 70, "Rettungspunkt"); }
+	for (const f of L.flags) if (!f.on && Math.abs(p.x - f.x) < 26 && p.y > f.y - 90) { f.on = true; G.spawn = { x: f.x, y: f.y }; p.hp = Math.min(maxHp(), p.hp + 2); if (mountRank(save.mount) > mountRank(G.ride)) { G.ride = save.mount; G.rideWait = 0; } if (L.sea) G.air = 1; sfx.flag(); say(f.x, f.y - 70, "Rettungspunkt"); }
 
 	// monsters
 	for (const e of L.enemies) {
