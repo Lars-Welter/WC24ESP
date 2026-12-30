@@ -117,7 +117,7 @@ let dealKey = "";
 function dealSign() {
 	const d = G.job && G.job.calm && screen === "play" ? dealNow() : NO_DEAL, key = d.h + d.t + d.b + d.ok;
 	if (key === dealKey) return;
-	dealKey = key; $("deal").hidden = !d.h;
+	dealKey = key; $("deal").hidden = !d.h; $("deal").classList.toggle("up", G.near === "teich"); // the float must stay in sight
 	$("dealH").textContent = d.h; $("dealT").textContent = d.t; $("dealB").hidden = !d.b; $("dealB").textContent = d.b; $("dealB").disabled = !d.ok;
 }
 
