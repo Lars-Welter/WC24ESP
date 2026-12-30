@@ -599,7 +599,8 @@ function bubble(c, x, y, s, X, name = "", loud = false) {
 	const cost = ([k, h]) => { const bx = left(k), by = up - h; return (inBox(G.p, 16, 50, bx, by, b, 6) ? 60 : 0) + foesNear().filter((e) => inBox(e, 16, 34, bx, by, b, 4)).length * 25 + G.L.coins.filter((q) => !q.got && inBox(q, 9, 18, bx, by, b)).length * 4 + (h ? 3 + h / 20 : 0) + Math.abs(k - 0.5) * 4 + (by < G.camY + 6 ? 200 : 0); };
 	if (!m.at || now > m.next && cost(m.at) >= 25) { m.at = [[0.5, 0], [0.12, 0], [0.88, 0], [0.5, 34], [0.12, 34], [0.88, 34]].map((q) => [cost(q), q]).sort((u, v) => u[0] - v[0])[0][1]; m.next = now + 0.8; if (m.k === undefined || m.a === undefined) [m.k, m.h] = m.at; }
 	const f = Math.min(1, clamp(now - (m.t ?? now), 0, 0.1) * 9); m.k += (m.at[0] - m.k) * f; m.h += (m.at[1] - m.h) * f;
-	const bx = left(m.k), by = up - m.h, a = c.globalAlpha; c.globalAlpha = a * veil(m, bx, by, b); drawBalloon(c, b, bx, by, x, y); c.globalAlpha = a;
+	const bx = left(m.k), by = up - m.h, a = c.globalAlpha, sign = G.job && G.job.calm && signBox(); if (sign && bx < sign.x1 && bx + b.wd > sign.x0 && by < sign.y1 && y > sign.y0) return; // the sign of a house hides it
+	c.globalAlpha = a * veil(m, bx, by, b); drawBalloon(c, b, bx, by, x, y); c.globalAlpha = a;
 }
 
 // The back wall of a room, painted before the ground.

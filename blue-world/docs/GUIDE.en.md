@@ -355,6 +355,20 @@ goes through your five strongest ones.
 The weapons from Dragon Tooth on are sold in part 2, those from Comet Whip on in part 3 and
 those from Swordfish on in part 4.
 
+#### Improving weapons
+
+Do you like an old weapon better? Under “Your Weapons” each one has a yellow button “Improve”. Reach, speed and
+kind stay the same, only the damage grows:
+
+- **Catching up:** if the weapon is weaker than your best one, a single step makes it just as strong. That costs
+  far less than a new weapon.
+- **Going further:** if it already is one of the strongest, it goes up by one step. That costs as much as the new
+  weapon of that strength. So you can get to the very end with the Wooden Sword.
+
+Improved weapons glow golden, and so do their shots. They cannot get stronger than the weapons on sale in the
+current part. In the level of the day, the boss parade and Rudi's raids improvements do not count, because there
+everybody has the same equipment.
+
 ### Clothes
 
 | Clothes | Price | Benefit |
@@ -533,7 +547,7 @@ Your progress stays on the device. Under “Saved Game” you also find it as a 
 type it in on another device. Before loading you see both saves side by side, and the replaced one can be
 brought back.
 
-The code holds level, stars, coins, equipment, difficulty, Rabbit Village and the hats. The album, the chest of
+The code holds level, stars, coins, equipment with improved weapons, difficulty, Rabbit Village and the hats. The album, the chest of
 finds, mirror stars, best times, secret passages, dares and your own levels stay on the device. Codes from older
 versions still work.
 

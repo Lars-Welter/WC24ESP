@@ -5,7 +5,7 @@
 // What Lars has in his hands in a world, about as strong as somebody who plays the story.
 function kitFor(w) {
 	const eq = w < 10 ? Math.min(9, w + 1) : w < 20 ? Math.min(18, 10 + Math.floor((w - 10) * 0.9)) : w < 30 ? Math.min(22, 18 + Math.floor((w - 18) / 2.4)) : Math.min(25, 22 + Math.floor((w - 29) / 2.6));
-	return { own: [...new Set([0, eq])], eq, hearts: Math.min(10, 2 + Math.floor(w / 2)), armor: Math.min(6, Math.floor((w + 1) / 3)), magnet: true, pot: 2, wear: 0, mount: 0 };
+	return { own: [...new Set([0, eq])], eq, hearts: Math.min(10, 2 + Math.floor(w / 2)), armor: Math.min(6, Math.floor((w + 1) / 3)), magnet: true, pot: 2, wear: 0, mount: 0, lift: {} };
 }
 
 // Level of the day ----------------------------------------------------------------------------

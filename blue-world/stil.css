@@ -27,7 +27,8 @@ kbd { font: 800 14px Nunito, sans-serif; background: #fff; border: 2px solid var
 #stage { position: relative; overflow: hidden; }
 #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
 main > section { position: absolute; inset: 0; }
-.card { position: absolute; inset: 0; margin: auto; width: min(400px, calc(100% - 32px)); height: fit-content; max-height: calc(100% - 24px); overflow: auto; background: #fff; border-radius: 26px; box-shadow: 0 0 0 4px var(--ink), 0 14px 0 4px #0b1b5280; padding: 24px; display: grid; gap: 12px; }
+/* Centred with top and transform: Safari stretches a card with inset: 0 and height: fit-content over the whole screen */
+.card { position: absolute; top: 50%; left: 0; right: 0; transform: translateY(-50%); margin: 0 auto; width: min(400px, calc(100% - 32px)); height: auto; max-height: calc(100% - 24px); overflow: auto; background: #fff; border-radius: 26px; box-shadow: 0 0 0 4px var(--ink), 0 14px 0 4px #0b1b5280; padding: 24px; display: grid; gap: 12px; }
 .card h2 { font-size: clamp(24px, 7.5vw, 32px); }
 
 /* Title and ending */
@@ -162,6 +163,10 @@ claude-share { position: absolute; top: 12px; right: 76px; }
 .goods li { background: var(--sky); border-radius: 22px; padding: 14px 16px 16px; display: grid; grid-template-rows: auto auto 1fr auto auto; gap: 6px; }
 .goods li.eq { background: #fff; box-shadow: 0 0 0 4px var(--gold); }
 .goods canvas { width: 96px; height: 109px; justify-self: center; }
+.goods .gold { background: #fff3cc; } .acts { display: grid; gap: 8px; } .acts button { padding-inline: 8px; }
+.fee { white-space: nowrap; } .acts [data-buy^="u"] .fee { display: block; } .acts [data-buy^="u"]:not(:disabled) { background: #ffe08a; }
+.pow em.up { background: #f5a800; color: var(--ink); }
+#forge { color: #fff; font-weight: 800; padding: 8px max(16px, calc(50% - 590px)) 0; max-width: none; scroll-margin-top: 130px; }
 #shop > h2 { color: #fff; font-size: 30px; padding: 26px max(16px, calc(50% - 590px)) 0; }
 #worldPic { width: 176px; height: 120px; justify-self: center; }
 .pow { font-weight: 800; }
@@ -194,7 +199,8 @@ input:focus-visible { outline: 4px solid var(--gold); }
 @media (max-width: 380px) { .tiles { grid-template-columns: 1fr 1fr; gap: 10px; } .tiles b { font-size: 17px; } }
 .picks { display: grid; gap: 10px; } .picks button { display: grid; gap: 3px; text-align: left; height: auto; }
 .picks em { font-style: normal; font-weight: 800; color: #0c6b38; }
-@media (max-height: 460px) { #mode .card, #duo .card, #fair .card { width: min(640px, 94%); } #mode .picks, #duo .picks, #fair .picks { grid-template-columns: repeat(3, 1fr); } .picks button { padding: 8px 10px; align-content: start; } .picks span { font-size: 14px; } }
+@media (max-height: 460px) and (orientation: landscape) { #mode .card, #duo .card, #fair .card { width: min(640px, 94%); } #mode .picks, #duo .picks, #fair .picks { grid-template-columns: repeat(3, 1fr); } }
+@media (max-height: 460px) { .picks { gap: 8px; } .picks button { padding: 8px 10px; align-content: start; } .picks span { font-size: 14px; } }
 #albumSum { padding: 18px max(16px, calc(50% - 560px)) 0; font-weight: 800; }
 #cards h2 { padding: 22px max(16px, calc(50% - 560px)) 8px; font-size: 26px; } #cards small { font: 800 16px Nunito, sans-serif; }
 #cards ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 12px; padding: 0 max(16px, calc(50% - 560px)); }
@@ -215,13 +221,14 @@ select { width: 100%; min-height: 48px; font: 600 16px/1.3 Nunito, sans-serif; c
 #worlds li .hero { box-shadow: 0 4px 0 #0b1b5266, inset 0 0 0 2.5px var(--ink), 0 0 0 4px #ffe14a; }
 
 /* The sign in the village */
-#deal { inset: auto; left: 50%; top: calc(66px + env(safe-area-inset-top)); transform: translateX(-50%); margin: 0; width: min(420px, calc(100% - 28px)); padding: 10px 16px 12px; gap: 6px; border-radius: 18px; color: var(--ink); text-align: center; box-shadow: 0 0 0 3px var(--ink); font-size: 15px; line-height: 1.35; }
+#deal { inset: auto; left: 50%; top: calc(66px + env(safe-area-inset-top)); transform: translateX(-50%); margin: 0; width: min(420px, calc(100% - 28px)); max-height: none; padding: 10px 16px 12px; gap: 6px; border-radius: 18px; color: var(--ink); text-align: center; box-shadow: 0 0 0 3px var(--ink); font-size: 15px; line-height: 1.35; }
 #deal b { font: 400 20px var(--show); } #deal button { justify-self: center; }
 .paused #deal { visibility: hidden; }
 /* On a phone it is a flat strip that leaves Lars, the house and the speech bubbles free: upright on the empty ground, on its side along the top */
 @media (orientation: portrait) and (max-width: 600px), (orientation: landscape) and (max-height: 460px) {
 	#deal { grid-template-columns: 1fr auto; column-gap: 10px; row-gap: 0; align-items: center; padding: 6px 8px 6px 12px; border-radius: 14px; text-align: left; font-size: 12.5px; line-height: 1.25; box-shadow: 0 0 0 2.5px var(--ink); }
 	#deal b { font-size: 14px; } #deal p { grid-column: 1; margin: 0; } #deal button { grid-area: 1 / 2 / 3 / 3; min-height: 44px; max-width: 128px; padding: 4px 10px; font-size: 13.5px; line-height: 1.15; }
+	#deal .fee { display: block; }
 }
 @media (orientation: portrait) and (max-width: 600px) { #deal { top: auto; bottom: 10px; width: calc(100% - 20px); } #deal.up { top: calc(66px + env(safe-area-inset-top)); bottom: auto; } }
 @media (orientation: landscape) and (max-height: 460px) { #deal { top: 6px; left: calc(10px + env(safe-area-inset-left)); transform: none; width: min(400px, calc(100% - 205px)); } }
@@ -233,6 +240,7 @@ select { width: 100%; min-height: 48px; font: 600 16px/1.3 Nunito, sans-serif; c
 .cols h3 { font-size: 26px; }
 #saveNow { font-weight: 800; }
 #codeOut { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; justify-items: center; padding: 14px; background: #fff; border-radius: 20px; box-shadow: inset 0 0 0 3px var(--ink); font: 800 34px/1.25 Nunito, sans-serif; letter-spacing: .12em; }
+#codeOut.much { grid-template-columns: repeat(3, 1fr); font-size: 23px; gap: 3px 8px; }
 #codeMsg, #loadMsg { font-weight: 800; }
 #codeMsg:empty, #loadMsg:empty { display: none; }
 .cols .sub { background: #fff; }
@@ -242,6 +250,7 @@ select { width: 100%; min-height: 48px; font: 600 16px/1.3 Nunito, sans-serif; c
 .small { font-size: 14px; opacity: .8; }
 #pause .pair { gap: 8px; } #pause .pair button { padding-inline: 6px; font-size: 16px; }
 @media (max-height: 460px) { #pause .pair { display: contents; } #pause button { font-size: 16px; padding-inline: 8px; } }
+@media (max-height: 460px) and (max-width: 350px) { #pause .card, #hud #pause { padding-inline: 14px; width: calc(100% - 20px); } #hud #pause button { font-size: 14.5px; padding-inline: 2px; } }
 @media (max-width: 400px) { #hud #pause { gap: 7px; padding: 12px 18px; } #pause button { font-size: 16px; min-height: 44px; } }
 .lang { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); padding: 0; font-size: 16px; }
 #film { cursor: pointer; } #filmSkip { position: absolute; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); min-height: 44px; font-size: 15px; padding: 8px 14px; }
@@ -253,7 +262,7 @@ select { width: 100%; min-height: 48px; font: 600 16px/1.3 Nunito, sans-serif; c
 #worlds li .dare::before { content: ""; position: absolute; left: -4px; top: -5px; width: 15px; height: 15px; border-radius: 50%; background: #ff8a2a; border: 2.5px solid var(--ink); }
 #resList li { padding-left: 23px; text-indent: -23px; }
 @media (max-height: 460px) { #pauseDare { font-size: 13px; } }
-@media (max-height: 460px) { #fair .card { width: min(720px, 97%); } #fair .picks { grid-template-columns: 1fr 1fr; gap: 8px; } }
+@media (max-height: 460px) and (orientation: landscape) { #fair .card { width: min(720px, 97%); } #fair .picks { grid-template-columns: 1fr 1fr; gap: 8px; } }
 
 /* Treasure chest, hats, parade, raids, races */
 .find { padding: 20px max(16px, calc(50% - 480px)); display: grid; gap: 14px; } .find h3 { font-size: 26px; margin-top: 8px; }

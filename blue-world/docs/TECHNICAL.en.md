@@ -69,8 +69,9 @@ behaves the same on slow and fast devices.
 ## Adding something
 
 **A weapon:** add an entry to `WEAPONS` and draw it in `ARMS`, with the tip pointing up. New weapons belong at
-the end of the list, because saves remember the position. Weapons get stronger with their position. The shop
-and the button for changing weapons rely on that.
+the end of the list, because saves remember the position. Weapons get stronger with their position. The shop,
+the button for changing weapons and the improvements rely on that. `save.lift` remembers for each improved weapon
+which weapon of the list it now equals in strength. `arm()` returns the weapon with the matching damage.
 
 **A special day:** entry in `QUIRKS`, effect in `addQuirk` or with `dayIs(...)` at the right place. The levels
 themselves do not change.
@@ -134,7 +135,8 @@ stays under `blue-world-400`.
 
 The code holds level, coins, equipment, difficulty, Rabbit Village and the number of stars. It has 16
 characters in part 1, 24 in part 2 and 28 as soon as part 3, houses or another difficulty come in, and
-36 from part 4 on or with hats. Older codes still work. Codes made since the way got shorter have a different
+36 from part 4 on or with hats. Improved weapons follow after that, two in every four
+more characters, and count in the checksum. Older codes still work. Codes made since the way got shorter have a different
 check number (`SHORT`), which tells the game whether the stars were counted for ten or five levels per world. A checksum
 finds typing errors. Letters that look like digits do not occur.
 

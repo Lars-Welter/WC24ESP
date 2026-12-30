@@ -13,7 +13,7 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const KEY = "blue-world-save", OLD_KEY = "blue-world-previous";
 const FRESH = { v: 1, ts: 0, era: 0, top: 1, won: false, stars: {}, coins: 0, own: [0], eq: 0, hearts: 0, armor: 0, magnet: false, pot: 0, sound: true, won2: false, clothes: [0], wear: 0, mounts: [], mount: 0, found: {},
 	won3: false, won4: false, mode: 1, hero: {}, met: {}, built: [], task: { k: 0, n: 0 }, crop: 0, well: 0, mini: { catch: 0, dance: 0, race: 0, quiz: 0 }, day: { d: 0, t: 0, k: 0 }, duo: 0, dare: {},
-	cards: {}, gears: {}, kids: {}, hats: [], hat: 0, mhat: 0, parade: {}, flip: {}, fish: {}, raid: {}, cut: 1, was: 0 };
+	cards: {}, gears: {}, kids: {}, hats: [], hat: 0, mhat: 0, parade: {}, flip: {}, fish: {}, raid: {}, cut: 1, was: 0, lift: {} };
 
 const maxPot = (s) => MAX_POTIONS + (s.won ? 2 : 0);
 function cleanSave(o) {
@@ -33,6 +33,7 @@ function cleanSave(o) {
 	s.own = [0];
 	if (Array.isArray(o.own)) for (let i = 1; i < WEAPONS.length; i++) if (o.own.includes(i)) s.own.push(i);
 	s.eq = s.own.includes(o.eq) ? o.eq : 0;
+	if (o.lift && typeof o.lift === "object") for (const i of s.own) { const v = num(o.lift[i], 0, WEAPONS.length - 1); if (v > i) s.lift[i] = v; } // improved weapons
 	s.hearts = num(o.hearts, 0, HEART_PRICE.length);
 	s.armor = num(o.armor, 0, ARMOR_PRICE.length);
 	s.magnet = o.magnet === true;
@@ -142,13 +143,18 @@ const check2 = (v) => (((v ^ (v >> 53n)) * 0x9e3779b97f4a7c15f39cc0605cedc835n) 
 const mask3 = (c) => ((c + 1n) * 0x2545f4914f6cdd1d5851f42d4c957f2dn) & ((1n << 120n) - 1n);
 const mask4 = (c) => ((c + 1n) * 0x2545f4914f6cdd1d5851f42d4c957f2d14057b7ef767814fn) & ((1n << 160n) - 1n);
 const mask2 = (c) => ((c + 1n) * 0x2545f4914f6cdd1d5851f42d4c957f2dn) & ((1n << 100n) - 1n);
+// Improved weapons hang behind a code of 36: two of them in every four signs. The check number covers them too.
+const tailSum = (list) => list.reduce((h, b, i) => check2(((h << 20n) | b) + BigInt(i)), 1n);
+const tailMask = (c, i) => check2(c * 77n + BigInt(i) + 5n);
 const bitsOf = (list) => list.reduce((a, i) => a | (1 << i), 0) >> 1;
 const houseBits = (s) => HOUSES.reduce((a, h, i) => a | (s.built.includes(h.id) ? 1 << i : 0), 0);
 function toCode(s = save) {
 	const far = s.won2 || s.built.length || s.mode !== 1;
-	if (s.won3 || s.hats.length || s.clothes.some((i) => i > 10)) {
-		const v = packBits([s.top, s.won4 ? 4 : s.won3 ? 3 : s.won2 ? 2 : s.won ? 1 : 0, s.coins, bitsOf(s.own), s.eq, s.hearts, s.armor, s.magnet ? 1 : 0, s.pot, starSum(s), bitsOf(s.clothes), bitsOf(s.mounts), s.wear, s.mount, houseBits(s), s.mode, bitsOf(s.hats), s.hat, 0], FIELDS4), c = check2(v) ^ SHORT;
-		return spell(((v ^ mask4(c)) << 20n) | c, 36);
+	const lifts = Object.keys(s.lift).map((i) => (BigInt(i) << 5n) | BigInt(s.lift[i])), tail = [];
+	for (let i = 0; i < lifts.length; i += 2) tail.push((lifts[i] << 10n) | (lifts[i + 1] || 0n));
+	if (lifts.length || s.won3 || s.hats.length || s.clothes.some((i) => i > 10)) {
+		const v = packBits([s.top, s.won4 ? 4 : s.won3 ? 3 : s.won2 ? 2 : s.won ? 1 : 0, s.coins, bitsOf(s.own), s.eq, s.hearts, s.armor, s.magnet ? 1 : 0, s.pot, starSum(s), bitsOf(s.clothes), bitsOf(s.mounts), s.wear, s.mount, houseBits(s), s.mode, bitsOf(s.hats), s.hat, 0], FIELDS4), c = check2(v) ^ SHORT ^ (tail.length ? tailSum(tail) : 0n);
+		return [spell(((v ^ mask4(c)) << 20n) | c, 36), ...tail.map((b, i) => spell(b ^ tailMask(c, i), 4))].join("-");
 	}
 	if (far) {
 		const v = packBits([s.top, s.won3 ? 3 : s.won2 ? 2 : s.won ? 1 : 0, s.coins, bitsOf(s.own), s.eq, s.hearts, s.armor, s.magnet ? 1 : 0, s.pot, starSum(s), bitsOf(s.clothes), bitsOf(s.mounts), s.wear, s.mount, houseBits(s), s.mode], FIELDS3), c = check2(v) ^ SHORT;
@@ -170,7 +176,8 @@ const listOf = (bits) => Array.from({ length: 30 }, (_, i) => i).filter((i) => (
 function fromCode(text) {
 	const long = text.replace(/\s/g, "").match(/bw1(-[0-9a-z]{1,40}){11}/i);
 	if (long) return fromLongCode(long[0].toLowerCase());
-	const t = text.toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
+	const all = text.toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1"), more = all.length > 36 && all.length < 92 && all.length % 4 === 0, t = more ? all.slice(0, 36) : all;
+	if (more && !/^[0-9A-HJKMNP-TV-Z]+$/.test(all)) return null;
 	if (!/^([0-9A-HJKMNP-TV-Z]{16}|[0-9A-HJKMNP-TV-Z]{24}|[0-9A-HJKMNP-TV-Z]{28}|[0-9A-HJKMNP-TV-Z]{36})$/.test(t)) return null;
 	let k = 0n;
 	for (const c of t) k = (k << 5n) | BigInt(SIGNS.indexOf(c));
@@ -181,10 +188,12 @@ function fromCode(text) {
 		return cleanSave({ top, won: end > 0, won2: end > 1, won3: end > 2, coins, own: ownList(own << 1), eq, hearts, armor, magnet: magnet === 1, pot, stars: spread(sum, end > 2 ? 300 : top - 1, long), code: 1, cut: long ? 0 : 1, clothes: ownList(clothes << 1), mounts: ownList(mounts << 1), wear, mount, built: HOUSES.filter((h, i) => (built >> i) & 1).map((h) => h.id), mode });
 	}
 	if (t.length === 36) {
-		const c = k & 0xfffffn, v = (k >> 20n) ^ mask4(c), long = check2(v) === c;
-		if (!long && (check2(v) ^ SHORT) !== c) return null;
+		const c = k & 0xfffffn, v = (k >> 20n) ^ mask4(c), long = !more && check2(v) === c, lift = {};
+		const tail = more ? all.slice(36).match(/.{4}/g).map((q, i) => [...q].reduce((a, z) => (a << 5n) | BigInt(SIGNS.indexOf(z)), 0n) ^ tailMask(c, i)) : [];
+		if (!long && (check2(v) ^ SHORT ^ (more ? tailSum(tail) : 0n)) !== c) return null;
+		for (const b of tail) for (const q of [Number(b >> 10n), Number(b & 1023n)]) if (q & 31) lift[q >> 5] = q & 31;
 		const [top, end, coins, own, eq, hearts, armor, magnet, pot, sum, clothes, mounts, wear, mount, built, mode, hats, hat] = unpackBits(v, FIELDS4);
-		return cleanSave({ top, won: end > 0, won2: end > 1, won3: end > 2, won4: end > 3, coins, own: ownList(own << 1), eq, hearts, armor, magnet: magnet === 1, pot, stars: spread(sum, end > 3 ? LEVELS : top - 1, long), code: 1, cut: long ? 0 : 1, clothes: listOf(clothes << 1), mounts: listOf(mounts << 1), wear, mount, built: HOUSES.map((h) => h.id).filter((_, i) => (built >> i) & 1), mode, hats: listOf(hats << 1), hat });
+		return cleanSave({ top, won: end > 0, won2: end > 1, won3: end > 2, won4: end > 3, coins, own: ownList(own << 1), eq, hearts, armor, magnet: magnet === 1, pot, stars: spread(sum, end > 3 ? LEVELS : top - 1, long), code: 1, cut: long ? 0 : 1, clothes: listOf(clothes << 1), mounts: listOf(mounts << 1), wear, mount, built: HOUSES.map((h) => h.id).filter((_, i) => (built >> i) & 1), mode, hats: listOf(hats << 1), hat, lift });
 	}
 	const two = t.length === 24, c = two ? k & 0xfffffn : k & 0x3ffffn, v = two ? (k >> 20n) ^ mask2(c) : (k >> 18n) ^ codeMask(c);
 	const sure = two ? check2(v) : codeCheck(v), before = sure === c;
@@ -336,12 +345,12 @@ function strike(e, dmg, x) {
 const targets = () => { const b = G.boss; return b && b.hp > 0 && b.awake ? [b, ...(G.twin ? [G.twin] : []), ...G.L.enemies] : G.L.enemies; };
 
 function attack() {
-	const p = G.p, k = WEAPONS[save.eq];
+	const p = G.p, k = arm();
 	p.atk = 0; p.cd = k.cd; p.hits = new Set(); sfx.swing();
 	if (!k.shot) return;
 	for (let i = 0; i < k.shot.n; i++) {
 		const a = (i - (k.shot.n - 1) / 2) * 0.17;
-		G.shots.push({ mine: true, x: p.x + p.dir * 16, y: p.y - 14, w: k.shot.kind === "wave" ? 18 : 14, h: k.shot.kind === "wave" ? 34 : 16, vx: Math.cos(a) * k.shot.v * p.dir, vy: Math.sin(a) * k.shot.v, dmg: k.shot.dmg || k.dmg, pierce: k.shot.pierce, kind: k.shot.kind, t: 0.95, hits: new Set() });
+		G.shots.push({ mine: true, x: p.x + p.dir * 16, y: p.y - 14, w: k.shot.kind === "wave" ? 18 : 14, h: k.shot.kind === "wave" ? 34 : 16, vx: Math.cos(a) * k.shot.v * p.dir, vy: Math.sin(a) * k.shot.v, dmg: k.shot.dmg || k.dmg, pierce: k.shot.pierce, kind: k.shot.kind, gold: !!save.lift[save.eq], t: 0.95, hits: new Set() });
 		const s = G.shots[G.shots.length - 1], kind = k.shot.kind;
 		if (kind === "quake") Object.assign(s, { y: groundY(p.x), floor: groundY(p.x), w: 24, h: 34, t: 1.2 });
 		else if (kind === "moon") Object.assign(s, { w: 34, h: 34, t: 2.4 });
@@ -587,7 +596,7 @@ function step(dt) {
 	stepLotte(dt);
 
 	// weapon
-	const k = WEAPONS[save.eq];
+	const k = arm();
 	if (inp.atk && p.cd <= 0 && !(G.room && G.room.hold)) attack();
 	if (p.atk >= 0) {
 		p.atk += dt / Math.min(0.24, k.cd);
@@ -671,7 +680,7 @@ function drink() {
 	G.drunk = true; save.pot--; p.hp = Math.min(maxHp(), p.hp + 6); say(p.x, p.y - 50, "+3 Herzen", "#8ff0ff"); sfx.flag(); puff(p.x, p.y - 24, "#8ff0ff", 12); store();
 }
 function nextWeapon() {
-	const best = save.own.slice().sort((a, b) => b - a).slice(0, 5); // the five strongest, strongest first
+	const best = strongest().slice(0, 5); // the five strongest, strongest first
 	save.eq = best[(best.indexOf(save.eq) + 1) % best.length]; if (G) say(G.p.x, G.p.y - 62, WEAPONS[save.eq].name, "#fff"); if (G) { G.p.cd = 0.15; G.p.atk = -1; } sfx.swing();
 }
 
@@ -857,9 +866,9 @@ function drawGame() {
 		drawPartner(c, t);
 		drawHero(c, t);
 		const k = WEAPONS[save.eq];
-		if (p.atk >= 0 && k.reach && HOLD[save.eq] !== "spear" && !(G.job && G.job.hero)) at(c, p.x, p.y - 22 - (G.ride ? SEAT[G.ride] - 8 : 0), () => { c.globalAlpha = 0.75 * (1 - p.atk); c.beginPath(); c.arc(4, 0, k.reach * 0.86, -1.5 + p.atk, -0.6 + p.atk * 1.7); line(c, save.eq > 2 ? "#c8f6ff" : "#fff", 9 * (1 - p.atk) + 1); }, p.dir);
+		if (p.atk >= 0 && k.reach && HOLD[save.eq] !== "spear" && !(G.job && G.job.hero)) at(c, p.x, p.y - 22 - (G.ride ? SEAT[G.ride] - 8 : 0), () => { c.globalAlpha = 0.75 * (1 - p.atk); c.beginPath(); c.arc(4, 0, k.reach * 0.86, -1.5 + p.atk, -0.6 + p.atk * 1.7); line(c, save.lift[save.eq] ? "#ffe07a" : save.eq > 2 ? "#c8f6ff" : "#fff", 9 * (1 - p.atk) + 1); }, p.dir);
 	}
-	for (const s of G.shots) drawShot(c, s, t);
+	for (const s of G.shots) { if (s.gold) halo(c, "gold", s.x, s.y - 4, 26, "255,214,100"); drawShot(c, s, t); }
 	drawBreath(c, t);
 	landing(p, th);
 	for (const a of G.parts) drawSpark(c, a);
@@ -1027,29 +1036,47 @@ function buildMap() {
 }
 
 // Damage per second, so that all weapons can be compared. The list in WEAPONS rises with it.
-function power(i) {
+const rawPower = (i) => Math.round(harm(i));
+function harm(i) {
 	const k = WEAPONS[i], s = k.shot;
-	return Math.round((s && !k.reach ? k.dmg * s.n * (s.kind === "moon" ? 2 : 1) : k.dmg + (s ? s.dmg : 0)) / k.cd / 10);
+	return (s && !k.reach ? k.dmg * s.n * (s.kind === "moon" ? 2 : 1) : k.dmg + (s ? s.dmg : 0)) / k.cd / 10;
 }
+// An improved weapon is as strong as a later one of the list: save.lift says for each which one that is.
+const tier = (i) => Math.max(i, save.lift[i] || 0), power = (i) => rawPower(tier(i));
+const topTier = () => Math.max(...save.own.map(tier));
+const strongest = () => save.own.slice().sort((a, b) => tier(b) - tier(a) || !!save.lift[b] - !!save.lift[a] || b - a);
+const armed = new Map();
+function arm(i = save.eq) { // the weapon with all its improvements
+	const t = tier(i), k = WEAPONS[i]; if (t === i) return k;
+	const id = i * 100 + t; if (!armed.has(id)) { const m = harm(t) / harm(i), up = (o) => (o && o.dmg ? { ...o, dmg: Math.round(o.dmg * m) } : o); armed.set(id, { ...up(k), shot: up(k.shot) }); }
+	return armed.get(id);
+}
+// A step brings a weapon up to the best one, for little money. If it is there already, it goes one further,
+// for as much as the new weapon of that strength costs.
+const liftTo = (i) => { const t = tier(i), best = topTier(); return t < best ? best : t + 1 < WEAPONS.length && forSale(t + 1, 10, 19, 23) ? t + 1 : 0; };
+function liftPrice(i) { const t = tier(i), to = liftTo(i), a = WEAPONS[t].price, b = WEAPONS[to].price; return to > topTier() ? b : Math.ceil(Math.max((b - a) * 0.25, b * 0.08) / 10) * 10; }
+const FORGED = ["Kling, klang! {a} glänzt wie neu. Nur der Griff riecht noch nach Möhre.", "{a}: geschärft, poliert und einmal fest gedrückt.", "{a} war im Trainingslager. Die Monster tun uns jetzt schon leid.", "{a} ist jetzt so stark, dass wir zum Einpacken drei Hasen brauchten.", "{a} sagt danke. Waffen können nicht reden? Diese schon, seit eben."];
+let forged = "";
 // What to buy next: the first weapon that is better than all Lars has.
 // Things of part 2 and 3 come to the shop when that part has begun.
 const forSale = (i, two, three, four) => i < two || (save.won && i < three) || (save.won2 && i < four) || save.won3;
 function nextBuy() {
-	const best = Math.max(...save.own), l = WEAPONS.map((_, i) => i).filter((i) => !save.own.includes(i) && forSale(i, 10, 19, 23));
+	const best = topTier(), l = WEAPONS.map((_, i) => i).filter((i) => !save.own.includes(i) && forSale(i, 10, 19, 23));
 	const up = l.filter((i) => i > best); return up.length ? up[0] : l.length ? l[0] : -1;
 }
 function buildShop() {
-	const buy = (id, price, more = "") => `<button data-buy="${id}" ${save.coins < price ? "disabled" : ""}>${more || "Kaufen"} <span class="coin"></span>${de(price)}</button>`;
-	const next = nextBuy(), now = power(save.eq), all = WEAPONS.map((_, i) => i).filter((i) => forSale(i, 10, 19, 23)), top = power(all.length - 1), best = Math.max(...save.own);
+	const buy = (id, price, more = "") => `<button data-buy="${id}" ${save.coins < price ? "disabled" : ""}>${more || "Kaufen"} <span class="fee"><span class="coin"></span>${de(price)}</span></button>`;
+	const next = nextBuy(), now = power(save.eq), all = WEAPONS.map((_, i) => i).filter((i) => forSale(i, 10, 19, 23)), top = rawPower(all.length - 1), best = topTier();
 	const ware = (i) => {
-		const k = WEAPONS[i], own = save.own.includes(i), eq = save.eq === i, much = power(i), more = much - now;
-		return `<li class="${eq ? "eq" : ""}${i === next ? " next" : ""}"><canvas width="150" height="170" data-w="${i}" aria-hidden="true"></canvas><h3>${k.name}</h3><p>${k.text}</p><p class="pow"><em>${!k.shot ? "Nahkampf" : k.reach ? "Nah und fern" : "Fernkampf"}</em>Stärke ${de(much)}${eq ? "" : ` <b class="${more > 0 ? "up" : ""}">${more > 0 ? "+" : "\u2212"}${de(Math.abs(more))}</b>`}<span><i style="width:${Math.max(4, (100 * Math.log(much / 2.4)) / Math.log(top / 2.4))}%"></i></span></p>${eq ? '<button disabled class="worn">In der Hand</button>' : own ? `<button data-eq="${i}" class="alt">Nehmen</button>` : buy("w" + i, cost(k.price))}</li>`;
+		const k = WEAPONS[i], own = save.own.includes(i), eq = save.eq === i, much = power(i), more = much - now, to = own ? liftTo(i) : 0;
+		return `<li class="${eq ? "eq" : ""}${i === next ? " next" : ""}${save.lift[i] ? " gold" : ""}"><canvas width="150" height="170" data-w="${i}" aria-hidden="true"></canvas><h3>${k.name}</h3><p>${k.text}</p><p class="pow"><em>${!k.shot ? "Nahkampf" : k.reach ? "Nah und fern" : "Fernkampf"}</em>${save.lift[i] ? '<em class="up">Verbessert</em>' : ""}Stärke ${de(much)}${eq || !more ? "" : ` <b class="${more > 0 ? "up" : ""}">${more > 0 ? "+" : "\u2212"}${de(Math.abs(more))}</b>`}<span><i style="width:${Math.max(4, (100 * Math.log(much / 2.4)) / Math.log(top / 2.4))}%"></i></span></p><div class="acts">${eq ? '<button disabled class="worn">In der Hand</button>' : own ? `<button data-eq="${i}" class="alt">Nehmen</button>` : buy("w" + i, cost(k.price))}${to ? buy("u" + i, cost(liftPrice(i)), `Verbessern auf ${de(rawPower(to))}`) : ""}</div></li>`;
 	};
 	// first what makes Lars stronger, the next step in front, then old pieces one has skipped
 	const fresh = all.filter((i) => !save.own.includes(i)).sort((a, b) => (b > best) - (a > best) || a - b);
 	$("weapons").innerHTML = fresh.map(ware).join(""); $("weapons").hidden = $("newHead").hidden = !fresh.length;
-	$("owned").innerHTML = save.own.slice().sort((a, b) => b - a).map(ware).join("");
-	for (const c of document.querySelectorAll("[data-w]")) { const x = c.getContext("2d"), i = +c.dataset.w, bow = i === 7 || i === 15, z = { 17: 1.42, 18: 1.62 }[i] || 1.95; x.translate(bow ? 88 : 62, bow ? 88 : 138); x.rotate(0.32); x.scale(z, z); drawWeapon(x, i); }
+	$("owned").innerHTML = strongest().map(ware).join("");
+	$("forge").textContent = forged || "Du magst eine alte Waffe lieber? Verbessere sie! Dann ist sie so stark wie deine beste, und danach geht es Stufe für Stufe weiter."; forged = "";
+	for (const c of document.querySelectorAll("[data-w]")) { const x = c.getContext("2d"), i = +c.dataset.w, bow = i === 7 || i === 15, z = { 17: 1.42, 18: 1.62 }[i] || 1.95; if (save.lift[i]) halo(x, "gold", 76, 84, 70, "255,205,70"); x.translate(bow ? 88 : 62, bow ? 88 : 138); x.rotate(0.32); x.scale(z, z); drawWeapon(x, i); }
 	const pp = cost(potionPrice(save.top)), done = '<button disabled class="worn">Gekauft</button>', hearts = save.won ? HEART_PRICE.length : HEARTS_1, armor = save.won ? ARMOR_PRICE.length : ARMOR_1;
 	$("extras").innerHTML = [
 		["Blautrank", `Heilt drei Herzen im Kampf. Du hast ${save.pot} von ${maxPot(save)}.`, save.pot < maxPot(save) ? buy("pot", pp) : '<button disabled class="worn">Tasche voll</button>'],
@@ -1070,6 +1097,7 @@ function use(id) { const i = +id.slice(1); if (id[0] === "c") save.wear = i; els
 function purchase(id) {
 	const pay = (q) => { const p = cost(q); if (save.coins < p) return false; save.coins -= p; return true; };
 	if (id[0] === "w") { const i = +id.slice(1); if (!save.own.includes(i) && pay(WEAPONS[i].price)) { save.own.push(i); save.own.sort((a, b) => a - b); save.eq = i; } }
+	else if (id[0] === "u") { const i = +id.slice(1), to = save.own.includes(i) ? liftTo(i) : 0; if (to && pay(liftPrice(i))) { save.lift[i] = to; save.eq = i; forged = FORGED[(i + to) % FORGED.length].replace("{a}", WEAPONS[i].name); sfx.hit(); } }
 	else if (id[0] === "c") { const i = +id.slice(1); if (!save.clothes.includes(i) && pay(CLOTHES[i].price)) { save.clothes.push(i); save.wear = i; } }
 	else if (id !== "magnet" && id[0] === "m") { const i = +id.slice(1); if (!save.mounts.includes(i) && pay(MOUNTS[i].price)) { save.mounts.push(i); save.mount = i; } }
 	else if (id === "pot") { if (save.pot < maxPot(save) && pay(potionPrice(save.top))) save.pot++; }
@@ -1077,6 +1105,7 @@ function purchase(id) {
 	else if (id === "armor") { if (save.armor < (save.won ? ARMOR_PRICE.length : ARMOR_1) && pay(ARMOR_PRICE[save.armor])) save.armor++; }
 	else if (!save.magnet && pay(MAGNET_PRICE)) save.magnet = true;
 	wake(); sfx.flag(); store(); show("shop");
+	if (id[0] === "u") $("forge").scrollIntoView({ block: "start" }); // the improved weapon is now the first one below
 }
 
 // Every freed Blue Bly has a name and something to say.
@@ -1123,7 +1152,7 @@ function savePlace() {
 function buildSaves() {
 	$("saveNow").textContent = facts(save); savePlace();
 	$("codeOut").innerHTML = toCode().split("-").map((t) => `<span>${t}</span>`).join("");
-	$("codeOut").setAttribute("aria-label", toCode());
+	$("codeOut").setAttribute("aria-label", toCode()); $("codeOut").classList.toggle("much", toCode().length > 50);
 	$("codeMsg").textContent = $("loadMsg").textContent = "";
 	$("loadAsk").hidden = $("wipeAsk").hidden = true;
 	const old = readLocal(OLD_KEY);

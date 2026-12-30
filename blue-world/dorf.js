@@ -20,6 +20,12 @@ const HOUSES = [
 const SITE = 11, SITE0 = 15; // columns between two sites, and the first of them
 const perk = (id) => !(G && G.job && G.job.fair) && save.built.includes(id);
 const freed = (s = save) => Object.keys(s.stars).length * 2; // everybody brings a friend along
+// Where the sign of a house is, in the picture
+function signBox() {
+	const d = $("deal"); if (d.hidden) return null;
+	const q = d.getBoundingClientRect(), s = cv.getBoundingClientRect(), z = s.height / VH;
+	return { x0: G.cam + (q.left - s.left) / z, x1: G.cam + (q.right - s.left) / z, y0: G.camY + (q.top - s.top) / z, y1: G.camY + (q.bottom - s.top) / z };
+}
 const cost = (p) => (save.built.includes("schmiede") ? Math.round(p * 0.9) : p);
 const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 
@@ -93,7 +99,7 @@ function dealNow() {
 	if (!h) return NO_DEAL;
 	if (!save.built.includes(id)) {
 		const few = freed() < h.need;
-		return { h: h.name, t: h.text, b: few ? `Erst wenn ${h.need} Blue Blys hier wohnen` : `Bauen für ${de(h.price)} Münzen`, ok: !few && save.coins >= h.price };
+		return { h: h.name, t: h.text, b: few ? `Erst wenn ${h.need} Blue Blys hier wohnen` : `Bauen für ${de(h.price)} Münzen`, fee: few ? 0 : h.price, ok: !few && save.coins >= h.price };
 	}
 	if (id === "brunnen") return save.well === today() ? { h: h.name, t: "Heute hast du schon geworfen. Morgen wieder!", b: "", ok: false } : { h: h.name, t: h.text, b: "Münze werfen", ok: save.coins > 0 };
 	if (id === "feld") return { h: h.name, t: save.crop ? "Die Möhren sind reif." : "Hier wächst gerade nichts. Schaff erst ein Level.", b: save.crop ? `Ernten: ${de(save.crop)} Münzen` : "", ok: true };
@@ -118,7 +124,8 @@ function dealSign() {
 	const d = G.job && G.job.calm && screen === "play" ? dealNow() : NO_DEAL, key = d.h + d.t + d.b + d.ok;
 	if (key === dealKey) return;
 	dealKey = key; $("deal").hidden = !d.h; $("deal").classList.toggle("up", G.near === "teich"); // the float must stay in sight
-	$("dealH").textContent = d.h; $("dealT").textContent = d.t; $("dealB").hidden = !d.b; $("dealB").textContent = d.b; $("dealB").disabled = !d.ok;
+	$("dealH").textContent = d.h; $("dealT").textContent = d.t; $("dealB").hidden = !d.b; $("dealB").disabled = !d.ok; $("dealB").setAttribute("aria-label", d.b);
+	if (d.fee) $("dealB").innerHTML = `Bauen <span class="fee"><span class="coin"></span>${de(d.fee)}</span>`; else $("dealB").textContent = d.b; // short, so that the sign stays small
 }
 
 // Pictures --------------------------------------------------------------------------------

@@ -181,7 +181,7 @@ const raidOpen = (k) => save.top >= RAID_FROM && (k === 0 || !!save.raid[k]);
 function raidJob(k) {
 	const [n, name] = RAIDS[k], S = { loot: 0, all: 0, caught: 0, still: 0, things: [], watch: [] };
 	return {
-		fair: true, hero: true, kit: { own: [0], eq: 0, hearts: 0, armor: 0, magnet: false, pot: 0, wear: 0, mount: 0, hat: 0 }, label: `Raubzug ${k + 1}`, title: name, n, S,
+		fair: true, hero: true, kit: { own: [0], eq: 0, hearts: 0, armor: 0, magnet: false, pot: 0, wear: 0, mount: 0, hat: 0, lift: {} }, label: `Raubzug ${k + 1}`, title: name, n, S,
 		make() {
 			const L = makeLevel(n), g = L.g, r = rng(n * 31 + 7), end = Math.floor(L.arena.x0 / T) - 1, loot = [];
 			L.dark = false; L.boss = false; for (const q of ["enemies", "crates", "rain", "halls", "axes", "stamps", "drips", "bars", "darts", "rolls", "doors", "items", "chests", "fences"]) L[q] = [];

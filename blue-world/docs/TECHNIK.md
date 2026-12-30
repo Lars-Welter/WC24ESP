@@ -82,7 +82,9 @@ getrennt.
 **Ein Gegner:** Werte in `KIND2` (Leben, Breite, Höhe, Münzen), Verhalten in `FOE_STEP`, Zeichnung in
 `FOES2`. Danach den Namen bei einer Welt unter `foes` eintragen.
 
-Die Waffen in `WEAPONS` werden mit der Position stärker. Laden und Wechselknopf verlassen sich darauf.
+Die Waffen in `WEAPONS` werden mit der Position stärker. Laden, Wechselknopf und Verbesserungen verlassen sich darauf.
+`save.lift` merkt sich zu jeder verbesserten Waffe, so stark wie welche Waffe der Liste sie jetzt ist. `arm()` liefert
+die Waffe mit dem passenden Schaden.
 
 **Ein Spruch:** Kurze Rufe stehen in `CALLS`, Leveltitel in `MOTTOS_1` und `MOTTOS`, die Sätze nach dem
 Sieg in `FREED`. `vary` mischt eine Liste wie einen Kartenstapel: Nichts kommt doppelt, bevor alles
@@ -138,6 +140,7 @@ Er liegt im `localStorage` unter `blue-world-save`. Beim Laden prüft `cleanSave
 
 Der Code enthält Level, Münzen, Ausrüstung, Schwierigkeit, Hasendorf und die Zahl der Sterne. Er hat
 16 Zeichen in Teil 1, 24 in Teil 2 und 28, sobald Teil 3, Häuser oder eine andere Schwierigkeit dazukommen, und 36 ab Teil 4 oder mit Hüten.
+Verbesserte Waffen hängen dahinter, je zwei in vier weiteren Zeichen, und zählen in der Prüfsumme mit.
 Ältere Codes gelten weiter. Codes seit der Kürzung haben eine andere Prüfzahl (`SHORT`), daran erkennt das Spiel,
 ob die Sterne für zehn oder für fünf Level je Welt gezählt sind.
 Eine Prüfsumme erkennt Tippfehler. Buchstaben, die wie Ziffern aussehen, kommen

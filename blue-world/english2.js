@@ -666,4 +666,15 @@ const ENGLISH_2 = {
 	"Rennen, Zusatzlevel {n}": "Race, extra level {n}",
 	"{a} fordert dich heraus: Zusatzlevel {n} in {b}. Bist du schneller?": "{a} challenges you: extra level {n} in {b}. Are you faster?",
 	"Blue World: Ich habe Zusatzlevel {n} in {a} geschafft. Schlag meinen Geist! {b}": "Blue World: I finished extra level {n} in {a}. Beat my ghost! {b}",
+	// The forge
+	"Verbessern auf {n}": "Improve to {n}",
+	"Verbessert": "Improved",
+	"Du magst eine alte Waffe lieber? Verbessere sie! Dann ist sie so stark wie deine beste, und danach geht es Stufe für Stufe weiter.": "Do you like an old weapon better? Improve it! Then it is as strong as your best one, and after that it goes up step by step.",
+	"Kling, klang! {a} glänzt wie neu. Nur der Griff riecht noch nach Möhre.": "Cling, clang! {a} shines like new. Only the handle still smells of carrot.",
+	"{a}: geschärft, poliert und einmal fest gedrückt.": "{a}: sharpened, polished and given one big hug.",
+	"{a} war im Trainingslager. Die Monster tun uns jetzt schon leid.": "{a} has been to training camp. We already feel sorry for the monsters.",
+	"{a} ist jetzt so stark, dass wir zum Einpacken drei Hasen brauchten.": "{a} is so strong now that it took three rabbits to wrap it up.",
+	"{a} sagt danke. Waffen können nicht reden? Diese schon, seit eben.": "{a} says thank you. Weapons can't talk? This one can, as of now.",
+	"Bauen": "Build",
+	"{a} kaufen": "Buy {a}",
 };

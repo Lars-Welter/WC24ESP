@@ -154,7 +154,7 @@ Prices and special features are in the [player's guide](docs/GUIDE.en.md#weapons
 - 18 kinds of animals, 8 fairies and 17 odd characters with more than 200 sayings
 - 160 level titles, and every rescued Blue Bly has a name and an opinion
 - 34 different enemies, from the little ember to the squid
-- 26 weapons, 12 sets of clothes, 7 mounts, armour, hearts and potions
+- 26 weapons, all of which can be improved, 12 sets of clothes, 7 mounts, armour, hearts and potions
 - 14 power-ups in bubbles and chests
 - Caves, temples and castles with axes, stampers and boulders, and in space lasers, conveyor belts,
   updraughts, teleporters and low gravity

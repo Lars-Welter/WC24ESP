@@ -155,7 +155,7 @@ Preise und Besonderheiten stehen in der [Spielanleitung](docs/ANLEITUNG.md#waffe
 - 18 Tierarten, 8 Feen und 17 schräge Figuren mit über 200 Sprüchen
 - 160 Leveltitel, und jeder befreite Blue Bly hat einen Namen und seine eigene Meinung
 - 34 verschiedene Gegner, vom kleinen Feuerling bis zum Tintenfisch
-- 26 Waffen, 12 Kleidungen, 7 Reittiere, Rüstungen, Herzen und Tränke
+- 26 Waffen, jede lässt sich verbessern, 12 Kleidungen, 7 Reittiere, Rüstungen, Herzen und Tränke
 - 14 Power-ups in Blasen und Truhen
 - Höhlen, Tempel und Burgen mit Äxten, Stampfern und Rollsteinen, im All auch Laser, Laufbänder,
   Aufwinde, Teleporter und wenig Schwerkraft

@@ -355,6 +355,20 @@ Wechseln geht im Level durch deine fünf stärksten.
 
 Die Waffen ab Drachenzahn gibt es in Teil 2, die ab Kometenpeitsche in Teil 3 und die ab Schwertfisch in Teil 4.
 
+#### Waffen verbessern
+
+Du magst eine alte Waffe lieber? Unter „Deine Waffen“ hat jede einen gelben Knopf „Verbessern“. Reichweite,
+Tempo und Art bleiben, nur der Schaden wächst:
+
+- **Aufholen:** Ist die Waffe schwächer als deine beste, wird sie mit einem Schritt genauso stark. Das kostet
+  viel weniger als eine neue Waffe.
+- **Weitergehen:** Gehört sie schon zu den stärksten, steigt sie um eine Stufe. Das kostet so viel wie die
+  neue Waffe dieser Stärke. Du kannst also mit dem Holzschwert bis ans Ende kommen.
+
+Verbesserte Waffen leuchten golden, auch ihre Geschosse. Mehr als die Waffen, die es im jeweiligen Teil zu
+kaufen gibt, geht nicht. Beim Level des Tages, bei der Bossparade und bei Rudis Raubzügen zählen Verbesserungen
+nicht, dort haben alle die gleiche Ausrüstung.
+
 ### Kleidung
 
 | Kleidung | Preis | Vorteil |
@@ -534,7 +548,7 @@ Der Spielstand bleibt auf dem Gerät. Unter „Spielstand“ steht er auch als C
 kopiere ihn, und gib ihn auf einem anderen Gerät ein. Vor dem Laden siehst du beide Stände im
 Vergleich, und der ersetzte Stand lässt sich zurückholen.
 
-Im Code stecken Level, Sterne, Münzen, Ausrüstung, Schwierigkeit, das Hasendorf und die Hüte. Das
+Im Code stecken Level, Sterne, Münzen, Ausrüstung mit verbesserten Waffen, Schwierigkeit, das Hasendorf und die Hüte. Das
 Album, die Fundkiste, Spiegelsterne, Bestzeiten, gefundene Geheimgänge, Mutproben und eigene Level bleiben auf dem
 Gerät. Codes aus älteren Fassungen gelten weiter.
 
