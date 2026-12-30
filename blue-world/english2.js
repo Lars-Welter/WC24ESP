@@ -679,4 +679,6 @@ const ENGLISH_2 = {
 	"{a} kaufen": "Buy {a}",
 	"Alle Spiele": "All games",
 	"Zurück zur Auswahl auf lerex.org": "Back to the selection on lerex.org",
+	"Stärker geht es nicht.": "It does not get any stronger.",
+	"Verbessern geht, sobald {a} besiegt ist.": "Can be improved once {a} is defeated.",
 };

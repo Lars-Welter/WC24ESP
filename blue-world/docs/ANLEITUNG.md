@@ -366,7 +366,7 @@ Tempo und Art bleiben, nur der Schaden wächst:
   neue Waffe dieser Stärke. Du kannst also mit dem Holzschwert bis ans Ende kommen.
 
 Verbesserte Waffen leuchten golden, auch ihre Geschosse. Mehr als die Waffen, die es im jeweiligen Teil zu
-kaufen gibt, geht nicht. Beim Level des Tages, bei der Bossparade und bei Rudis Raubzügen zählen Verbesserungen
+kaufen gibt, geht nicht. Im Laden steht dann, wer erst besiegt werden muss. Beim Level des Tages, bei der Bossparade und bei Rudis Raubzügen zählen Verbesserungen
 nicht, dort haben alle die gleiche Ausrüstung.
 
 ### Kleidung

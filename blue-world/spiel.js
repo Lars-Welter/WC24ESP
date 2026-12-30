@@ -1071,6 +1071,8 @@ let forged = "";
 // What to buy next: the first weapon that is better than all Lars has.
 // Things of part 2 and 3 come to the shop when that part has begun.
 const forSale = (i, two, three, four) => i < two || (save.won && i < three) || (save.won2 && i < four) || save.won3;
+// Why the strongest weapon has no button: the next step only comes with the next part of the story.
+const liftNote = (i) => { const t = tier(i) + 1; return t >= WEAPONS.length ? "Stärker geht es nicht." : `Verbessern geht, sobald ${t < 19 ? "Flamm Grudo" : t < 23 ? "Zornak" : "Rudi 3000"} besiegt ist.`; };
 function nextBuy() {
 	const best = topTier(), l = WEAPONS.map((_, i) => i).filter((i) => !save.own.includes(i) && forSale(i, 10, 19, 23));
 	const up = l.filter((i) => i > best); return up.length ? up[0] : l.length ? l[0] : -1;
@@ -1080,7 +1082,7 @@ function buildShop() {
 	const next = nextBuy(), now = power(save.eq), all = WEAPONS.map((_, i) => i).filter((i) => forSale(i, 10, 19, 23)), top = rawPower(all.length - 1), best = topTier();
 	const ware = (i) => {
 		const k = WEAPONS[i], own = save.own.includes(i), eq = save.eq === i, much = power(i), more = much - now, to = own ? liftTo(i) : 0;
-		return `<li class="${eq ? "eq" : ""}${i === next ? " next" : ""}${save.lift[i] ? " gold" : ""}"><canvas width="150" height="170" data-w="${i}" aria-hidden="true"></canvas><h3>${k.name}</h3><p>${k.text}</p><p class="pow"><em>${!k.shot ? "Nahkampf" : k.reach ? "Nah und fern" : "Fernkampf"}</em>${save.lift[i] ? '<em class="up">Verbessert</em>' : ""}Stärke ${de(much)}${eq || !more ? "" : ` <b class="${more > 0 ? "up" : ""}">${more > 0 ? "+" : "\u2212"}${de(Math.abs(more))}</b>`}<span><i style="width:${Math.max(4, (100 * Math.log(much / 2.4)) / Math.log(top / 2.4))}%"></i></span></p><div class="acts">${eq ? '<button disabled class="worn">In der Hand</button>' : own ? `<button data-eq="${i}" class="alt">Nehmen</button>` : buy("w" + i, cost(k.price))}${to ? buy("u" + i, cost(liftPrice(i)), `Verbessern auf ${de(rawPower(to))}`) : ""}</div></li>`;
+		return `<li class="${eq ? "eq" : ""}${i === next ? " next" : ""}${save.lift[i] ? " gold" : ""}"><canvas width="150" height="170" data-w="${i}" aria-hidden="true"></canvas><h3>${k.name}</h3><p>${k.text}</p><p class="pow"><em>${!k.shot ? "Nahkampf" : k.reach ? "Nah und fern" : "Fernkampf"}</em>${save.lift[i] ? '<em class="up">Verbessert</em>' : ""}Stärke ${de(much)}${eq || !more ? "" : ` <b class="${more > 0 ? "up" : ""}">${more > 0 ? "+" : "\u2212"}${de(Math.abs(more))}</b>`}<span><i style="width:${Math.max(4, (100 * Math.log(much / 2.4)) / Math.log(top / 2.4))}%"></i></span></p><div class="acts">${eq ? '<button disabled class="worn">In der Hand</button>' : own ? `<button data-eq="${i}" class="alt">Nehmen</button>` : buy("w" + i, cost(k.price))}${to ? buy("u" + i, cost(liftPrice(i)), `Verbessern auf ${de(rawPower(to))}`) : own ? `<p class="later">${liftNote(i)}</p>` : ""}</div></li>`;
 	};
 	// first what makes Lars stronger, the next step in front, then old pieces one has skipped
 	const fresh = all.filter((i) => !save.own.includes(i)).sort((a, b) => (b > best) - (a > best) || a - b);

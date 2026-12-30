@@ -366,7 +366,7 @@ kind stay the same, only the damage grows:
   weapon of that strength. So you can get to the very end with the Wooden Sword.
 
 Improved weapons glow golden, and so do their shots. They cannot get stronger than the weapons on sale in the
-current part. In the level of the day, the boss parade and Rudi's raids improvements do not count, because there
+current part. The shop then says who has to be defeated first. In the level of the day, the boss parade and Rudi's raids improvements do not count, because there
 everybody has the same equipment.
 
 ### Clothes
