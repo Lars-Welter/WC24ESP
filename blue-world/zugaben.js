@@ -362,11 +362,16 @@ function stepMore(dt) {
 	if (q && !q.got) { q.t += dt; if (!R && Math.abs(p.x - q.x) < 32 && Math.abs(p.y - 24 - q.y) < 40) { q.got = true; const first = !save.cards[q.i + 1]; if (!G.job) save.cards[q.i + 1] = 1; sfx.chest(); puff(q.x, q.y, "#ffe45c", 22, 170); banner(`Rudis Postkarte ${q.i + 1} von 30`); if (first) spill(q.x, q.y, 6); G.found = q.i; if (cardSum() > 29 && winHat(14)) G.gift = 14; } }
 	if (F.treats && !R) F.treats = F.treats.filter((a) => { if (Math.abs(p.x - a.x) > 26 || Math.abs(p.y - a.y) > 40) return true; spill(a.x, a.y, 3); sfx.chest(); puff(a.x, a.y - 12, EGG[a.i][0], 14); say(a.x, a.y - 44, SEASONS[season][0] + "!", "#fff"); return false; });
 	const d = F.gate;
-	if (d && !R && !G.warp) { if (p.ground && Math.abs(p.x - d.x) < 20 && Math.abs(p.y - d.y) < 4 && (Math.abs(p.vx) < 30 || inp.down)) { if ((d.stay = (d.stay || 0) + dt) > 0.3) { d.stay = 0; goTo(d.room.start, d.room.y, d.room, false); } } else d.stay = 0; }
+	// Lars comes out right in front of the door: it takes him again only after he has walked away
+	if (d && R === d.room) { d.shut = true; d.stay = 0; }
+	if (d && d.shut && !R && !G.warp && Math.abs(p.x - d.x) > 70) d.shut = false;
+	if (d && !R && !G.warp && !d.shut && !gearsEmpty()) { if (p.ground && Math.abs(p.x - d.x) < 20 && Math.abs(p.y - d.y) < 4 && (Math.abs(p.vx) < 30 || inp.down)) { if ((d.stay = (d.stay || 0) + dt) > 0.3) { d.stay = 0; goTo(d.room.start, d.room.y, d.room, false); } } else d.stay = 0; }
 }
+// Solved and the chest is open: nothing left to do in there.
+const gearsEmpty = () => { const F = G.L.life, R = F.gate && F.gate.room; return !!(R && F.solved && !G.L.chests.some((q) => !q.open && q.x > R.x0 && q.x < R.x1)); };
 function drawMore(c, t, seen) {
 	const F = G.L.life; if (!F) return;
-	if (F.gate && seen(F.gate.x)) drawGearDoor(c, F.gate, t);
+	if (F.gate && seen(F.gate.x)) drawGearDoor(c, F.gate, gearsEmpty() ? 0 : t);
 	for (const a of F.treats || []) if (seen(a.x)) at(c, a.x, a.y + 1, () => drawTreat(c, season, a.i, t));
 	const q = F.card;
 	if (q && !q.got && seen(q.x)) { const near = clamp(1.5 - Math.hypot(q.x - G.p.x, q.y - G.p.y) / 200, 0, 1), old = save.cards[q.i + 1] ? 0.55 : 1; c.save(); c.globalAlpha = (0.35 + 0.5 * Math.abs(Math.sin(t * 2.2))) * old; star4(c, q.x + Math.sin(t) * 5, q.y - 4, 7); star4(c, q.x - 9, q.y + 8, 4); c.globalAlpha = near * old; at(c, q.x, q.y + Math.sin(t * 2.4) * 4, () => { c.rotate(Math.sin(t * 1.7) * 0.14); postcard(c, t, q.i); }); c.restore(); }

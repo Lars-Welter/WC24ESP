@@ -13,16 +13,18 @@ const SWIM = { fall: 118, down: 260, rise: -185, kick: -225, grav: 430, top: 78 
 const swimK = () => (G.ride === 7 ? 1.28 : G.ride ? 1.06 : 1) * (wears(12) ? 1.22 : 1) * (G.pow.wings > 0 ? 1.25 : 1);
 const flowAt = (x, y) => { for (const f of G.L.flows) if (x > f.x0 && x < f.x1 && y > f.y0 && y < f.y1) return f; return null; };
 
+// The water is calm right in front of a door, or nobody could ever stand there long enough.
+const calmAt = (p) => { const F = G.L.life, by = (d) => d && Math.abs(d.x - p.x) < 44 && p.y > d.y - 40 && p.y < d.y + 8; return !!F && (by(F.gate) || F.doors.some((d) => d.st === 1 && by(d))); };
 // Lars pushes himself through the water: hold jump to rise, let go to sink, down to dive.
 function swim(p, dt, want) {
-	const k = swimK(), f = p.y > SWIM.top ? flowAt(p.x, p.y - 18) : null, slow = p.ground ? 1400 : 760;
+	const k = swimK(), calm = calmAt(p), f = p.y > SWIM.top && !calm ? flowAt(p.x, p.y - 18) : null, slow = p.ground ? 1400 : 760;
 	const goal = want * RUN * 0.88 * k * (wears(1) ? 1.12 : 1) + (f ? f.fx : 0);
 	p.vx += clamp(goal - p.vx, -slow * dt, slow * dt);
 	if (inp.jumpBuf > 0) { p.vy = Math.min(p.vy, SWIM.kick * k); inp.jumpBuf = 0; p.ground = false; p.on = null; sfx.swim(); for (let i = 0; i < 3; i++) bubbles(p.x - p.dir * 8, p.y - 6, 1); }
 	p.cut = false; p.air = 1;
 	const aim = (inp.jump ? SWIM.rise * k : inp.down ? SWIM.down * k : SWIM.fall) + (f ? f.fy : 0), pull = (inp.jump ? 900 : SWIM.grav) * (f && f.fy ? 1.5 : 1);
 	p.vy += clamp(aim - p.vy, -pull * dt, pull * dt);
-	for (const w of G.L.whirls) { const dx = w.x - p.x, dy = w.y - (p.y - 18), d = Math.hypot(dx, dy); if (d < w.r && d > 4) { const v = (105 + 90 * (1 - d / w.r)) * dt; p.x += (dx / d) * v * 0.9; if (!p.ground || dy < 0) p.y += (dy / d) * v; } }
+	if (!calm) for (const w of G.L.whirls) { const dx = w.x - p.x, dy = w.y - (p.y - 18), d = Math.hypot(dx, dy); if (d < w.r && d > 4) { const v = (105 + 90 * (1 - d / w.r)) * dt; p.x += (dx / d) * v * 0.9; if (!p.ground || dy < 0) p.y += (dy / d) * v; } }
 }
 function bubbles(x, y, n = 1) { for (let i = 0; i < n && G.parts.length < 200; i++) G.parts.push({ x: x + (Math.random() - 0.5) * 12, y: y - Math.random() * 8, vx: (Math.random() - 0.5) * 24, vy: -40 - Math.random() * 40, t: 0.7 + Math.random() * 0.7, r: 1.6 + Math.random() * 3, col: "#e4fbff", bub: true }); }
 

@@ -700,6 +700,7 @@ function resize() {
 	cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
 	VW = clamp(416 * (r.width / r.height), 400, r.height < 300 ? 1040 : 860); VH = VW * (r.height / r.width);
 	scale = cv.width / VW;
+	if (G) G.fresh = undefined; // another shape of picture: the camera jumps to its place
 }
 new ResizeObserver(() => { resize(); if (screen !== "play" || paused) paint(); }).observe(cv);
 
@@ -776,7 +777,7 @@ function heart(c, x, y, s) {
 // The picture keeps its height during a plain jump. It moves when Lars stands
 // higher or lower than before, when he falls, or when a spring lifts him far up.
 function cameraHeight() {
-	if (VH >= LH) return LH - VH + Math.min(130, (VH - LH) * 0.6);
+	if (VH >= LH) return (G.camY = LH - VH + Math.min(130, (VH - LH) * 0.6)); // kept, for a phone that is turned later
 	const p = G.p;
 	if (wet()) G.level = Math.max(p.y + 30, G.boss.awake && G.boss.hp > 0 ? G.L.arena.y - 90 : 0); else if (G.level === undefined || p.ground || p.y > G.level) G.level = p.y;
 	else if (p.y < G.level - 118) G.level = p.y + 118;
