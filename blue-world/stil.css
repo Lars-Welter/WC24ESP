@@ -57,7 +57,7 @@ claude-share { position: absolute; top: 12px; right: 76px; }
 	#hud #pause { grid-template-columns: 1fr 1fr; width: min(440px, calc(100% - 32px)); } #pause h2, #resume { grid-column: 1/-1; }
 	nav { gap: 10px; } nav div { flex-wrap: nowrap; gap: 8px; } nav div button { padding-inline: 12px; font-size: 16px; white-space: nowrap; }
 }
-@media (orientation: portrait) and (max-width: 600px) { #title h1 { font-size: 10.8vw; } } @media (orientation: portrait) and (max-width: 350px) { #title h1 { font-size: 9.6vw; } } /* clear of the language button */
+@media (orientation: portrait) and (max-width: 600px) { #title h1 { font-size: 10.2vw; } } @media (orientation: portrait) and (max-width: 350px) { #title h1 { font-size: 9.2vw; } } /* clear of the language button */
 @media (max-height: 460px) and (orientation: landscape) { #result .card { width: min(620px, 94%); grid-template-columns: 1fr 1fr; } #resTitle { align-self: center; } }
 
 /* Playing */
