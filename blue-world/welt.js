@@ -303,3 +303,6 @@ function makeLevel(n, opt = {}) {
 	L.decor = L.decor.filter((d) => g[Math.floor(d.x / T)] * T === d.y);
 	return L;
 }
+
+// On lerex.org the game lives in spiele/blue-world/. The selection there shows how far one has got.
+const IN_HUB = /\/spiele\/[^/]+\/(index\.html)?$/.test(location.pathname);

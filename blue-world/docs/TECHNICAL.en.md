@@ -120,7 +120,11 @@ level to level.
 
 ## Putting it online
 
-Upload all files into a folder on your web space, `docs` and the two `README` files are not needed there. The
+On lerex.org the selection from `startseite/` comes first, the game lies behind it in `spiele/blue-world/`.
+`startseite/packen.sh` puts both together. `startseite/README.md` says how to add another game.
+
+The game also runs on its own: upload all files into a folder on your web space, `docs`, `startseite` and the two
+`README` files are not needed there. The
 file `.htaccess` is only for Apache. It leads `www` and the former address `/blue-world/` to the main address,
 because the browser keeps the save per address.
 

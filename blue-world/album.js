@@ -6,9 +6,12 @@
 const MODES = [
 	{ name: "Gemütlich", text: "Treffer tun nur halb so weh, und Lars schlägt kräftiger zu. Gut zum Kennenlernen.", hit: 1.5, dmg: 0.5, back: 0, rest: 1.3, coins: 1 },
 	{ name: "Normal", text: "So ist das Spiel gedacht. Es fängt leicht an und wird schwer.", hit: 1, dmg: 1, back: 0.33, rest: 1, coins: 1 },
-	{ name: "Heldenhaft", text: "Die Monster halten mehr aus und hauen fester zu. Dafür gibt es mehr Münzen und eine Krone auf der Karte.", hit: 0.75, dmg: 1.5, back: 0.6, rest: 0.82, coins: 1.5 },
+	{ name: "Heldenhaft", text: "Mehr Monster, schneller und zäher. Rüstung hilft nur wenig, und Bosse erholen sich. Dafür gibt es mehr Münzen und eine Krone auf der Karte.", hit: 0.55, big: 0.75, dmg: 1.5, back: 0.5, late: 0.1, rest: 0.6, coins: 1.5, pace: 1.22, bite: 5, more: 3 },
 ];
 // Levels that people compare are the same for everybody.
+// pace: how fast monsters and their shots are. bite: a hit takes at least this part of all hearts.
+// more: every so many monsters one brings a friend. late: what a boss gets back after the third defeat.
+// big: hit, but for guardians, so that a fight is fast and not just long.
 const mode = () => MODES[G && G.job && G.job.fair ? 1 : save.mode];
 function setMode(i) { save.mode = i; if (G) G.low = Math.min(G.low === undefined ? i : G.low, i); store(); }
 

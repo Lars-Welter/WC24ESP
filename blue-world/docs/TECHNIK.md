@@ -125,8 +125,11 @@ Level zu Level abwechseln.
 
 ## Online stellen
 
-Alle Dateien in einen Ordner auf dem Webspace laden, `docs` und die beiden `README` werden dort
-nicht gebraucht. Die Datei `.htaccess` gilt nur für Apache. Sie leitet `www` und die frühere Adresse
+Auf lerex.org steht vorn die Spielauswahl aus `startseite/`, das Spiel liegt dahinter in `spiele/blue-world/`.
+`startseite/packen.sh` baut beides zusammen. Wie ein weiteres Spiel dazukommt, steht in `startseite/README.md`.
+
+Das Spiel läuft auch allein: alle Dateien in einen Ordner auf dem Webspace laden, `docs`, `startseite` und die
+beiden `README` werden dort nicht gebraucht. Die Datei `.htaccess` gilt nur für Apache. Sie leitet `www` und die frühere Adresse
 `/blue-world/` auf die Hauptadresse, denn der Browser merkt sich den Spielstand je Adresse.
 
 Bei jeder neuen Fassung in `index.html` die Zahl hinter `?v=` erhöhen. Sonst mischt ein Browser alte

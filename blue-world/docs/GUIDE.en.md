@@ -21,7 +21,7 @@ The flags are checkpoints. After losing you go on from there, and Lars gets one 
 | --- | --- |
 | Cosy | hits hurt only half as much, and Lars strikes harder |
 | Normal | the way the game was meant to be |
-| Heroic | monsters can take more and hit harder, in return there are more coins and a crown on the map |
+| Heroic | more monsters, faster and tougher. A hit costs at least a fifth of all hearts, even with the best armour. Bosses take shorter breaks and recover a little after each of your first seven defeats. In return there are more coins and a crown on the map |
 
 You can change it at any time under “More” or in the pause menu.
 

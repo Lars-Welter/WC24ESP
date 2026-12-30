@@ -304,7 +304,7 @@ const ENGLISH_2 = {
 	"Hebelkammer gelöst": "Lever room solved",
 	"{a}, {n} vom Hasenkind": "{a}, {n} from the bunny child",
 	"Zur Weltkarte": "To the world map",
-	"Dieser Code stimmt nicht. Er hat 16, 24, 28 oder 36 Zeichen. Vergleiche ihn bitte noch einmal.": "This code is not right. It has 16, 24, 28 or 36 characters. Please compare it again.",
+	"Dieser Code stimmt nicht. Er besteht aus mindestens vier Vierergruppen. Vergleiche ihn bitte noch einmal.": "This code is not right. It has at least four groups of four characters. Please compare it again.",
 
 	// Postcards
 	"Rudis Postkarten": "Rudi's postcards",
@@ -677,4 +677,6 @@ const ENGLISH_2 = {
 	"{a} sagt danke. Waffen können nicht reden? Diese schon, seit eben.": "{a} says thank you. Weapons can't talk? This one can, as of now.",
 	"Bauen": "Build",
 	"{a} kaufen": "Buy {a}",
+	"Alle Spiele": "All games",
+	"Zurück zur Auswahl auf lerex.org": "Back to the selection on lerex.org",
 };

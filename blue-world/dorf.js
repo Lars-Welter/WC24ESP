@@ -239,6 +239,8 @@ function drawVillage(c, t, seen) {
 
 // More: everything beside the next level ------------------------------------------------------
 
+// On lerex.org the game lives in spiele/blue-world/, next to others. As an app on the home screen it stands alone.
+const isApp = () => navigator.standalone === true || matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen) and (pointer: coarse)").matches;
 function buildMore() {
 	const d = save.day.d === today();
 	const items = [
@@ -255,6 +257,7 @@ function buildMore() {
 		["saves", "Spielstand", "Code sichern oder laden", (c) => { box(c, -22, -40, 44, 40, 6, "#3f9bff"); line(c, INK, 2.2); box(c, -12, -40, 24, 14, 2, "#dfe8ff"); line(c, INK, 1.6); box(c, -15, -19, 30, 19, 2, "#fff"); line(c, INK, 1.6); }],
 		["help", "Hilfe und Ton", save.sound ? "Tasten, Ton ist an" : "Tasten, Ton ist aus", (c) => { oval(c, 0, -21, 21, 21, "#ffc933"); line(c, INK, 2.2); c.fillStyle = INK; c.font = "30px 'Titan One', sans-serif"; c.textAlign = "center"; c.fillText("?", 0, -11); }],
 	];
+	if (IN_HUB && (!isApp() || readLocal("lerex:start"))) items.push(["hub", "Alle Spiele", "Zurück zur Auswahl auf lerex.org", (c) => { for (const [x, col] of [[-25, "#e8442e"], [2, "#3f9bff"]]) { box(c, x, -34, 23, 34, 3, "#fff"); line(c, INK, 2.2); box(c, x - 1, -40, 25, 11, 3, col); line(c, INK, 2.2); box(c, x + 7, -15, 9, 15, 2, col); line(c, INK, 1.6); } }]);
 	$("moreList").innerHTML = items.map(([id, a, b], i) => `<button data-go="${id}" ${i ? "" : "data-first"}><canvas width="140" height="110" data-more="${i}" aria-hidden="true"></canvas><b>${a}</b><span>${b}</span></button>`).join("");
 	for (const e of document.querySelectorAll("[data-more]")) { const c = e.getContext("2d"); c.translate(70, 100); c.scale(2, 2); items[+e.dataset.more][3](c); }
 }

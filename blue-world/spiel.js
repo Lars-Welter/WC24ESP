@@ -83,6 +83,7 @@ function store() {
 	const other = readLocal(KEY); // a second tab may have got further meanwhile
 	if (!loan && other && better(other, save)) save = other;
 	localOk = writeLocal(KEY, kept());
+	if (IN_HUB) writeLocal("lerex:blue-world", `Level ${levelNo(kept().top)}`);
 	pushCloud();
 }
 // Replaces the save on purpose and keeps the one before, so that this can be undone.
@@ -235,13 +236,22 @@ function newGame(n, job = null, mirror = false) {
 		safe: { x: 3 * T, y: L.g[3] * T }, spawn: { x: 3 * T, y: L.g[3] * T },
 		shots: [], haz: [], loose: [], parts: [], texts: [], boss: null, open: false, won: 0, shake: 0, cam: 0, dead: 0, stop: 0,
 	};
+	const pals = !job && n > 3 ? friends(L, mode().more && (n < 60 ? 2 : mode().more)) : [];
 	L.enemies.forEach((e, i) => initEnemy(e, i));
+	for (const e of pals) e.dir = 1;
 	addQuirk();
 	if (!job && n > 2) G.dare = dareOf(L, n);
 	makeBoss();
 	if (save.duo && !(job && job.fair)) G.q = newLotte();
 	if (L.boss && perk("garten")) G.pow.shield = 1;
 	Object.assign(inp, { jumpBuf: 0 });
+}
+// Heroic: some monsters bring a friend, who sets out the other way. Halls and the start keep their number.
+const STILL = ["turret", "spit", "worm", "mimic", "gargoyle", "rock", "golem", "kugel"];
+function friends(L, each) {
+	if (!each) return [];
+	const own = L.halls.flatMap((h) => h.list || []), list = L.enemies.filter((e) => !e.captain && e.x > 24 * T && !STILL.includes(e.type) && !own.includes(e)).filter((e, i) => i % each === 1).map((e) => ({ ...e }));
+	L.enemies.push(...list); return list;
 }
 function initEnemy(e, i) {
 	const k = { glut: [1, 28, 28, 2], frog: [1.1, 28, 26, 2], fly: [0.8, 26, 24, 2], spit: [1.3, 28, 34, 3], rock: [2.6, 38, 38, 5], ghost: [1.1, 26, 32, 3] }[e.type] || KIND2[e.type];
@@ -268,7 +278,7 @@ const groundRow = (x) => { const g = G.L.g, c = Math.floor(x / T); return c < 0 
 const groundY = (x) => groundRow(x) * T;
 const foeDmg = () => {
 	const w = G.L.w, m = mode(), raw = Math.max(1, (w > 19 ? (w > 34 ? 13 : w > 26 ? 12 : 11) : w > 15 ? 5 + Math.floor((w - 9) / 2) : w > 9 ? 5 + Math.ceil((w - 9) / 2) : 1 + Math.floor((w + 1) / 2.2) + (w > 3 ? 1 : 0)) - save.armor - (wears(7) ? 1 : 0));
-	return m.dmg > 1 ? Math.ceil(raw * m.dmg) : Math.max(1, Math.floor(raw * m.dmg));
+	return m.dmg > 1 ? Math.max(Math.ceil(maxHp() / m.bite), Math.ceil(raw * m.dmg)) : Math.max(1, Math.floor(raw * m.dmg));
 };
 const hitBox = (a, b) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 && a.y > b.y - b.h && a.y - a.h < b.y;
 const body = (e, k = 0.8) => ({ x: e.x, y: e.y, w: e.w * k, h: e.h * k });
@@ -298,7 +308,7 @@ function hurt(from, amount = foeDmg()) {
 	const held = guarded(from);
 	if (held !== null) return held;
 	G.hurts = (G.hurts || 0) + 1; if (G.boss && G.boss.awake && G.boss.hp > 0) G.hurtBoss = true;
-	p.hp -= amount; p.inv = mode().dmg < 1 ? 1.9 : 1.3; G.shake = 0.25; sfx.hurt();
+	p.hp -= amount; p.inv = mode().dmg < 1 ? 1.9 : mode().dmg > 1 ? 1 : 1.3; G.shake = 0.25; sfx.hurt();
 	p.vx = (p.x < from ? -1 : 1) * 210; p.vy = -230; p.ground = false; p.on = null;
 	puff(p.x, p.y - 24, "#fff", 8);
 	if (p.hp <= 0) { p.hp = 0; G.dead = 1.1; G.deaths++; sfx.boom(); puff(p.x, p.y - 20, "#7fd0ff", 24, 200); }
@@ -313,13 +323,13 @@ function respawn() {
 	G.texts.push({ x: G.spawn.x, y: G.spawn.y - 62, s: call("again"), col: "#fff", t: 1.5 });
 	G.L.enemies = G.L.enemies.filter((e) => !e.minion);
 	// The guardian recovers only a little, so every attempt brings you closer. After three defeats not at all.
-	if (G.boss && G.boss.hp > 0) { const hp = G.boss.hp; makeBoss(); G.boss.hp = Math.min(G.boss.max, hp + G.boss.max * (G.deaths > 2 ? 0 : mode().back)); if (G.boss.hp < G.boss.max / 2) G.boss.said = G.boss.bare = true; }
+	if (G.boss && G.boss.hp > 0) { const hp = G.boss.hp; makeBoss(); G.boss.hp = Math.min(G.boss.max, hp + G.boss.max * (G.deaths > 7 ? 0 : G.deaths > 2 ? mode().late || 0 : mode().back)); if (G.boss.hp < G.boss.max / 2) G.boss.said = G.boss.bare = true; }
 }
 
 function strike(e, dmg, x) {
 	const hitX = e.x; if (e === G.twin) { e.flash = 0.12; e = G.boss; } // two bodies, one life
 	if (G.twin && e === G.boss && G.row.t > 0) dmg *= 2;
-	dmg = resist(e, dmg * strength() * mode().hit * luckyHit(), x);
+	dmg = resist(e, dmg * strength() * (e === G.boss && mode().big || mode().hit) * luckyHit(), x);
 	if (dmg <= 0) return;
 	noise(e.x);
 	if (e === G.boss && e.st === "nap") dmg *= 3;
@@ -641,7 +651,7 @@ function step(dt) {
 
 	// monsters
 	for (const e of L.enemies) {
-		stepEnemy(e, dt);
+		stepEnemy(e, dt * (mode().pace || 1));
 		if (e.hp <= 0 || !hitBox(slim, body(e)) || harmless(e)) continue;
 		if (G.pow.giant > 0 || G.pow.star > 0 || ((G.ride === 2 || G.ride === 5) && e.type !== "golem" && e.type !== "rock" && !e.captain)) { if (!(e.ram > G.t)) { e.ram = G.t + 0.3; strike(e, k.dmg * 1.5, e.x); } continue; }
 		if (p.vy > 60 && p.y < e.y - e.h * 0.4 && !spiky(e)) { p.vy = bounceUp(inp.jump); p.cut = false; strike(e, k.dmg * 0.8, p.x); p.inv = Math.max(p.inv, 0.15); } else hurt(e.x);
@@ -654,7 +664,7 @@ function step(dt) {
 
 	// shots of both sides
 	for (const s of G.shots) {
-		s.t -= dt; s.vy += (s.grav || 0) * dt; s.x += s.vx * dt; s.y += s.vy * dt;
+		const ds = s.mine ? dt : dt * (mode().pace || 1); s.t -= ds; s.vy += (s.grav || 0) * ds; s.x += s.vx * ds; s.y += s.vy * ds;
 		if (stepShot2(s, dt)) continue;
 		if (s.floor !== undefined) { if (groundY(s.x) !== s.floor || s.x < (s.x0 || 0)) s.t = 0; } else if (s.kind === "ground") { if (groundY(s.x) !== L.arena.y || s.x < L.arena.x0 || s.x > L.arena.x1) s.t = 0; } else if (s.kind !== "moon" && s.y - s.h / 2 > groundY(s.x)) {
 			if (s.kind === "bomb" && s.t > 0) boom(s.x, s.y - 10, 84, s.dmg, true); if (s.t > 0) puff(s.x, s.y - 6, s.mine ? "#bff0ff" : "#ff8a1f", 5); s.t = 0; }
@@ -932,6 +942,7 @@ let picked = 1;
 
 function show(name) {
 	if (name === "village") { toVillage(); return; }
+	if (name === "hub") { location.href = "../../"; return; }
 	screen = name;
 	if (name !== "play") { paused = false; release(); giveBack(); }
 	document.body.dataset.screen = name;
@@ -1178,11 +1189,11 @@ let loaded = null;
 function askLoad() {
 	loaded = fromCode($("codeIn").value);
 	$("loadAsk").hidden = !loaded;
-	$("loadMsg").textContent = loaded ? "" : "Dieser Code stimmt nicht. Er hat 16, 24, 28 oder 36 Zeichen. Vergleiche ihn bitte noch einmal.";
+	$("loadMsg").textContent = loaded ? "" : "Dieser Code stimmt nicht. Er besteht aus mindestens vier Vierergruppen. Vergleiche ihn bitte noch einmal.";
 	if (!loaded) return;
 	const back = save.ts && loaded.top < save.top;
 	$("loadText").textContent = `Im Code: ${facts(loaded)}.` + (save.ts ? ` Jetzt: ${facts(save)}.` : "") + (back ? " Achtung, der Code ist weiter zurück als dein jetziger Stand." : "");
-	$("loadYes").textContent = `Level ${loaded.top} laden`;
+	$("loadYes").textContent = `Level ${levelNo(loaded.top)} laden`;
 	$("loadAsk").scrollIntoView({ block: "nearest" }); $("loadYes").focus({ preventScroll: true });
 }
 

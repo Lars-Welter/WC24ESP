@@ -22,7 +22,7 @@ zurück.
 | --- | --- |
 | Gemütlich | Treffer tun nur halb so weh, und Lars schlägt fester zu |
 | Normal | so, wie das Spiel gedacht ist |
-| Heldenhaft | Monster halten mehr aus und schlagen fester zu, dafür gibt es mehr Münzen und eine Krone auf der Karte |
+| Heldenhaft | Mehr Monster, schneller und zäher. Ein Treffer kostet mindestens ein Fünftel aller Herzen, auch mit bester Rüstung. Bosse machen kürzere Pausen und erholen sich nach deinen ersten sieben Niederlagen jedes Mal ein Stück. Dafür gibt es mehr Münzen und eine Krone auf der Karte |
 
 Umschalten geht jederzeit unter „Mehr“ oder in der Pause.
 

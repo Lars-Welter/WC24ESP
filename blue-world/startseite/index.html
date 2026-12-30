@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>lerex.org</title>
+<meta name="description" content="Spiele und Programme, die direkt im Browser laufen.">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<script>
+// Links to races and levels go straight on to Blue World, and so does the old game icon on a home screen:
+// that one brings its save along. An icon made from this page has none at first and stays here.
+{
+	const app = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen) and (pointer: coarse)").matches;
+	let old = false;
+	try {
+		if (app && !localStorage.getItem("blue-world-save")) localStorage.setItem("lerex:start", '"auswahl"');
+		old = app && !localStorage.getItem("lerex:start");
+	} catch { /* no storage: stay here */ }
+	const on = () => { if (old || /^#[GL]=/.test(location.hash)) location.replace("spiele/blue-world/" + location.hash); };
+	on(); addEventListener("hashchange", on);
+}
+</script>
+<style>
+:root { color-scheme: light dark; --bg: #fff; --ink: #111; --soft: #595959; --line: #d4d4d4; }
+@media (prefers-color-scheme: dark) { :root { --bg: #161616; --ink: #f2f2f2; --soft: #ababab; --line: #3a3a3a; } }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-text-size-adjust: 100%; }
+header, main, footer { max-width: 1080px; margin: auto; padding: 0 max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left)); }
+header { padding-top: max(28px, env(safe-area-inset-top)); padding-bottom: 28px; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+h1 { font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; }
+header p { color: var(--soft); margin-top: 4px; }
+section { margin-bottom: 44px; }
+h2 { font-size: 17px; font-weight: 600; padding-bottom: 10px; border-bottom: 2px solid var(--ink); }
+ul { list-style: none; }
+li { border-bottom: 1px solid var(--line); }
+li a { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; align-items: center; padding: 24px 0; color: inherit; text-decoration: none; }
+img { display: block; width: 100%; height: auto; aspect-ratio: 1200/620; object-fit: cover; border-radius: 4px; background: var(--line); }
+h3 { font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; }
+li p { margin-top: 8px; max-width: 34em; }
+.go { display: inline-block; margin-top: 18px; padding: 11px 20px; border-radius: 4px; background: var(--ink); color: var(--bg); font-weight: 600; }
+.far { display: inline-block; margin-left: 14px; color: var(--soft); }
+a:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+a:focus-visible { outline: 3px solid #0b62d6; outline-offset: 4px; border-radius: 4px; }
+footer { color: var(--soft); padding-bottom: 40px; }
+@media (max-width: 600px) { header { padding-top: max(18px, env(safe-area-inset-top)); padding-bottom: 20px; } h1 { font-size: 28px; } li a { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 18px 0 22px; } h3 { font-size: 23px; } .go { margin-top: 14px; } }
+</style>
+</head>
+<body>
+<header><h1>lerex.org</h1><p id="claim">Spiele und Programme für den Browser</p></header>
+<main id="list"><p><a href="spiele/blue-world/">Blue World</a></p></main>
+<footer id="foot">Weitere Spiele und Programme folgen.</footer>
+<script src="projekte.js?v=1"></script>
+<script>
+{
+	const en = !/^de/i.test(navigator.language || "de"), t = (de, e) => (en ? e : de);
+	const read = (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } };
+	const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+	const list = document.getElementById("list"); list.textContent = "";
+	for (const [kind, head] of [["Spiel", t("Spiele", "Games")], ["Programm", t("Programme", "Programs")]]) {
+		const mine = PROJEKTE.filter((q) => q.art === kind);
+		if (!mine.length) continue;
+		const part = el("section"), ul = el("ul");
+		for (const q of mine) {
+			const li = el("li"), a = el("a"), img = el("img"), info = el("div");
+			const far = read("lerex:" + q.ordner.split("/")[1]).replace(/^"|"$/g, "").slice(0, 40);
+			a.href = q.ordner; img.src = "bilder/" + q.bild; img.alt = ""; img.width = 1200; img.height = 620;
+			info.append(el("h3", "", q.name), el("p", "", t(q.text, q.en || q.text)), el("span", "go", kind === "Programm" ? t("Öffnen", "Open") : far || (q.stand && read(q.stand)) ? t("Weiterspielen", "Continue") : t("Spielen", "Play")));
+			if (far) info.append(el("span", "far", far));
+			a.append(img, info); li.append(a); ul.append(li);
+		}
+		part.append(el("h2", "", head), ul); list.append(part);
+	}
+	if (en) { document.documentElement.lang = "en"; document.getElementById("claim").textContent = "Games and programs for the browser"; document.getElementById("foot").textContent = "More games and programs will follow."; }
+}
+</script>
+</body>
+</html>

@@ -636,7 +636,7 @@ const ENGLISH = {
 	"Treffer tun nur halb so weh, und Lars schlägt kräftiger zu. Gut zum Kennenlernen.": "Hits hurt only half as much, and Lars strikes harder. Good for getting to know the game.",
 	"So ist das Spiel gedacht. Es fängt leicht an und wird schwer.": "The way the game was meant to be. It starts easy and gets hard.",
 	"Heldenhaft": "Heroic",
-	"Die Monster halten mehr aus und hauen fester zu. Dafür gibt es mehr Münzen und eine Krone auf der Karte.": "The monsters can take more and hit harder. In return there are more coins and a crown on the map.",
+	"Mehr Monster, schneller und zäher. Rüstung hilft nur wenig, und Bosse erholen sich. Dafür gibt es mehr Münzen und eine Krone auf der Karte.": "More monsters, faster and tougher. Armour helps only a little, and bosses recover. In return there are more coins and a crown on the map.",
 	"Tiere": "Animals",
 	"Feen": "Fairies",
 	"Leute": "People",
