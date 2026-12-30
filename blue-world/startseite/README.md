@@ -5,6 +5,7 @@ Eine schlichte Liste, getrennt nach Spielen und Programmen. Eine Rubrik ohne Ein
 ```
 index.html, projekte.js, bilder/, icon.png             die Auswahl
 spiele/blue-world/                                     Blue World
+spiele/strich-und-tor/                                 Strich und Tor, liegt im Repository Games
 spiele/<name>/                                         weitere Spiele
 programme/<name>/                                      Programme
 ```
@@ -18,8 +19,9 @@ programme/<name>/                                      Programme
 4. In `index.html` die Zahl hinter `projekte.js?v=` um eins erhöhen.
 
 Alle Spiele teilen sich den Speicher des Browsers. Jedes braucht deshalb einen eigenen Namen für seinen
-Spielstand, zum Beispiel `mein-spiel-save`. `blue-world` ist vergeben.
+Spielstand, zum Beispiel `mein-spiel-save`. `blue-world` und `strich-und-tor` sind vergeben.
 
 Steht der Fortschritt unter `lerex:<ordnername>` im `localStorage`, zeigt ihn die Auswahl auf dem Knopf.
 
-`packen.sh <ziel>` baut die Auswahl und Blue World in einen leeren Ordner.
+`packen.sh <ziel>` baut die Auswahl und Blue World in einen leeren Ordner. Andere Spiele packt er nicht mit, ihre Ordner auf
+lerex.org bleiben beim Hochladen einfach liegen.

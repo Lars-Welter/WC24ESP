@@ -16,4 +16,9 @@ const PROJEKTE = [
 		text: "Jump-and-Run mit 200 Leveln. Lars kämpft gegen Flamm Grudo, sammelt Münzen, kauft Waffen und baut ein Dorf auf.",
 		en: "A platform game with 200 levels. Lars fights Flamm Grudo, collects coins, buys weapons and builds a village.",
 	},
+	{
+		ordner: "spiele/strich-und-tor/", name: "Strich und Tor", art: "Spiel", bild: "strich-und-tor.jpg", stand: "strich-und-tor",
+		text: "Fußball, sieben gegen sieben. Zeichne Pässe, Flanken und Schüsse mit dem Finger, gewinne das Turnier und kaufe neue Frisuren.",
+		en: "Football, seven a side. Draw passes, crosses and shots with your finger, win the cup and buy new hairstyles. In German.",
+	},
 ];
