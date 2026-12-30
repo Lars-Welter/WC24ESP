@@ -19,7 +19,7 @@ const HOUSES = [
 ];
 const SITE = 11, SITE0 = 15; // columns between two sites, and the first of them
 const perk = (id) => !(G && G.job && G.job.fair) && save.built.includes(id);
-const freed = (s = save) => Object.keys(s.stars).length;
+const freed = (s = save) => Object.keys(s.stars).length * 2; // everybody brings a friend along
 const cost = (p) => (save.built.includes("schmiede") ? Math.round(p * 0.9) : p);
 const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 
@@ -238,7 +238,7 @@ function buildMore() {
 		["day", "Level des Tages", d ? `Heute geschafft in ${clockText(save.day.t)}` : "Jeden Tag ein neues, für alle gleich", (c) => { box(c, -22, -40, 44, 40, 5, "#fff"); line(c, INK, 2.2); box(c, -22, -40, 44, 13, 5, "#d93a08"); line(c, INK, 2.2); c.fillStyle = INK; c.font = "20px 'Titan One', sans-serif"; c.textAlign = "center"; c.fillText(new Date().getDate(), 0, -7); }],
 		["finds", "Fundkiste", `Rudis Postkarten (${cardSum()} von 30) und das Angelbuch`, (c) => { box(c, -24, -26, 48, 27, 4, "#b9804a"); line(c, INK, 2.2); box(c, -26, -33, 52, 10, 4, "#d59a5b"); line(c, INK, 2.2); at(c, -6, -40, () => { c.rotate(-0.3); postcard(c, 0, 1); }, 1, 0.8); at(c, 13, -36, () => { c.rotate(-1.1); drawCatch(c, 2); }, 1, 0.7); box(c, -5, -27, 10, 11, 2, "#ffc933"); line(c, INK, 1.6); }],
 		["parade", "Bossparade", save.parade.all ? `Bestzeit ${clockText(save.parade.all)}` : "Alle Bosse hintereinander", (c) => { for (const [x, k, z] of [[-17, 0, 0.42], [17, 3, 0.42], [0, 9, 0.52]]) at(c, x, 0, () => drawMonster(c, k, 1, { dir: 1, open: 0.5, arm: 0.6 }), 1, z); }],
-		["raids", "Rudis Raubzüge", save.top < RAID_FROM ? `Ab Level ${RAID_FROM}` : `${Object.keys(save.raid).length} von ${RAIDS.length} geschafft`, (c) => { at(c, 2, 0, () => drawRunner(c, { kind: "thief", run: 0, st: 0 }, 1), 1, 1.15); }],
+		["raids", "Rudis Raubzüge", save.top < RAID_FROM ? `Ab Level ${levelNo(RAID_FROM)}` : `${Object.keys(save.raid).length} von ${RAIDS.length} geschafft`, (c) => { at(c, 2, 0, () => drawRunner(c, { kind: "thief", run: 0, st: 0 }, 1), 1, 1.15); }],
 		["race", "Geisterrennen", "Verschick deinen besten Lauf als Link", (c) => { c.globalAlpha = 0.4; at(c, -15, 0, () => drawLars(c, { t: 1, run: 1.2, weapon: -1, armor: 0, fit: 0, swing: -1 }), 1, 0.85); c.globalAlpha = 1; at(c, 10, 0, () => drawLars(c, { t: 1, run: 2, weapon: -1, armor: 0, fit: 0, swing: -1 }), 1, 0.85); }],
 		["build", "Baukasten", "Bau eigene Level und verschicke sie", (c) => { drawPlat(c, { x: -26, y: -14, w: 52, kind: "solid" }, WORLDS[0], 0); path(c, [-14, -14, -7, -34, 0, -14]); c.fillStyle = "#ff7a2a"; c.fill(); line(c, INK, 1.6); drawCoin(c, 14, -26, 0); }],
 		["duo", "Zu zweit", ["Lotte Langohr will mitspielen", "Lotte läuft allein mit", "Lars und Lotte, zwei Spieler"][save.duo], (c) => { at(c, 10, 0, () => drawLars(c, { t: 1, run: 0, weapon: 0, armor: 0, fit: 0, swing: -1 }), 1, 0.8); at(c, -14, 0, () => drawLotte(c, { t: 1 }), 1, 0.95); }],

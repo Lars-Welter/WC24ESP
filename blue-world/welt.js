@@ -61,6 +61,16 @@ const MAX_POTIONS = 3;
 
 const worldOf = (n) => Math.floor((n - 1) / 10);
 const LEVELS = 400;
+// Every world is built in ten days, but the way through the story uses only five of them: the first,
+// three in between and the boss. These three are the ones with the most in them: the lever room, the
+// rabbit child and a special day. Inside the game a level keeps its number from 1 to 400, so that old saves,
+// codes and links stay right. Players see levelNo, from 1 to 200.
+const DAYS = "358 459 278 568 247 389 379 489 267 458 457 368 278 569 346 679 279 238 235 369 245 389 359 257 234 489 368 269 279 234 379 245 268 468 267 568 356 245 257 456".split(" ");
+const PATH = DAYS.flatMap((d, w) => [1, ...[...d].map(Number), 10].map((k) => w * 10 + k)), ON_PATH = new Set(PATH), PER_WORLD = 5;
+const stepOn = (n) => PATH.find((k) => k >= n) || LEVELS; // the next level of the way, n itself if it belongs to it
+const nextLevel = (n) => stepOn(n + 1);
+const levelNo = (n) => PATH.indexOf(stepOn(n)) + 1;
+const turnOf = (n) => (ON_PATH.has(n) ? PATH.indexOf(n) % PER_WORLD : ((n - 1) % 10) >> 1); // which fifth of a world
 const enemyHp = (n) => n > 200 ? enemyHp(200) * Math.pow(1.0125, n - 200) : n > 100 ? enemyHp(100) * Math.pow(1.022, n - 100) : 18 * Math.pow(1.036, n - 1) * (1 + Math.min(0.25, Math.max(0, n - 3) / 60));
 const potionPrice = (top) => 15 + 10 * worldOf(top);
 

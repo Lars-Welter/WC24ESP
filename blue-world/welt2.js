@@ -66,7 +66,8 @@ ARMOR_NAME.push("Drachenpanzer", "Sternenrüstung", "Himmelsrüstung");
 [["cave", "glut", "frog", "imp", "beetle"], ["cave", "spit", "frog", "imp", "fly"], ["cave", "frog", "glut", "shield", "fly"], ["temple", "ghost", "frog", "imp", "shield"], ["cave", "glut", "lancer", "fly", "rock"], ["castle", "fly", "imp", "archer", "lancer"], ["temple", "rock", "glut", "archer", "spit"], ["cave", "rock", "beetle", "ghost", "spit"], ["temple", "spit", "rock", "ghost", "lancer"], ["castle", "rock", "shield", "archer", "ghost", "lancer"]]
 	.forEach(([kind, ...foes], i) => Object.assign(WORLDS[i], { in: kind, foes, wall: [WORLDS[i].dark, WORLDS[i].dark] }));
 
-const coinValue = (w) => (w < 10 ? w + 1 : w < 20 ? 12 + 3 * (w - 10) : w < 30 ? 42 + 4 * (w - 20) : 100 + 9 * (w - 30));
+// Twice of what it was with ten levels in a world: the shop is reached at the same place of the story.
+const coinValue = (w) => 2 * (w < 10 ? w + 1 : w < 20 ? 12 + 3 * (w - 10) : w < 30 ? 42 + 4 * (w - 20) : 120 + 12 * (w - 30));
 const HEARTS_1 = 5, ARMOR_1 = 3; // how much of both there is in part 1
 
 const CLOTHES = [

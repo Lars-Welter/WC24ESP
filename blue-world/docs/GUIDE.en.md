@@ -5,7 +5,7 @@
 ## Goal
 
 Run to the right, collect coins and beat monsters. At the end of every level a guard watches over a cage.
-Beat it and free the Blue Bly. Every tenth level has a boss.
+Beat it and free the Blue Bly. Every world has five levels, and a boss waits in the fifth.
 
 You can earn up to three stars in every level:
 
@@ -38,71 +38,71 @@ comes first.
 
 | World | Levels | Boss |
 | --- | --- | --- |
-| Blue Meadows | 1 to 10 | Ember Tooth |
-| Crystal Forest | 11 to 20 | Thornblaze |
-| Pearl Coast | 21 to 30 | Boilclaw |
-| Misty Moor | 31 to 40 | King Fume |
-| Ice Peaks | 41 to 50 | Meltor |
-| Cloud Islands | 51 to 60 | Flashfire |
-| Ash Desert | 61 to 70 | Ashenhead |
-| Ember Mines | 71 to 80 | Slag Colossus |
-| Lava Gorge | 81 to 90 | Magmora |
-| Fortress of Flames | 91 to 100 | Flamm Grudo |
+| Blue Meadows | 1 to 5 | Ember Tooth |
+| Crystal Forest | 6 to 10 | Thornblaze |
+| Pearl Coast | 11 to 15 | Boilclaw |
+| Misty Moor | 16 to 20 | King Fume |
+| Ice Peaks | 21 to 25 | Meltor |
+| Cloud Islands | 26 to 30 | Flashfire |
+| Ash Desert | 31 to 35 | Ashenhead |
+| Ember Mines | 36 to 40 | Slag Colossus |
+| Lava Gorge | 41 to 45 | Magmora |
+| Fortress of Flames | 46 to 50 | Flamm Grudo |
 
 ### Part 2: The demon king
 
-Part 2 opens as soon as Flamm Grudo is beaten in level 100.
+Part 2 opens as soon as Flamm Grudo is beaten in level 50.
 
 | World | Levels | Boss |
 | --- | --- | --- |
-| Rabbit Hills | 101 to 110 | Brakk the Battering Ram |
-| Dripstone Caves | 111 to 120 | Grolm, Lord of the Caves |
-| Jungle Temple | 121 to 130 | Kazul the Temple Guard |
-| Sunken City | 131 to 140 | Nerox, Lord of the Deep |
-| Haunted Castle | 141 to 150 | Count Shudder |
-| Mushroom Grottos | 151 to 160 | Mouldy the Spore King |
-| Sun Temple | 161 to 170 | Rahun, Priest of the Sun |
-| Sky Castle | 171 to 180 | Vargo the Storm Knight |
-| Dragon Castle | 181 to 190 | Skorr the Dragon Lord |
-| Demon Palace | 191 to 200 | Zornak, King of Demons |
+| Rabbit Hills | 51 to 55 | Brakk the Battering Ram |
+| Dripstone Caves | 56 to 60 | Grolm, Lord of the Caves |
+| Jungle Temple | 61 to 65 | Kazul the Temple Guard |
+| Sunken City | 66 to 70 | Nerox, Lord of the Deep |
+| Haunted Castle | 71 to 75 | Count Shudder |
+| Mushroom Grottos | 76 to 80 | Mouldy the Spore King |
+| Sun Temple | 81 to 85 | Rahun, Priest of the Sun |
+| Sky Castle | 86 to 90 | Vargo the Storm Knight |
+| Dragon Castle | 91 to 95 | Skorr the Dragon Lord |
+| Demon Palace | 96 to 100 | Zornak, King of Demons |
 
 ![Skorr the Dragon Lord in his castle](pictures/dragon-lord.png)
 
 ### Part 3: Rudi and the sun
 
-Part 3 opens as soon as Zornak is beaten in level 200.
+Part 3 opens as soon as Zornak is beaten in level 100.
 
 | World | Levels | Boss |
 | --- | --- | --- |
-| Moon Meadows | 201 to 210 | Plop the Crater King |
-| Cheese Moon | 211 to 220 | Baron von Hole |
-| Rust Planet | 221 to 230 | Captain Scrap Rivet |
-| Ring City | 231 to 240 | Constable Tin |
-| Ice Comet | 241 to 250 | Chattertooth the Cold |
-| Neon Planet | 251 to 260 | DJ Thunderbass |
-| Storm Giant | 261 to 270 | Countess Zap |
-| Dream Mist | 271 to 280 | The Great Yawner |
-| Black Hole | 281 to 290 | Neverfull |
-| Rudi's Sun Palace | 291 to 300 | Rudi 3000 |
+| Moon Meadows | 101 to 105 | Plop the Crater King |
+| Cheese Moon | 106 to 110 | Baron von Hole |
+| Rust Planet | 111 to 115 | Captain Scrap Rivet |
+| Ring City | 116 to 120 | Constable Tin |
+| Ice Comet | 121 to 125 | Chattertooth the Cold |
+| Neon Planet | 126 to 130 | DJ Thunderbass |
+| Storm Giant | 131 to 135 | Countess Zap |
+| Dream Mist | 136 to 140 | The Great Yawner |
+| Black Hole | 141 to 145 | Neverfull |
+| Rudi's Sun Palace | 146 to 150 | Rudi 3000 |
 
 ![The fight against Rudi 3000](pictures/rudi.png)
 
 ### Part 4: Cuthbert and the sea
 
-Part 4 opens as soon as Rudi 3000 is beaten in level 300.
+Part 4 opens as soon as Rudi 3000 is beaten in level 150.
 
 | World | Levels | Boss |
 | --- | --- | --- |
-| Sunny Reef | 301 to 310 | Nigel von Nip |
-| Seagrass Forest | 311 to 320 | Diva Serafina |
-| Jellyfish Bay | 321 to 330 | Auntie Wobble |
-| Ship Graveyard | 331 to 340 | Captain Fishbone |
-| Pearl Valley | 341 to 350 | Madame Snap |
-| Bubbling Mountains | 351 to 360 | Baron Spikecheek |
-| Icy Sea | 361 to 370 | Walter Walrus |
-| Undertown | 371 to 380 | Shark the Caretaker |
-| Deep Sea Trench | 381 to 390 | Mrs Lantern |
-| Octopus Castle | 391 to 400 | Cuthbert Octopus |
+| Sunny Reef | 151 to 155 | Nigel von Nip |
+| Seagrass Forest | 156 to 160 | Diva Serafina |
+| Jellyfish Bay | 161 to 165 | Auntie Wobble |
+| Ship Graveyard | 166 to 170 | Captain Fishbone |
+| Pearl Valley | 171 to 175 | Madame Snap |
+| Bubbling Mountains | 176 to 180 | Baron Spikecheek |
+| Icy Sea | 181 to 185 | Walter Walrus |
+| Undertown | 186 to 190 | Shark the Caretaker |
+| Deep Sea Trench | 191 to 195 | Mrs Lantern |
+| Octopus Castle | 196 to 200 | Cuthbert Octopus |
 
 ![Cuthbert Octopus in his castle](pictures/cuthbert.png)
 
@@ -178,13 +178,13 @@ the golden armour can take a lot.
 
 Gravity is lower in space: jumps go higher and further.
 
-In every seventh level of a world it is dark inside. The lamp of the Cave Explorer helps.
+In some levels it is dark inside. The lamp of the Cave Explorer helps.
 
 ![A dark level in the Dripstone Caves](pictures/dark.png)
 
 ## Special days
 
-On 78 days the rules are different, twice in every world from world 2 on. The start of the level tells you what
+On 39 days the rules are different, once in every world from world 2 on. The start of the level tells you what
 is going on.
 
 | Day | What is different |
@@ -219,14 +219,14 @@ Then they hit each other, and you can do as you like.
 
 ## Dares
 
-From level 3 on every level has a dare, such as “Beat the guard without being hit” or “Collect 90 percent of
+From level 2 on every level has a dare, such as “Beat the guard without being hit” or “Collect 90 percent of
 the coins”. It is shown at the start and in the pause menu. You do not have to do it, but it earns you coins and
 an orange dot on the map. The more dares you do, the higher your rank, from Scaredy-hare to Legend with Long
 Ears.
 
 ## Secrets and encounters
 
-**Secret passages** are in almost every level from level 3 on. Look out for bushes that wobble and stare at
+**Secret passages** are in almost every level from level 2 on. Look out for bushes that wobble and stare at
 you, and for cracks in the wall. Hit them, stand in front of the entrance and wait a moment. Levels whose
 passage you found get a green dot on the map.
 
@@ -265,7 +265,7 @@ the chickens too often.
 **Rudi the raccoon** steals coins and runs away. Catch him and you get everything back and a little more.
 The **golden rabbit** is fast, but it is worth catching.
 
-**Ambushes** start at level 13: all of a sudden monsters jump at you from both sides.
+**Ambushes** start at level 7: all of a sudden monsters jump at you from both sides.
 
 ![Lars falls through a trapdoor](pictures/trapdoor.png)
 
@@ -394,7 +394,7 @@ inside, and if he has that too, a shower of gold.
 
 ## Rabbit Village
 
-Every Blue Bly you free moves to Rabbit Village. There you can build houses for coins. Some places only open
+Every Blue Bly you free moves to Rabbit Village and brings a friend along. There you can build houses for coins. Some places only open
 when enough Blue Blys live there.
 
 | House | from Blue Blys | Price | What for |
@@ -457,11 +457,11 @@ suitable weapon. Every win gives back a few hearts, every defeat costs ten secon
 The button on the world map turns everything round: every finished level then runs from right to left, with mirror
 stars of its own.
 
-![Level 34 in the mirror world](pictures/mirror-world.png)
+![Level 17 in the mirror world](pictures/mirror-world.png)
 
 ## Rudi's raids
 
-From level 41 on you can play the raccoon under “More”. Rudi does not fight, he steals. Keep away from the lanterns of
+From level 21 on you can play the raccoon under “More”. Rudi does not fight, he steals. Keep away from the lanterns of
 the night watch. Stand still and you are a **sack of potatoes**, and nobody looks twice. A blow from behind takes the
 purse of a watchman. If they catch you, part of the loot is gone.
 
@@ -512,8 +512,8 @@ library in Rabbit Village tells you where the missing ones are hiding.
 
 ## Films and cinema
 
-Before the first level a film tells you how it all began. More films follow after levels 100, 200,
-300 and 400. Before every new world there is a short trip on which the boss introduces himself.
+Before the first level a film tells you how it all began. More films follow after levels 50, 100,
+150 and 200. Before every new world there is a short trip on which the boss introduces himself.
 
 - **Skip:** the button at the top left, Enter or Esc
 - **Pause:** tap the picture, space bar or P
@@ -536,3 +536,6 @@ brought back.
 The code holds level, stars, coins, equipment, difficulty, Rabbit Village and the hats. The album, the chest of
 finds, mirror stars, best times, secret passages, dares and your own levels stay on the device. Codes from older
 versions still work.
+
+Worlds used to have ten levels. The game converts old saves by itself when it is first opened: level 74 becomes
+level 37. Coins, weapons, clothes and houses stay. In return every coin has counted double since then.

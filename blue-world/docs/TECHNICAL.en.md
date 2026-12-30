@@ -31,8 +31,13 @@ they share one namespace. The texts in the code are German, the comments are Eng
 ## How a level is made
 
 `makeLevel(n)` builds a level from parts such as `gap`, `stairs`, `axes` or `hall`. Chance is tied to the
-level number, so level 57 looks the same for everyone. If you change the parts, you also change the levels
+level number, so every level looks the same for everyone. If you change the parts, you also change the levels
 that exist.
+
+Ten days are built for every world, five of them are played. `DAYS` in `welt.js` names the three in the middle for
+each world: the lever room, the rabbit child and a special day. The first day and the boss are always part of the way.
+`PATH` holds all 200 levels of the way with their inner number from 1 to 400. Saves, codes and links use the inner
+number, players see `levelNo(n)`. `nextLevel(n)` gives the next level of the way.
 
 A tile is 32 points wide, a level is 14 tiles high. `g` holds the height of the ground for every column,
 `roof` that of the ceiling. `PIT` stands for an abyss.
@@ -124,10 +129,13 @@ files from its cache.
 ## Saves
 
 They are in `localStorage` under `blue-world-save`. When loading, `cleanSave` checks every value.
+Saves without the field `cut` are from the time with ten levels per world and are converted. A copy of the old save
+stays under `blue-world-400`.
 
 The code holds level, coins, equipment, difficulty, Rabbit Village and the number of stars. It has 16
 characters in part 1, 24 in part 2 and 28 as soon as part 3, houses or another difficulty come in, and
-36 from part 4 on or with hats. Older codes still work. A checksum
+36 from part 4 on or with hats. Older codes still work. Codes made since the way got shorter have a different
+check number (`SHORT`), which tells the game whether the stars were counted for ten or five levels per world. A checksum
 finds typing errors. Letters that look like digits do not occur.
 
 Album, chest of finds, secret passages and your own levels are not in the code. Your own levels are stored under

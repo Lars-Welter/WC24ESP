@@ -72,7 +72,7 @@ const BOSS_SONG_4 = { vol: 1.26, bpm: 158, key: 59, scale: "minor", drums: "batt
 const KRAKEN_SONG = { vol: 0.97, bpm: 166, key: 57, scale: "harmonic", drums: "battle shanty", leads: "brass organ", chords: "pad", bass: "gallop",
 	A: ["1 4 1 5", "7-7-b-9- a-c-a-7- b-9-7-9- 8-6-4-6-", "8-b-d---"], B: ["6 4 2 5", "c---9-7- a---c-a- 8-a-8-5- b-8-6-4-", "b---8---"] };
 function songFor4(n, fight) {
-	const w = worldOf(n), turn = ((n - 1) % 10) >> 1;
+	const w = worldOf(n), turn = turnOf(n);
 	if (fight) return { id: "boss" + n, song: n === 400 ? KRAKEN_SONG : BOSS_SONG_4, shift: n === 400 ? 0 : [0, 3, 5, 1, 4, -2, 2, -1, 6, 0][w - 30], from: 0 };
-	return { id: "w" + n, song: SONGS[w][(n - 1) % 2], shift: [0, 2, -1, 1, 3][turn], from: [0, 8, 0, 8, 0][turn] };
+	return { id: "w" + n, song: SONGS[w][turn % 2], shift: [0, 2, -1, 1, 3][turn], from: [0, 8, 0, 8, 0][turn] };
 }

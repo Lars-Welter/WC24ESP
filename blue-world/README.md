@@ -4,7 +4,7 @@
 
 **Deutsch** · [English](README.en.md)
 
-Ein Spring- und Kampfspiel mit **400 Leveln in 40 Welten**, direkt im Browser. Ohne
+Ein Spring- und Kampfspiel mit **200 Leveln in 40 Welten**, direkt im Browser. Ohne
 Installation, ohne Anmeldung, für Computer, Tablet und Handy.
 
 **[Jetzt spielen: lerex.org](https://lerex.org)**
@@ -13,20 +13,20 @@ Installation, ohne Anmeldung, für Computer, Tablet und Handy.
 
 ## Die Geschichte
 
-**Teil 1, Level 1 bis 100:** Das große Feuermonster Flamm Grudo will die Welt der Blue Blys
+**Teil 1, Level 1 bis 50:** Das große Feuermonster Flamm Grudo will die Welt der Blue Blys
 erobern. Lars, der Kämpfer, sammelt Münzen, kauft bessere Waffen und stellt sich ihm entgegen.
 
-**Teil 2, Level 101 bis 200:** Flamm Grudo ist besiegt. Aber ein neuer, noch größerer
+**Teil 2, Level 51 bis 100:** Flamm Grudo ist besiegt. Aber ein neuer, noch größerer
 Dämonenkönig ist in das Land gekommen: Zornak. Er hat Tempel, Höhlen und Burgen gebaut, in denen
 seine Dämonenarmeen Wache halten. Das Land der Hasen ist in Gefahr. Lars der Retter ist bereit zu
 kämpfen. Schafft er es?
 
-**Teil 3, Level 201 bis 300:** Mitten in der Nacht macht es klick, und die Sonne ist weg. Rudi
+**Teil 3, Level 101 bis 150:** Mitten in der Nacht macht es klick, und die Sonne ist weg. Rudi
 Raffzahn, der Waschbär, hat sie geklaut und ist damit ins All geflogen. Lars leiht sich Opa Hases
 Rakete und fliegt hinterher, über Käsemond, Schrottplanet und Schwarzes Loch. Aber warum hat Rudi die
 Sonne überhaupt genommen?
 
-**Teil 4, Level 301 bis 400:** Alle feiern, nur einer nicht: Kunibert Krake wurde nicht eingeladen. Jetzt
+**Teil 4, Level 151 bis 200:** Alle feiern, nur einer nicht: Kunibert Krake wurde nicht eingeladen. Jetzt
 sitzt er beleidigt auf dem Meeresgrund und lässt das Wasser steigen. Lars setzt sich ein Goldfischglas
 auf und taucht hinab, durch Sonnenriff, Schiffsfriedhof und Tiefseegraben bis zur Krakenburg.
 
@@ -34,20 +34,20 @@ auf und taucht hinab, durch Sonnenriff, Schiffsfriedhof und Tiefseegraben bis zu
 
 | | |
 | --- | --- |
-| ![Lars taucht durch die Quallenbucht](docs/bilder/unterwasser.png) Unter Wasser, Level 322 | ![Kunibert Krake mit Fliege in seiner Burg](docs/bilder/kunibert.png) Kunibert Krake, Level 400 |
+| ![Lars taucht durch die Quallenbucht](docs/bilder/unterwasser.png) Unter Wasser, Level 162 | ![Kunibert Krake mit Fliege in seiner Burg](docs/bilder/kunibert.png) Kunibert Krake, Level 200 |
 | ![Ein Sack Kartoffeln mit Augen steht vor einem Hasen mit Laterne](docs/bilder/raubzug.png) Rudis Raubzug: Wer stillsteht, ist ein Sack | ![Ein Tempelwächter taucht mit Badering aus dem Teich auf](docs/bilder/angeln.png) Angeln am Dorfteich |
 | ![Lotte hält in einer Kammer einen Hebel fest](docs/bilder/hebelkammer.png) Lottes Hebelkammer | ![Zwei Wächter streiten sich](docs/bilder/zwillinge.png) Zwillingswächter im Streit |
 | ![Lars reitet auf einem Seepferdchen](docs/bilder/seepferdchen.png) Mit Seepferdchen und Nudelsieb | ![Zwei blasse Geister laufen hinter Lars her](docs/bilder/rennen.png) Geisterrennen |
 | ![Lars schwebt mit einer Untertasse über einem Aufwind auf dem Mond](docs/bilder/ufo.png) Mit der Untertasse über den Mond | ![Laser und Leuchtreklame auf dem Neonplaneten](docs/bilder/laser.png) Laser auf dem Neonplaneten |
-| ![Kampf gegen einen goldenen Riesenroboter](docs/bilder/rudi.png) Rudi 3000, Level 300 | ![Kampf gegen Zornak](docs/bilder/zornak.png) Dämonenkönig Zornak, Level 200 |
+| ![Kampf gegen einen goldenen Riesenroboter](docs/bilder/rudi.png) Rudi 3000, Level 150 | ![Kampf gegen Zornak](docs/bilder/zornak.png) Dämonenkönig Zornak, Level 100 |
 | ![Das Hasendorf mit Festwiese und Feengarten](docs/bilder/hasendorf.png) Das Hasendorf | ![Hasen und ein Skelett tanzen im Keller](docs/bilder/tanzkeller.png) Tanzkeller |
 | ![Lotte Langohr läuft neben Lars her](docs/bilder/zu-zweit.png) Lotte Langohr kommt mit | ![Karten mit Tieren und Feen](docs/bilder/album.png) Das Album |
 | ![Der Baukasten für eigene Level](docs/bilder/baukasten.png) Eigene Level bauen | ![Die Weltkarte](docs/bilder/weltkarte.png) Weltkarte |
 | ![Lars kämpft in einer Höhle gegen Wachen](docs/bilder/hoehle.png) Dämonenwache in der Höhle | ![Feuerbalken in einem Tempel](docs/bilder/tempel.png) Fallen im Sonnentempel |
 | ![Schwingende Äxte in einer Burg](docs/bilder/burg.png) Schwingende Äxte in der Drachenburg | ![Ritt auf dem Riesenhasen](docs/bilder/riesenhase.png) Ritt auf dem Riesenhasen |
 | ![Hasen tanzen unter einer Discokugel](docs/bilder/hasenparty.png) Geheime Hasenparty | ![Ein Feuermonster sitzt in der Badewanne](docs/bilder/badezimmer.png) Besetzt! |
-| ![Lars bei Nacht mit Mond und Glühwürmchen](docs/bilder/nacht.png) Nachtwanderung, Level 4 | ![Lars fällt durch eine Falltür](docs/bilder/falltuer.png) Knack! Eine Falltür |
-| ![Kleidung im Laden](docs/bilder/kleidung.png) Kleidung mit Vorteilen | ![Kampf gegen Flamm Grudo](docs/bilder/flamm-grudo.png) Flamm Grudo, Level 100 |
+| ![Lars bei Nacht mit Mond und Glühwürmchen](docs/bilder/nacht.png) Ein Level bei Nacht | ![Lars fällt durch eine Falltür](docs/bilder/falltuer.png) Knack! Eine Falltür |
+| ![Kleidung im Laden](docs/bilder/kleidung.png) Kleidung mit Vorteilen | ![Kampf gegen Flamm Grudo](docs/bilder/flamm-grudo.png) Flamm Grudo, Level 50 |
 | ![Ein Wächter hat sich als riesiges Huhn verkleidet](docs/bilder/riesenhuhn.png) Hier gibt es keinen Wächter. Gack. | ![Eule Eulalia stellt ein Rätsel](docs/bilder/raetseleule.png) Die Rätseleule |
 | ![Flamm Grudo reißt im Vorspann den Möhrenkuchen an sich](docs/bilder/film-anfang.png) Der Film am Anfang | ![Rudi zieht im Film die Sonne am Seil vom Himmel](docs/bilder/film-sonne.png) Rudi klaut die Sonne |
 
@@ -122,16 +122,16 @@ Preise und Besonderheiten stehen in der [Spielanleitung](docs/ANLEITUNG.md#waffe
 
 ## Das steckt drin
 
-- 400 Level, 40 Bosse und ein Wächter am Ende jedes Levels. Die Wächter haben Namen und Launen: Manche
+- 200 Level, fünf je Welt, 40 Bosse und ein Wächter am Ende jedes Levels. Die Wächter haben Namen und Launen: Manche
   kommen zu spät, manche schlafen, und einer behauptet, er sei ein Huhn
-- **78 besondere Tage** wie Rutschtag, Schlaftag, Windtag oder Hühnertag, an denen andere Regeln gelten
-- **Mutproben** ab Level 3: eine Zusatzaufgabe je Level, mit Münzen und zehn Rängen vom Angsthasen bis zur
+- **39 besondere Tage** wie Rutschtag, Schlaftag, Windtag oder Hühnertag, an denen andere Regeln gelten
+- **Mutproben** ab Level 2: eine Zusatzaufgabe je Level, mit Münzen und zehn Rängen vom Angsthasen bis zur
   Legende mit langen Löffeln
 - Drei Schwierigkeiten: Gemütlich, Normal und Heldenhaft, jederzeit umschaltbar
 - **Hasendorf:** Jeder befreite Blue Bly zieht ein. Zwölf Häuser zum Bauen, vom Wunschbrunnen bis zur
   Sternwarte, und Opa Hase hat immer eine Aufgabe
 - **Zu zweit:** Lotte Langohr hilft von allein oder wird von einer zweiten Person gesteuert
-- **Unterwasserwelt:** Hundert Level lang schwimmt Lars, holt an Blasenquellen Luft und weicht Seeminen,
+- **Unterwasserwelt:** Fünfzig Level lang schwimmt Lars, holt an Blasenquellen Luft und weicht Seeminen,
   Klappmuscheln und Strudeln aus
 - **Bossparade:** alle besiegten Bosse direkt hintereinander, gegen die Uhr
 - **Spiegelwelt:** jedes geschaffte Level noch einmal von rechts nach links, mit eigenen Sternen
@@ -145,7 +145,7 @@ Preise und Besonderheiten stehen in der [Spielanleitung](docs/ANLEITUNG.md#waffe
 - **Jahreszeiten:** Schnee im Dezember, Ostereier, Wasserbälle im Sommer und Kürbisse im Herbst
 - **Level des Tages:** jeden Tag ein neues, für alle gleich, mit dem eigenen besten Lauf als blassem Lars
 - **Baukasten:** eigene Level aus 32 Teilen bauen und als Link verschicken
-- **Filme** am Anfang und nach Level 100, 200, 300 und 400, dazu eine kurze Reise vor jeder neuen Welt.
+- **Filme** am Anfang und nach Level 50, 100, 150 und 200, dazu eine kurze Reise vor jeder neuen Welt.
   Im **Kino** kann man die großen Filme noch einmal ansehen
 - **40 Landschaften** mit Sonnenstrahlen, Pollen, Schnee und Glühwürmchen, für ältere
   Geräte auch als einfache Grafik
@@ -153,7 +153,7 @@ Preise und Besonderheiten stehen in der [Spielanleitung](docs/ANLEITUNG.md#waffe
 - Geheimgänge in fast jedem Level und Falltüren, die in dreizehn verschiedene Räume führen, vom
   Monsterkeller bis zur geheimen Hasenparty
 - 18 Tierarten, 8 Feen und 17 schräge Figuren mit über 200 Sprüchen
-- 360 Leveltitel, und jeder befreite Blue Bly hat einen Namen und seine eigene Meinung
+- 160 Leveltitel, und jeder befreite Blue Bly hat einen Namen und seine eigene Meinung
 - 34 verschiedene Gegner, vom kleinen Feuerling bis zum Tintenfisch
 - 26 Waffen, 12 Kleidungen, 7 Reittiere, Rüstungen, Herzen und Tränke
 - 14 Power-ups in Blasen und Truhen

@@ -13,7 +13,7 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const KEY = "blue-world-save", OLD_KEY = "blue-world-previous";
 const FRESH = { v: 1, ts: 0, era: 0, top: 1, won: false, stars: {}, coins: 0, own: [0], eq: 0, hearts: 0, armor: 0, magnet: false, pot: 0, sound: true, won2: false, clothes: [0], wear: 0, mounts: [], mount: 0, found: {},
 	won3: false, won4: false, mode: 1, hero: {}, met: {}, built: [], task: { k: 0, n: 0 }, crop: 0, well: 0, mini: { catch: 0, dance: 0, race: 0, quiz: 0 }, day: { d: 0, t: 0, k: 0 }, duo: 0, dare: {},
-	cards: {}, gears: {}, kids: {}, hats: [], hat: 0, mhat: 0, parade: {}, flip: {}, fish: {}, raid: {} };
+	cards: {}, gears: {}, kids: {}, hats: [], hat: 0, mhat: 0, parade: {}, flip: {}, fish: {}, raid: {}, cut: 1, was: 0 };
 
 const maxPot = (s) => MAX_POTIONS + (s.won ? 2 : 0);
 function cleanSave(o) {
@@ -26,7 +26,9 @@ function cleanSave(o) {
 	s.won3 = s.won2 && o.won3 === true;
 	s.won4 = s.won3 && o.won4 === true;
 	s.top = s.won3 ? num(o.top, 301, LEVELS) : s.won2 ? num(o.top, 201, 300) : s.won ? num(o.top, 101, 200) : num(o.top, 1, 100); // a part opens when the one before is won
-	for (let n = 1; n <= LEVELS; n++) if (o.stars && o.stars[n]) s.stars[n] = num(o.stars[n], 1, 3);
+	// A save from the time with ten levels in a world: was remembers the old number until the player has read the news.
+	s.cut = 1; s.was = o.cut ? num(o.was, 0, LEVELS) : (o.ts || o.code) && s.top > 1 ? s.top : 0; s.top = stepOn(s.top);
+	for (const n of PATH) if (o.stars && o.stars[n]) s.stars[n] = num(o.stars[n], 1, 3);
 	s.coins = num(o.coins, 0, 9999999);
 	s.own = [0];
 	if (Array.isArray(o.own)) for (let i = 1; i < WEAPONS.length; i++) if (o.own.includes(i)) s.own.push(i);
@@ -40,14 +42,14 @@ function cleanSave(o) {
 	if (Array.isArray(o.mounts)) for (let i = 1; i < MOUNTS.length; i++) if (o.mounts.includes(i)) s.mounts.push(i);
 	s.mount = s.mounts.includes(o.mount) ? o.mount : 0;
 	s.sound = o.sound !== false;
-	for (let n = 1; n <= LEVELS; n++) if (o.found && o.found[n]) s.found[n] = 1; // secret passages
+	for (const n of PATH) if (o.found && o.found[n]) s.found[n] = 1; // secret passages
 	s.mode = o.mode === undefined ? 1 : num(o.mode, 0, 2);
-	for (let n = 1; n <= LEVELS; n++) if (o.hero && o.hero[n]) s.hero[n] = 1; // won the heroic way
-	for (let n = 1; n <= LEVELS; n++) if (o.dare && o.dare[n]) s.dare[n] = 1; // the extra goal
+	for (const n of PATH) if (o.hero && o.hero[n]) s.hero[n] = 1; // won the heroic way
+	for (const n of PATH) if (o.dare && o.dare[n]) s.dare[n] = 1; // the extra goal
 	if (o.met && typeof o.met === "object") for (const k in o.met) if (/^([a-z]:[a-z0-9]{1,12}|set\d)$/.test(k)) s.met[k] = 1;
 	oldBosses(s);
 	const marks = (k, to, max, key = /^\d+$/) => { if (o[k] && typeof o[k] === "object") for (const i in o[k]) if (key.test(i) && !(i > to)) { const v = num(o[k][i], 0, max); if (v) s[k][i] = v; } };
-	marks("cards", 30, 1); marks("gears", LEVELS, 1); marks("kids", LEVELS, 1); marks("flip", LEVELS, 3); marks("fish", FISH.length, 999); marks("raid", RAIDS.length, 3); marks("parade", 0, 99999999, /^(all|[a-d])\d{0,2}$/);
+	marks("cards", 30, 1); marks("gears", LEVELS, 1); marks("kids", LEVELS, 1); marks("flip", LEVELS, 3); for (const k of ["gears", "kids", "flip"]) for (const n in s[k]) if (!ON_PATH.has(+n)) delete s[k][n]; marks("fish", FISH.length, 999); marks("raid", RAIDS.length, 3); marks("parade", 0, 99999999, /^(all|[a-d])\d{0,2}$/);
 	if (Array.isArray(o.hats)) for (let i = 1; i < HUTS.length; i++) if (o.hats.includes(i)) s.hats.push(i);
 	s.hat = s.hats.includes(o.hat) ? o.hat : 0; s.mhat = s.hats.includes(o.mhat) ? o.mhat : 0;
 	if (Array.isArray(o.built)) s.built = HOUSES.map((h) => h.id).filter((k) => o.built.includes(k));
@@ -64,6 +66,7 @@ function better(a, b) {
 }
 const readLocal = (key) => { try { const t = localStorage.getItem(key); return t ? cleanSave(JSON.parse(t)) : null; } catch { return null; } };
 const writeLocal = (key, s) => { try { localStorage.setItem(key, JSON.stringify(s)); return true; } catch { return false; } };
+try { const t = localStorage.getItem(KEY), o = t && JSON.parse(t); if (o && o.ts && !o.cut) localStorage.setItem("blue-world-400", t); } catch { /* no copy of the long way then */ }
 let save = readLocal(KEY) || cleanSave(null), localOk = true;
 let cloudDoc = null, cloudBusy = false, cloudAgain = false, cloudOk = false;
 
@@ -129,6 +132,8 @@ const FIELDS = [7, 1, 24, 9, 4, 3, 2, 1, 2, 9]; // bits, 62 in all; 18 more bits
 const FIELDS3 = [9, 2, 24, 22, 5, 4, 3, 1, 3, 10, 10, 6, 4, 3, 12, 2]; // 120 bits and 20 for typos
 const FIELDS4 = [9, 3, 24, 28, 5, 4, 3, 1, 3, 11, 14, 10, 4, 4, 12, 2, 16, 5, 2]; // 160 bits and 20 for typos
 const FIELDS2 = [8, 1, 24, 18, 5, 4, 3, 1, 3, 10, 8, 4, 8, 3]; // 100 bits and 20 for typos
+// A code since the way got shorter has another check number, so that both kinds can be told apart.
+const SHORT = 0x155n;
 const codeCheck = (v) => ((v * 0x9e3779b97f4a7c15n) & 0xffffffffffffffffn) >> 46n;
 const codeMask = (c) => ((c + 1n) * 0x2545f4914f6cdd1dn) & 0x3fffffffffffffffn;
 const packBits = (all, fields) => all.reduce((v, x, i) => (v << BigInt(fields[i])) | BigInt(x), 0n);
@@ -142,20 +147,24 @@ const houseBits = (s) => HOUSES.reduce((a, h, i) => a | (s.built.includes(h.id) 
 function toCode(s = save) {
 	const far = s.won2 || s.built.length || s.mode !== 1;
 	if (s.won3 || s.hats.length || s.clothes.some((i) => i > 10)) {
-		const v = packBits([s.top, s.won4 ? 4 : s.won3 ? 3 : s.won2 ? 2 : s.won ? 1 : 0, s.coins, bitsOf(s.own), s.eq, s.hearts, s.armor, s.magnet ? 1 : 0, s.pot, starSum(s), bitsOf(s.clothes), bitsOf(s.mounts), s.wear, s.mount, houseBits(s), s.mode, bitsOf(s.hats), s.hat, 0], FIELDS4), c = check2(v);
+		const v = packBits([s.top, s.won4 ? 4 : s.won3 ? 3 : s.won2 ? 2 : s.won ? 1 : 0, s.coins, bitsOf(s.own), s.eq, s.hearts, s.armor, s.magnet ? 1 : 0, s.pot, starSum(s), bitsOf(s.clothes), bitsOf(s.mounts), s.wear, s.mount, houseBits(s), s.mode, bitsOf(s.hats), s.hat, 0], FIELDS4), c = check2(v) ^ SHORT;
 		return spell(((v ^ mask4(c)) << 20n) | c, 36);
 	}
 	if (far) {
-		const v = packBits([s.top, s.won3 ? 3 : s.won2 ? 2 : s.won ? 1 : 0, s.coins, bitsOf(s.own), s.eq, s.hearts, s.armor, s.magnet ? 1 : 0, s.pot, starSum(s), bitsOf(s.clothes), bitsOf(s.mounts), s.wear, s.mount, houseBits(s), s.mode], FIELDS3), c = check2(v);
+		const v = packBits([s.top, s.won3 ? 3 : s.won2 ? 2 : s.won ? 1 : 0, s.coins, bitsOf(s.own), s.eq, s.hearts, s.armor, s.magnet ? 1 : 0, s.pot, starSum(s), bitsOf(s.clothes), bitsOf(s.mounts), s.wear, s.mount, houseBits(s), s.mode], FIELDS3), c = check2(v) ^ SHORT;
 		return spell(((v ^ mask3(c)) << 20n) | c, 28);
 	}
 	const two = s.won, own = bitsOf(s.own), base = [s.top, two ? (s.won2 ? 1 : 0) : 0, s.coins, own, s.eq, s.hearts, s.armor, s.magnet ? 1 : 0, s.pot, starSum(s)];
-	const v = two ? packBits([...base, bitsOf(s.clothes), bitsOf(s.mounts), s.wear, s.mount], FIELDS2) : packBits(base, FIELDS), c = two ? check2(v) : codeCheck(v);
+	const v = two ? packBits([...base, bitsOf(s.clothes), bitsOf(s.mounts), s.wear, s.mount], FIELDS2) : packBits(base, FIELDS), c = (two ? check2(v) : codeCheck(v)) ^ SHORT;
 	return two ? spell(((v ^ mask2(c)) << 20n) | c, 24) : spell(((v ^ codeMask(c)) << 18n) | c, 16);
 }
 function spell(k, n) { let t = ""; for (let i = 0; i < n; i++) { t = SIGNS[Number(k & 31n)] + t; k >>= 5n; } return t.match(/.{4}/g).join("-"); }
 // A code knows only the sum of the stars; they are spread over the finished levels.
-function spread(sum, done) { const stars = {}; for (let n = 1; n <= done; n++) stars[n] = clamp(Math.floor(sum / done) + (n <= sum % done ? 1 : 0), 1, 3); return stars; }
+// done: the last finished level. An old code has counted the stars of all ten levels of a world.
+function spread(sum, done, long) {
+	const stars = {}, way = PATH.filter((n) => n <= done), m = way.length, all = long && done ? Math.round((sum * m) / done) : sum;
+	way.forEach((n, i) => { stars[n] = clamp(Math.floor(all / m) + (i < all % m ? 1 : 0), 1, 3); }); return stars;
+}
 const ownList = (bits) => WEAPONS.map((_, i) => i).filter((i) => (bits >> i) & 1);
 const listOf = (bits) => Array.from({ length: 30 }, (_, i) => i).filter((i) => (bits >> i) & 1);
 function fromCode(text) {
@@ -166,22 +175,23 @@ function fromCode(text) {
 	let k = 0n;
 	for (const c of t) k = (k << 5n) | BigInt(SIGNS.indexOf(c));
 	if (t.length === 28) {
-		const c = k & 0xfffffn, v = (k >> 20n) ^ mask3(c);
-		if (check2(v) !== c) return null;
+		const c = k & 0xfffffn, v = (k >> 20n) ^ mask3(c), long = check2(v) === c;
+		if (!long && (check2(v) ^ SHORT) !== c) return null;
 		const [top, end, coins, own, eq, hearts, armor, magnet, pot, sum, clothes, mounts, wear, mount, built, mode] = unpackBits(v, FIELDS3);
-		return cleanSave({ top, won: end > 0, won2: end > 1, won3: end > 2, coins, own: ownList(own << 1), eq, hearts, armor, magnet: magnet === 1, pot, stars: spread(sum, end > 2 ? 300 : top - 1), clothes: ownList(clothes << 1), mounts: ownList(mounts << 1), wear, mount, built: HOUSES.filter((h, i) => (built >> i) & 1).map((h) => h.id), mode });
+		return cleanSave({ top, won: end > 0, won2: end > 1, won3: end > 2, coins, own: ownList(own << 1), eq, hearts, armor, magnet: magnet === 1, pot, stars: spread(sum, end > 2 ? 300 : top - 1, long), code: 1, cut: long ? 0 : 1, clothes: ownList(clothes << 1), mounts: ownList(mounts << 1), wear, mount, built: HOUSES.filter((h, i) => (built >> i) & 1).map((h) => h.id), mode });
 	}
 	if (t.length === 36) {
-		const c = k & 0xfffffn, v = (k >> 20n) ^ mask4(c);
-		if (check2(v) !== c) return null;
+		const c = k & 0xfffffn, v = (k >> 20n) ^ mask4(c), long = check2(v) === c;
+		if (!long && (check2(v) ^ SHORT) !== c) return null;
 		const [top, end, coins, own, eq, hearts, armor, magnet, pot, sum, clothes, mounts, wear, mount, built, mode, hats, hat] = unpackBits(v, FIELDS4);
-		return cleanSave({ top, won: end > 0, won2: end > 1, won3: end > 2, won4: end > 3, coins, own: ownList(own << 1), eq, hearts, armor, magnet: magnet === 1, pot, stars: spread(sum, end > 3 ? LEVELS : top - 1), clothes: listOf(clothes << 1), mounts: listOf(mounts << 1), wear, mount, built: HOUSES.map((h) => h.id).filter((_, i) => (built >> i) & 1), mode, hats: listOf(hats << 1), hat });
+		return cleanSave({ top, won: end > 0, won2: end > 1, won3: end > 2, won4: end > 3, coins, own: ownList(own << 1), eq, hearts, armor, magnet: magnet === 1, pot, stars: spread(sum, end > 3 ? LEVELS : top - 1, long), code: 1, cut: long ? 0 : 1, clothes: listOf(clothes << 1), mounts: listOf(mounts << 1), wear, mount, built: HOUSES.map((h) => h.id).filter((_, i) => (built >> i) & 1), mode, hats: listOf(hats << 1), hat });
 	}
 	const two = t.length === 24, c = two ? k & 0xfffffn : k & 0x3ffffn, v = two ? (k >> 20n) ^ mask2(c) : (k >> 18n) ^ codeMask(c);
-	if ((two ? check2(v) : codeCheck(v)) !== c) return null;
+	const sure = two ? check2(v) : codeCheck(v), before = sure === c;
+	if (!before && (sure ^ SHORT) !== c) return null;
 	const [top, end, coins, own, eq, hearts, armor, magnet, pot, sum, clothes, mounts, wear, mount] = unpackBits(v, two ? FIELDS2 : FIELDS);
-	const won = two || end === 1, won2 = two && end === 1, done = won2 ? 200 : won && !two ? 100 : top - 1, stars = spread(sum, done);
-	return cleanSave({ top, won, won2, coins, own: ownList(own << 1), eq, hearts, armor, magnet: magnet === 1, pot, stars, clothes: ownList(clothes << 1), mounts: ownList(mounts << 1), wear, mount });
+	const won = two || end === 1, won2 = two && end === 1, done = won2 ? 200 : won && !two ? 100 : top - 1, stars = spread(sum, done, before);
+	return cleanSave({ code: 1, cut: before ? 0 : 1, top, won, won2, coins, own: ownList(own << 1), eq, hearts, armor, magnet: magnet === 1, pot, stars, clothes: ownList(clothes << 1), mounts: ownList(mounts << 1), wear, mount });
 }
 // Codes from the first version of the game: base 36 fields and a check digit pair.
 function fromLongCode(s) {
@@ -192,7 +202,7 @@ function fromLongCode(s) {
 	for (const c of f[10]) k = k * 36n + BigInt(parseInt(c, 36));
 	const stars = {};
 	for (let n = 1; n <= 100; n++) { stars[n] = Number(k % 4n); k /= 4n; }
-	return cleanSave({ top, won: won === 1, coins, own: ownList(own), eq, hearts, armor, magnet: magnet === 1, pot, stars });
+	return cleanSave({ code: 1, top, won: won === 1, coins, own: ownList(own), eq, hearts, armor, magnet: magnet === 1, pot, stars });
 }
 
 // Rules of play -------------------------------------------------------------
@@ -681,7 +691,7 @@ function finish() {
 	if (n === 100 && !save.won) { save.won = true; save.top = 101; }
 	else if (n === 200 && !save.won2) { save.won2 = true; save.top = 201; }
 	else if (n === 300 && !save.won3) { save.won3 = true; save.top = 301; }
-	else if (n === save.top && n < LEVELS) save.top++;
+	else if (n === save.top && n < LEVELS) save.top = nextLevel(n);
 	if (n === LEVELS) save.won4 = true;
 	store();
 	G.result = { n, first, bonus, many, stars, coins: G.coins, clean: !G.deaths, secret: L.life.doors.length > 0, found: !!save.found[n], kid, sweets, gears: L.life.gate ? !!save.gears[n] : null, card: G.found, gift: G.gift, mirror: G.mirror, dare: G.dare ? dareText(G.dare) : "", daring, prize };
@@ -907,8 +917,8 @@ function paint() {
 const de = (v) => v.toLocaleString(LANG === "en" ? "en-GB" : "de-DE");
 const starRow = (n) => `<span class="stars" aria-label="${n} von 3 Sternen">${[1, 2, 3].map((i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</span>`;
 const opened = () => (save.won3 ? 40 : save.won2 ? 30 : save.won ? 20 : 10); // how many worlds are on the map
-const starMax = () => opened() * 30;
-const levelText = (n) => (n % 10 ? "Level " + n : "Level " + n + ": " + WORLDS[worldOf(n)].boss);
+const starMax = () => opened() * PER_WORLD * 3;
+const levelText = (n) => "Level " + levelNo(n) + (n % 10 ? "" : ": " + WORLDS[worldOf(n)].boss);
 let picked = 1;
 
 function show(name) {
@@ -922,8 +932,8 @@ function show(name) {
 	soundLabel(); lookLabel();
 	if (name === "title") {
 		const w = worldOf(save.top);
-		$("go").textContent = !isNew() ? `Level ${save.top} spielen` : "Spiel starten";
-		const news = save.top === 101 ? "Flamm Grudo ist besiegt, aber ein noch größerer Dämonenkönig ist da. Das Land der Blue Blys ist in Gefahr. Lars, du musst es schaffen!" : save.top === 201 ? "Zornak ist besiegt, aber jetzt ist es stockdunkel: Rudi Raffzahn hat die Sonne geklaut und ist damit ins All geflogen. Lars, hol sie zurück!" : save.top === 301 ? "Die Sonne scheint wieder, aber jetzt steigt das Meer. Da unten ist jemand furchtbar beleidigt. Lars, hol tief Luft!" : "";
+		$("go").textContent = !isNew() ? `Level ${levelNo(save.top)} spielen` : "Spiel starten";
+		const news = save.was ? `Neu: 5 statt 10 Level pro Welt! Aus Level ${save.was} wird Level ${levelNo(save.top)}, und Münzen zählen doppelt.` : save.top === 101 ? "Flamm Grudo ist besiegt, aber ein noch größerer Dämonenkönig ist da. Das Land der Blue Blys ist in Gefahr. Lars, du musst es schaffen!" : save.top === 201 ? "Zornak ist besiegt, aber jetzt ist es stockdunkel: Rudi Raffzahn hat die Sonne geklaut und ist damit ins All geflogen. Lars, hol sie zurück!" : save.top === 301 ? "Die Sonne scheint wieder, aber jetzt steigt das Meer. Da unten ist jemand furchtbar beleidigt. Lars, hol tief Luft!" : "";
 		if (news) $("story").textContent = news;
 		$("story").hidden = !isNew() && !news; $("progress").hidden = !$("story").hidden;
 		$("progress").innerHTML = `<b>Welt ${w + 1}: ${WORLDS[w].name}</b><span>${de(starSum())} von ${starMax()} Sternen</span><span><span class="coin"></span>${de(save.coins)} Münzen</span>`;
@@ -947,11 +957,11 @@ function show(name) {
 	else if (name === "end") {
 		const all = !!G && G.n === LEVELS, sun = !!G && G.n === 300, mid = !!G && G.n === 200;
 		$("endTitle").textContent = all ? "Ein Platz am Tisch" : sun ? "Guten Morgen, Welt!" : mid ? "Lars der Retter" : "Die Welt ist wieder blau";
-		$("endText").textContent = all ? `Der Krake war die ganze Zeit eingeladen, das Meer ist wieder da, wo es hingehört, und der Abwasch ist fertig. Du hast alle ${LEVELS} Level bestanden und ${de(starSum())} von ${starMax()} Sternen.`
+		$("endText").textContent = all ? `Der Krake war die ganze Zeit eingeladen, das Meer ist wieder da, wo es hingehört, und der Abwasch ist fertig. Du hast alle ${PATH.length} Level bestanden und ${de(starSum())} von ${starMax()} Sternen.`
 			: sun ? "Rudi hatte nur Angst im Dunkeln. Jetzt schenkt Lars ihm ein Nachtlicht, und die Sonne darf nach Hause. Alles ist gut. Nur die Socken sind plötzlich nass. Warum steigt denn da das Meer?"
 			: mid ? "Er hat es geschafft! Zornak ist besiegt, und seine Burgen stehen leer. Doch mitten in der Feier geht das Licht aus. Rudi Raffzahn hat die Sonne geklaut und ist damit ins All geflogen. Lars, hol sie zurück!"
-			: "Lars hat 100 Level bestanden, Flamm Grudo ist gelöscht. Doch während die Blue Blys feiern, zieht ein noch größerer Dämonenkönig ins Land. Lars der Retter ist bereit zu kämpfen. Schafft er es?";
-		$("endGo").textContent = all ? "Weltkarte" : `Weiter zu Level ${G ? G.n + 1 : save.top}`;
+			: "Lars hat 50 Level bestanden, Flamm Grudo ist gelöscht. Doch während die Blue Blys feiern, zieht ein noch größerer Dämonenkönig ins Land. Lars der Retter ist bereit zu kämpfen. Schafft er es?";
+		$("endGo").textContent = all ? "Weltkarte" : `Weiter zu Level ${levelNo(G ? nextLevel(G.n) : save.top)}`;
 	}
 	resize(); paint();
 	const f = document.querySelector(`#${name} [data-first]`);
@@ -979,13 +989,13 @@ function enter(n, mirror = false) {
 }
 function play(n, job = null, mirror = false) {
 	if (job && job.n) n = job.n;
-	giveBack(); if (job && job.kit) lend(job.kit);
+	giveBack(); save.was = 0; if (job && job.kit) lend(job.kit);
 	newGame(n, job, mirror); paused = false; hudKey = ""; document.body.classList.remove("paused");
 	$("pause").hidden = true;
 	show("play");
 	$("restart").hidden = !!(job && (job.calm || job.noAgain)); document.body.classList.toggle("rudi", !!(job && job.hero)); $("modeBtn").hidden = !!(job && (job.calm || job.fair));
 	document.body.classList.toggle("calm", !!(job && job.calm));
-	banner(job ? job.title : mirror ? `Spiegelwelt, Level ${n}` : G.L.motto ? `Level ${n}: ${G.L.motto}` : levelText(n));
+	banner(job ? job.title : mirror ? `Spiegelwelt, Level ${levelNo(n)}` : G.L.motto ? `Level ${levelNo(n)}: ${G.L.motto}` : levelText(n));
 }
 let bannerT = 0;
 function banner(s) { $("banner").textContent = s; $("banner").classList.add("on"); clearTimeout(bannerT); bannerT = setTimeout(() => $("banner").classList.remove("on"), 1700); }
@@ -1006,9 +1016,9 @@ function buildMap() {
 	$("worlds").innerHTML = WORLDS.slice(0, opened()).map((w, i) => {
 		const white = [7, 8, 9, 11, 12, 13, 14, 15, 18, 19, 20, 22, 23, 25, 26, 27, 28, 29, 32, 33, 35, 37, 38, 39].includes(i), two = i > 9 && white, pale = [1, 6, 21, 24].includes(i);
 		const lock = i * 10 + 1 > save.top;
-		return `<article style="--a:${i === 27 ? w.dark : two ? w.hills[2] : pale ? w.hills[0] : w.sky[0]};--b:${two ? w.dark : pale ? w.hills[1] : w.hills[2]};--on:${white ? "#fff" : "#0b1b52"}" class="${lock ? "lock" : ""}"><header><h3>Welt ${i + 1}: ${w.name}</h3><p>Boss: ${w.boss}</p></header><canvas width="180" height="180" data-boss="${i}" aria-hidden="true"></canvas><ol>${Array.from({ length: 10 }, (_, k) => {
-			const n = i * 10 + k + 1, open = flip ? !!save.stars[n] : n <= save.top, got = (flip ? save.flip : save.stars)[n];
-			return `<li><button id="level-${n}" data-n="${n}" ${open ? "" : "disabled"} class="${n === save.top && !save.stars[n] && !flip ? "now" : ""} ${k === 9 ? "boss" : ""}${save.found[n] ? " found" : ""}${save.hero[n] ? " hero" : ""}${save.dare[n] ? " dare" : ""}" aria-label="${levelText(n)}${save.found[n] ? ", Geheimgang gefunden" : ""}${save.hero[n] ? ", heldenhaft geschafft" : ""}${save.dare[n] ? ", Mutprobe geschafft" : ""}${open ? "" : ", noch gesperrt"}">${n}</button>${got ? starRow(got) : ""}</li>`;
+		return `<article style="--a:${i === 27 ? w.dark : two ? w.hills[2] : pale ? w.hills[0] : w.sky[0]};--b:${two ? w.dark : pale ? w.hills[1] : w.hills[2]};--on:${white ? "#fff" : "#0b1b52"}" class="${lock ? "lock" : ""}"><header><h3>Welt ${i + 1}: ${w.name}</h3><p>Boss: ${w.boss}</p></header><canvas width="180" height="180" data-boss="${i}" aria-hidden="true"></canvas><ol>${PATH.slice(i * PER_WORLD, (i + 1) * PER_WORLD).map((n, k) => {
+			const open = flip ? !!save.stars[n] : n <= save.top, got = (flip ? save.flip : save.stars)[n];
+			return `<li><button id="level-${n}" data-n="${n}" ${open ? "" : "disabled"} class="${n === save.top && !save.stars[n] && !flip ? "now" : ""} ${k === 4 ? "boss" : ""}${save.found[n] ? " found" : ""}${save.hero[n] ? " hero" : ""}${save.dare[n] ? " dare" : ""}" aria-label="${levelText(n)}${save.found[n] ? ", Geheimgang gefunden" : ""}${save.hero[n] ? ", heldenhaft geschafft" : ""}${save.dare[n] ? ", Mutprobe geschafft" : ""}${open ? "" : ", noch gesperrt"}">${levelNo(n)}</button>${got ? starRow(got) : ""}</li>`;
 		}).join("")}</ol></article>`;
 	}).join("");
 	for (const c of document.querySelectorAll("[data-boss]")) { const x = c.getContext("2d"), i = +c.dataset.boss; const z = i > 9 ? 1.42 : 1.62; x.translate(88, 170); x.scale(z, z); drawMonster(x, i, i * 1.7, { dir: 1, open: 0.6, arm: 0.2 }); }
@@ -1091,22 +1101,22 @@ const FREED = [
 ];
 function buildResult() {
 	const r = G.result, w = worldOf(r.n);
-	$("resTitle").textContent = r.n % 10 ? `Level ${r.n} geschafft` : `${WORLDS[w].boss} ist besiegt`;
-	if (r.mirror) $("resTitle").textContent = `Spiegelwelt: Level ${r.n} geschafft`;
+	$("resTitle").textContent = r.n % 10 ? `Level ${levelNo(r.n)} geschafft` : `${WORLDS[w].boss} ist besiegt`;
+	if (r.mirror) $("resTitle").textContent = `Spiegelwelt: Level ${levelNo(r.n)} geschafft`;
 	$("resStars").innerHTML = starRow(r.stars);
-	$("resText").textContent = r.n % 10 ? FREED[(r.n * 5) % FREED.length].replace(/\{b\}/g, BLYS[(r.n * 4) % BLYS.length]) : `Die Welt ${WORLDS[w].name} gehört wieder den Blue Blys.`;
+	$("resText").textContent = r.n % 10 ? FREED[(levelNo(r.n) * 5) % FREED.length].replace(/\{b\}/g, BLYS[(levelNo(r.n) * 4 + worldOf(r.n)) % BLYS.length]) : `Die Welt ${WORLDS[w].name} gehört wieder den Blue Blys.`;
 	$("resList").innerHTML = [["Bis zum Käfig gekommen", true], ["80 % der Münzen gesammelt", r.many], ["Ohne Niederlage", r.clean], ...(r.secret ? [["Geheimgang gefunden", r.found]] : []), ...(r.kid === null ? [] : [["Hasenkind heil nach Hause gebracht", r.kid]]), ...(r.gears === null ? [] : [["Hebelkammer gelöst", r.gears]]), ...(r.dare ? [["Mutprobe: " + r.dare, r.daring]] : [])].map(([a, b]) => `<li class="${b ? "on" : ""}">${a}</li>`).join("");
 	$("resCoins").textContent = `${de(r.coins)} Münzen gesammelt, ${de(r.bonus)} als Belohnung` + (r.prize ? `, ${de(r.prize)} für die Mutprobe` : "") + (r.sweets ? `, ${de(r.sweets)} vom Hasenkind` : "");
 	$("resCard").hidden = r.card === undefined; if (r.card !== undefined) $("resCard").innerHTML = `<b>Rudis Postkarte ${r.card + 1} von 30</b><p>${POSTCARDS[r.card]}</p>` + (r.gift ? `<p>${GRANNY}</p><p>Und Rudi schenkt dir seine Ersatzmütze.</p>` : "");
 	const k = nextBuy();
 	const can = k > 0 && save.coins >= cost(WEAPONS[k].price);
 	$("resShop").textContent = can ? `${WEAPONS[k].name} kaufen` : "Zum Laden";
-	$("next").textContent = r.mirror && !save.stars[r.n + 1] ? "Zur Weltkarte" : `Weiter zu Level ${r.n + 1}`;
+	$("next").textContent = r.mirror && !save.stars[nextLevel(r.n)] ? "Zur Weltkarte" : `Weiter zu Level ${levelNo(nextLevel(r.n))}`;
 	$("resSave").hidden = r.n % 10 > 0 || cloudOk; // once a world, if the save is on this device only
 }
 
 // The save: where it is kept, the code, loading a code and undoing that.
-const facts = (s) => `Level ${s.top}, ${de(starSum(s))} Sterne, ${de(s.coins)} Münzen`;
+const facts = (s) => `Level ${levelNo(s.top)}, ${de(starSum(s))} Sterne, ${de(s.coins)} Münzen`;
 function savePlace() {
 	$("savePlace").textContent = cloudOk ? "Gesichert auf diesem Gerät und in deinem Claude-Konto." : localOk ? "Gesichert nur auf diesem Gerät. Safari und das Symbol auf dem Home-Bildschirm haben getrennte Spielstände. Mit dem Code nimmst du deinen Stand mit." : "Dieser Browser speichert nichts. Schreib dir den Code auf, bevor du das Spiel schließt.";
 }
@@ -1160,7 +1170,7 @@ function hud() {
 	$("hearts").innerHTML = h;
 	$("hearts").setAttribute("aria-label", `${p.hp / 2} von ${maxHp() / 2} Herzen`);
 	$("hudCoins").textContent = de(save.coins);
-	$("hudLevel").textContent = G.job ? G.job.label : "Level " + G.n;
+	$("hudLevel").textContent = G.job ? G.job.label : "Level " + levelNo(G.n);
 	$("potN").textContent = save.pot;
 	if (!old || +$("swap").dataset.k !== save.eq) {
 		$("swap").dataset.k = save.eq; $("swap").setAttribute("aria-label", "Waffe wechseln, jetzt " + WEAPONS[save.eq].name);
@@ -1298,9 +1308,9 @@ addEventListener("hashchange", () => linkLevel() || linkRace());
 $("go").onclick = () => enter(save.top);
 for (const b of document.querySelectorAll(".lang")) { b.textContent = LANG === "en" ? "DE" : "EN"; b.setAttribute("aria-label", LANG === "en" ? "Deutsch" : "English"); b.onclick = () => { store(); setLang(LANG === "en" ? "de" : "en"); }; }
 $("modeBtn").onclick = () => { setMode((save.mode + 1) % MODES.length); $("modeBtn").textContent = `Schwierigkeit: ${MODES[save.mode].name}`; };
-$("endGo").onclick = () => (G && G.n < LEVELS ? enter(G.n + 1) : show("map"));
+$("endGo").onclick = () => (G && G.n < LEVELS ? enter(nextLevel(G.n)) : show("map"));
 $("start").onclick = () => play(picked);
-$("next").onclick = () => (G.mirror && !save.stars[G.n + 1] ? show("map") : enter(G.n + 1, G.mirror));
+$("next").onclick = () => (G.mirror && !save.stars[nextLevel(G.n)] ? show("map") : enter(nextLevel(G.n), G.mirror));
 $("again").onclick = () => play(G.n, G.job, G.mirror);
 $("raceSel").onchange = () => { raceN = +$("raceSel").value; raceBest(); };
 $("resume").onclick = () => setPause(false);

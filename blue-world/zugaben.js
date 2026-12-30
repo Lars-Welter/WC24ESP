@@ -6,18 +6,20 @@
 
 // Which level of a world has what -----------------------------------------------------------
 
-// Every world gives away three of its days: a room with levers, a child and, now and then, twins.
+// Every world gives away two of its days: a room with levers and a child. In many worlds twins guard the
+// cage behind the lever room.
+const TWIN_DAYS = new Set();
 const planOf = (() => {
 	const list = {};
 	for (let w = 0; w < 40; w++) {
 		const r = rng(w * 577 + 29), days = [2, 3, 4, 5, 6, 7, 8, 9].filter((d) => !quirkOf(w * 10 + d)), take = () => days.splice(Math.floor(r() * days.length), 1)[0], put = (k) => { const d = take(); if (d) list[w * 10 + d] = k; };
-		if (w > 0) put("gears");
+		let g = 0; if (w > 0) { put("gears"); for (const n in list) if (list[n] === "gears") g = Math.max(g, +n); }
 		put("kid");
-		if (w > 1 && w % 5 !== 4) put("twins");
+		if (w > 1 && w % 5 !== 4) TWIN_DAYS.add(g);
 	}
 	return (n) => list[n] || "";
 })();
-const cardLevel = (i) => i * 10 + 2 + ((i * 5 + 3) % 8); // postcard i lies in this level
+const cardLevel = (i) => PATH.slice(i * 5 + 1, i * 5 + 4).find((n) => !planOf(n)); // postcard i lies where neither a lever room nor a child is
 
 // Rudi's postcards ----------------------------------------------------------------------------
 
@@ -396,8 +398,8 @@ function kidHome() { const k = G.L.life.kid; if (!k || k.st !== 1) return false;
 function buildFinds() {
 	const n = cardSum();
 	$("cardText").textContent = n > 29 ? "Alle dreißig Karten! Und Oma hat geantwortet." : `Rudi hat seiner Oma jeden Tag geschrieben und die Karten unterwegs verloren. In jeder der ersten 30 Welten liegt eine. Achte auf das Funkeln in der Luft. Gefunden: ${n} von 30.`;
-	$("cardList").innerHTML = POSTCARDS.map((s, i) => (save.cards[i + 1] ? `<li><b>Karte ${i + 1}: ${WORLDS[i].name}</b><p>${s}</p></li>` : i * 10 < save.top ? `<li class="off"><b>Karte ${i + 1}: ${WORLDS[i].name}</b><p>${save.top > cardLevel(i) ? `Funkelt noch in Level ${cardLevel(i)}` : "Noch nicht entdeckt"}</p></li>` : "")).join("") + (n > 29 ? `<li class="last"><b>Omas Antwort</b><p>${GRANNY}</p></li>` : "");
+	$("cardList").innerHTML = POSTCARDS.map((s, i) => (save.cards[i + 1] ? `<li><b>Karte ${i + 1}: ${WORLDS[i].name}</b><p>${s}</p></li>` : i * 10 < save.top ? `<li class="off"><b>Karte ${i + 1}: ${WORLDS[i].name}</b><p>${save.top > cardLevel(i) ? `Funkelt noch in Level ${levelNo(cardLevel(i))}` : "Noch nicht entdeckt"}</p></li>` : "")).join("") + (n > 29 ? `<li class="last"><b>Omas Antwort</b><p>${GRANNY}</p></li>` : "");
 	buildFish();
-	const list = (o) => Object.keys(o).length, kids = Array.from({ length: opened() * 10 }, (_, i) => i + 1).filter((i) => planOf(i) === "kid").length, gears = Array.from({ length: opened() * 10 }, (_, i) => i + 1).filter((i) => planOf(i) === "gears").length;
+	const list = (o) => Object.keys(o).length, way = PATH.slice(0, opened() * PER_WORLD), kids = way.filter((i) => planOf(i) === "kid").length, gears = way.filter((i) => planOf(i) === "gears").length;
 	$("findSum").innerHTML = [["Hasenkinder heil nach Hause gebracht", list(save.kids), kids], ["Hebelkammern gelöst", list(save.gears), gears], ["Hüte im Schrank", save.hats.length, HUTS.length - 1]].map(([a, b, d]) => `<li><b>${a}</b><span>${b} von ${d}</span></li>`).join("");
 }

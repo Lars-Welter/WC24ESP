@@ -253,8 +253,8 @@ function drawWatch(c, w, t) {
 	c.restore(); if (w.nap) drawNap(c, { id: w.look, x: 0, y: 0, h: 30 }, t);
 }
 function buildRaids() {
-	$("raidText").textContent = raidNews || (save.top >= RAID_FROM ? "Heute bist du Rudi Raffzahn. Sammle nichts, klau es! Lass dich nicht von der Nachtwache sehen: Wer stillsteht, ist ein Sack Kartoffeln." : `Rudi übt noch. Seine Raubzüge beginnen, wenn du Level ${RAID_FROM} erreicht hast.`); raidNews = "";
-	$("raidList").innerHTML = RAIDS.map(([, name, text], k) => { const open = raidOpen(k), s = save.raid[k + 1]; return `<button data-raid="${k}" ${open ? "" : "disabled"}><b>${k + 1}. ${open ? name : "???"}</b><span>${open ? text : k ? "Erst den Raubzug davor schaffen" : `Ab Level ${RAID_FROM}`}</span>${s ? starRow(s) : ""}</button>`; }).join("");
+	$("raidText").textContent = raidNews || (save.top >= RAID_FROM ? "Heute bist du Rudi Raffzahn. Sammle nichts, klau es! Lass dich nicht von der Nachtwache sehen: Wer stillsteht, ist ein Sack Kartoffeln." : `Rudi übt noch. Seine Raubzüge beginnen, wenn du Level ${levelNo(RAID_FROM)} erreicht hast.`); raidNews = "";
+	$("raidList").innerHTML = RAIDS.map(([, name, text], k) => { const open = raidOpen(k), s = save.raid[k + 1]; return `<button data-raid="${k}" ${open ? "" : "disabled"}><b>${k + 1}. ${open ? name : "???"}</b><span>${open ? text : k ? "Erst den Raubzug davor schaffen" : `Ab Level ${levelNo(RAID_FROM)}`}</span>${s ? starRow(s) : ""}</button>`; }).join("");
 	const f = [...$("raidList").querySelectorAll("button:not([disabled])")].pop(); if (f) f.focus({ preventScroll: true });
 }
 
@@ -290,7 +290,7 @@ function drawGhost(c, t, a, fit, name) {
 function raceJob(n, foe) {
 	const path = [], mine = myRaces()[n];
 	return {
-		fair: true, kit: { ...kitFor(worldOf(n)), hat: 0 }, label: `Rennen, Level ${n}`, title: foe ? "Geisterrennen" : `Rennen, Level ${n}`, n, path, foe, make: () => makeLevel(n),
+		fair: true, kit: { ...kitFor(worldOf(n)), hat: 0 }, label: `Rennen, ${raceName(n)}`, title: foe ? "Geisterrennen" : `Rennen, ${raceName(n)}`, n, path, foe, make: () => makeLevel(n),
 		step() { if (!G.room && !G.dead && path.length / 2 < G.t * 10 && path.length < 9000) path.push(Math.round(G.p.x), Math.round(G.p.y)); },
 		draw(c, t) { if (mine) drawGhost(c, t, mine.p, 0, "Du"); if (foe) drawGhost(c, t, foe.p, 2, foe.name || "Gast"); },
 		over(c) { big(c, VW / 2, VH > VW ? 142 : 84, clockText(G.t * 1000), 16, "#ffe45c"); },
@@ -301,19 +301,21 @@ function raceJob(n, foe) {
 		},
 	};
 }
+// Links from the time with 400 levels may lead to one that is no longer on the way.
+const raceName = (n) => (ON_PATH.has(n) ? "Level " + levelNo(n) : "Zusatzlevel " + n);
 function buildRace() {
-	const done = Object.keys(save.stars).map(Number).filter((n) => n <= LEVELS).sort((a, b) => a - b), ids = [...new Set([...done, ...(rival ? [rival.n] : [])])].sort((a, b) => a - b); if (!ids.includes(raceN)) raceN = rival ? rival.n : ids[ids.length - 1] || 0;
+	const done = Object.keys(save.stars).map(Number).filter((n) => ON_PATH.has(n)).sort((a, b) => a - b), ids = [...new Set([...done, ...(rival ? [rival.n] : [])])].sort((a, b) => a - b); if (!ids.includes(raceN)) raceN = rival ? rival.n : ids[ids.length - 1] || 0;
 	$("raceText").textContent = raceNews || "Lauf ein Level so schnell du kannst. Danach verschickst du deinen besten Lauf als Link, und andere treten gegen deinen Geist an. Alle haben dieselbe Ausrüstung."; raceNews = "";
-	$("raceFoe").hidden = !rival; if (rival) { $("raceFoeT").textContent = `${rival.name || "Jemand"} fordert dich heraus: Level ${rival.n} in ${clockText(rival.t)}. Bist du schneller?`; }
+	$("raceFoe").hidden = !rival; if (rival) { $("raceFoeT").textContent = `${rival.name || "Jemand"} fordert dich heraus: ${raceName(rival.n)} in ${clockText(rival.t)}. Bist du schneller?`; }
 	$("raceNone").hidden = ids.length > 0; $("raceOwn").hidden = !ids.length;
-	$("raceSel").innerHTML = ids.map((n) => `<option value="${n}">${levelText(n)}</option>`).join(""); $("raceSel").value = raceN; raceBest();
+	$("raceSel").innerHTML = ids.map((n) => `<option value="${n}">${ON_PATH.has(n) ? levelText(n) : raceName(n)}</option>`).join(""); $("raceSel").value = raceN; raceBest();
 }
 function raceBest() { const m = myRaces()[raceN]; $("raceBest").textContent = m ? `Deine Bestzeit: ${clockText(m.t)}. Der blasse Lars im Level bist du selbst.` : "Hier bist du noch kein Rennen gelaufen."; $("raceShare").hidden = !m; $("raceMsg").textContent = ""; }
 const raceLink = () => { const m = myRaces()[raceN]; return `${homeLink()}#G=${raceCode(raceN, m.t, m.p, $("raceName").value)}`; };
 function raceClick(b) {
 	if (b.id === "raceFoeGo") play(rival.n, raceJob(rival.n, rival));
 	else if (b.id === "raceGo") play(raceN, raceJob(raceN, rival && rival.n === raceN ? rival : null));
-	else if (b.id === "raceSend") { const m = myRaces()[raceN], name = cleanName($("raceName").value).trim(); try { localStorage.setItem(RACE_KEY + "-name", name); } catch { /* not kept */ } pass(`Blue World: Ich habe Level ${raceN} in ${clockText(m.t)} geschafft. Schlag meinen Geist! ${raceLink()}`, $("raceMsg")); }
+	else if (b.id === "raceSend") { const m = myRaces()[raceN], name = cleanName($("raceName").value).trim(); try { localStorage.setItem(RACE_KEY + "-name", name); } catch { /* not kept */ } pass(`Blue World: Ich habe ${raceName(raceN)} in ${clockText(m.t)} geschafft. Schlag meinen Geist! ${raceLink()}`, $("raceMsg")); }
 	else return false; return true;
 }
 function linkRace() {

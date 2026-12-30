@@ -174,6 +174,6 @@ function songFor(n, fight) {
 	if (fight && w > 19) return { id: "boss" + n, song: n === 300 ? RUDI_SONG : BOSS_SONG_3, shift: n === 300 ? 0 : [0, 3, -1, 2, 5, 1, 4, -2, 6, 0][w - 20], from: 0 };
 	if (fight && w > 9) return { id: "boss" + n, song: n === 200 ? ZORNAK_SONG : BOSS_SONG_2, shift: n === 200 ? 0 : [0, 3, 5, 1, -1, 4, 2, 6, -2, 0][w - 10], from: 0 };
 	if (fight) return { id: "boss" + n, song: n === 100 ? GRUDO_SONG : BOSS_SONG, shift: n === 100 ? 0 : [0, 3, -2, 1, 5, 2, -1, 4, 3][w], from: 0 };
-	const turn = ((n - 1) % 10) >> 1;
-	return { id: "w" + n, song: SONGS[w][(n - 1) % 2], shift: [0, 2, -1, 1, 3][turn], from: [0, 8, 0, 8, 0][turn] };
+	const turn = turnOf(n);
+	return { id: "w" + n, song: SONGS[w][turn % 2], shift: [0, 2, -1, 1, 3][turn], from: [0, 8, 0, 8, 0][turn] };
 }

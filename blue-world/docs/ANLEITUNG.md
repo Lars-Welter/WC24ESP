@@ -5,7 +5,7 @@
 ## Ziel
 
 Laufe nach rechts, sammle Münzen und besiege Monster. Am Ende jedes Levels bewacht ein Wächter einen
-Käfig. Besiege ihn und befreie den Blue Bly. Alle zehn Level wartet ein Boss.
+Käfig. Besiege ihn und befreie den Blue Bly. Jede Welt hat fünf Level, im fünften wartet ein Boss.
 
 Für jedes Level gibt es bis zu drei Sterne:
 
@@ -39,71 +39,71 @@ Deine eigene Wahl hat immer Vorrang.
 
 | Welt | Level | Boss |
 | --- | --- | --- |
-| Blauwiesen | 1 bis 10 | Glutzahn |
-| Kristallwald | 11 bis 20 | Dornenbrand |
-| Perlenküste | 21 bis 30 | Siedeschere |
-| Nebelmoor | 31 bis 40 | Qualmkönig |
-| Eisgipfel | 41 bis 50 | Schmelzer |
-| Wolkeninseln | 51 bis 60 | Blitzbrand |
-| Aschewüste | 61 bis 70 | Aschenhaupt |
-| Glutminen | 71 bis 80 | Schlackenkoloss |
-| Lavaschlucht | 81 bis 90 | Magmora |
-| Flammenfestung | 91 bis 100 | Flamm Grudo |
+| Blauwiesen | 1 bis 5 | Glutzahn |
+| Kristallwald | 6 bis 10 | Dornenbrand |
+| Perlenküste | 11 bis 15 | Siedeschere |
+| Nebelmoor | 16 bis 20 | Qualmkönig |
+| Eisgipfel | 21 bis 25 | Schmelzer |
+| Wolkeninseln | 26 bis 30 | Blitzbrand |
+| Aschewüste | 31 bis 35 | Aschenhaupt |
+| Glutminen | 36 bis 40 | Schlackenkoloss |
+| Lavaschlucht | 41 bis 45 | Magmora |
+| Flammenfestung | 46 bis 50 | Flamm Grudo |
 
 ### Teil 2: Der Dämonenkönig
 
-Teil 2 öffnet sich, sobald Flamm Grudo in Level 100 besiegt ist.
+Teil 2 öffnet sich, sobald Flamm Grudo in Level 50 besiegt ist.
 
 | Welt | Level | Boss |
 | --- | --- | --- |
-| Hasenhügel | 101 bis 110 | Rammbock Brakk |
-| Tropfsteinhöhlen | 111 bis 120 | Höhlenfürst Grolm |
-| Dschungeltempel | 121 bis 130 | Tempelwächter Kazul |
-| Versunkene Stadt | 131 bis 140 | Tiefenfürst Nerox |
-| Geisterburg | 141 bis 150 | Graf Schauder |
-| Pilzgrotten | 151 bis 160 | Sporenkönig Morsch |
-| Sonnentempel | 161 bis 170 | Sonnenpriester Rahun |
-| Himmelsschloss | 171 bis 180 | Sturmritter Vargo |
-| Drachenburg | 181 bis 190 | Drachenlord Skorr |
-| Dämonenpalast | 191 bis 200 | Dämonenkönig Zornak |
+| Hasenhügel | 51 bis 55 | Rammbock Brakk |
+| Tropfsteinhöhlen | 56 bis 60 | Höhlenfürst Grolm |
+| Dschungeltempel | 61 bis 65 | Tempelwächter Kazul |
+| Versunkene Stadt | 66 bis 70 | Tiefenfürst Nerox |
+| Geisterburg | 71 bis 75 | Graf Schauder |
+| Pilzgrotten | 76 bis 80 | Sporenkönig Morsch |
+| Sonnentempel | 81 bis 85 | Sonnenpriester Rahun |
+| Himmelsschloss | 86 bis 90 | Sturmritter Vargo |
+| Drachenburg | 91 bis 95 | Drachenlord Skorr |
+| Dämonenpalast | 96 bis 100 | Dämonenkönig Zornak |
 
 ![Drachenlord Skorr in seiner Burg](bilder/drachenlord.png)
 
 ### Teil 3: Rudi und die Sonne
 
-Teil 3 öffnet sich, sobald Zornak in Level 200 besiegt ist.
+Teil 3 öffnet sich, sobald Zornak in Level 100 besiegt ist.
 
 | Welt | Level | Boss |
 | --- | --- | --- |
-| Mondwiesen | 201 bis 210 | Kraterkönig Plopp |
-| Käsemond | 211 bis 220 | Baron von Löcherig |
-| Rostplanet | 221 bis 230 | Schrottkapitän Nieten |
-| Ringstadt | 231 bis 240 | Wachtmeister Blech |
-| Eiskomet | 241 bis 250 | Zitterzahn der Kalte |
-| Neonplanet | 251 bis 260 | DJ Donnerbass |
-| Gewitterriese | 261 bis 270 | Blitzgräfin Zack |
-| Traumnebel | 271 bis 280 | Der große Gähner |
-| Schwarzes Loch | 281 bis 290 | Nimmersatt |
-| Rudis Sonnenpalast | 291 bis 300 | Rudi 3000 |
+| Mondwiesen | 101 bis 105 | Kraterkönig Plopp |
+| Käsemond | 106 bis 110 | Baron von Löcherig |
+| Rostplanet | 111 bis 115 | Schrottkapitän Nieten |
+| Ringstadt | 116 bis 120 | Wachtmeister Blech |
+| Eiskomet | 121 bis 125 | Zitterzahn der Kalte |
+| Neonplanet | 126 bis 130 | DJ Donnerbass |
+| Gewitterriese | 131 bis 135 | Blitzgräfin Zack |
+| Traumnebel | 136 bis 140 | Der große Gähner |
+| Schwarzes Loch | 141 bis 145 | Nimmersatt |
+| Rudis Sonnenpalast | 146 bis 150 | Rudi 3000 |
 
 ![Der Kampf gegen Rudi 3000](bilder/rudi.png)
 
 ### Teil 4: Kunibert und das Meer
 
-Teil 4 öffnet sich, sobald Rudi 3000 in Level 300 besiegt ist.
+Teil 4 öffnet sich, sobald Rudi 3000 in Level 150 besiegt ist.
 
 | Welt | Level | Boss |
 | --- | --- | --- |
-| Sonnenriff | 301 bis 310 | Klaus von Kneif |
-| Seegraswald | 311 bis 320 | Diva Serafina |
-| Quallenbucht | 321 bis 330 | Tante Quabbel |
-| Schiffsfriedhof | 331 bis 340 | Käpt'n Gräte |
-| Perlental | 341 bis 350 | Madame Klapp |
-| Blubberberge | 351 bis 360 | Baron Stachelback |
-| Eismeer | 361 bis 370 | Walter Walross |
-| Unterstadt | 371 bis 380 | Hausmeister Hai |
-| Tiefseegraben | 381 bis 390 | Frau Laterna |
-| Krakenburg | 391 bis 400 | Kunibert Krake |
+| Sonnenriff | 151 bis 155 | Klaus von Kneif |
+| Seegraswald | 156 bis 160 | Diva Serafina |
+| Quallenbucht | 161 bis 165 | Tante Quabbel |
+| Schiffsfriedhof | 166 bis 170 | Käpt'n Gräte |
+| Perlental | 171 bis 175 | Madame Klapp |
+| Blubberberge | 176 bis 180 | Baron Stachelback |
+| Eismeer | 181 bis 185 | Walter Walross |
+| Unterstadt | 186 bis 190 | Hausmeister Hai |
+| Tiefseegraben | 191 bis 195 | Frau Laterna |
+| Krakenburg | 196 bis 200 | Kunibert Krake |
 
 ![Kunibert Krake in seiner Burg](bilder/kunibert.png)
 
@@ -179,13 +179,13 @@ goldenen Schild oder in der goldenen Rüstung hält besonders viel aus.
 
 Im All ist die Schwerkraft kleiner: Sprünge gehen höher und weiter.
 
-In jedem siebten Level einer Welt ist es drinnen dunkel. Die Lampe des Höhlenforschers hilft.
+In manchen Leveln ist es drinnen dunkel. Die Lampe des Höhlenforschers hilft.
 
 ![Ein dunkles Level in den Tropfsteinhöhlen](bilder/dunkel.png)
 
 ## Besondere Tage
 
-An 78 Tagen gelten andere Regeln, ab Welt 2 zweimal je Welt. Am Anfang des Levels steht, was los ist.
+An 39 Tagen gelten andere Regeln, ab Welt 2 einmal je Welt. Am Anfang des Levels steht, was los ist.
 
 | Tag | Was anders ist |
 | --- | --- |
@@ -220,14 +220,14 @@ geraten sie in Streit. Dann hauen sie sich gegenseitig, und du hast freie Bahn.
 
 ## Mutproben
 
-Ab Level 3 gibt es in jedem Level eine Mutprobe, zum Beispiel „Besiege den Wächter ohne einen Treffer“ oder
+Ab Level 2 gibt es in jedem Level eine Mutprobe, zum Beispiel „Besiege den Wächter ohne einen Treffer“ oder
 „Sammle 90 Prozent der Münzen“. Sie steht am Anfang da und in der Pause. Du musst sie nicht schaffen, aber es
 gibt Münzen dafür und einen orangen Punkt auf der Karte. Mit der Zahl der Mutproben steigt dein Rang, vom
 Angsthasen bis zur Legende mit langen Löffeln.
 
 ## Geheimnisse und Begegnungen
 
-**Geheimgänge** gibt es ab Level 3 in fast jedem Level. Achte auf Büsche, die wackeln und dich
+**Geheimgänge** gibt es ab Level 2 in fast jedem Level. Achte auf Büsche, die wackeln und dich
 ansehen, und auf Risse in der Wand. Schlag dagegen, stell dich vor den Eingang und bleib kurz stehen.
 Gefundene Gänge bekommen auf der Karte einen grünen Punkt.
 
@@ -266,7 +266,7 @@ nach. Nur die Hühner solltest du nicht zu oft ärgern.
 **Rudi, der Waschbär,** klaut Münzen und rennt weg. Fang ihn, dann bekommst du alles zurück und noch
 etwas dazu. Der **Goldhase** ist schnell, aber der Fang lohnt sich.
 
-**Hinterhalte** beginnen ab Level 13: Plötzlich springen Monster von beiden Seiten herbei.
+**Hinterhalte** beginnen ab Level 7: Plötzlich springen Monster von beiden Seiten herbei.
 
 ![Lars fällt durch eine Falltür](bilder/falltuer.png)
 
@@ -394,7 +394,7 @@ ein Schild darin, und wenn er den schon hat, Goldregen.
 
 ## Hasendorf
 
-Jeder Blue Bly, den du befreist, zieht ins Hasendorf. Für Münzen baust du dort Häuser. Manche Plätze
+Jeder Blue Bly, den du befreist, zieht ins Hasendorf und bringt einen Freund mit. Für Münzen baust du dort Häuser. Manche Plätze
 werden erst frei, wenn genug Blue Blys da sind.
 
 | Haus | ab Blue Blys | Preis | Wozu |
@@ -458,11 +458,11 @@ Deine Bestzeit bleibt stehen.
 Der Knopf auf der Weltkarte dreht alles um: Jedes geschaffte Level läuft dann von rechts nach links. Dafür gibt es
 eigene Spiegelsterne.
 
-![Level 34 in der Spiegelwelt](bilder/spiegelwelt.png)
+![Level 17 in der Spiegelwelt](bilder/spiegelwelt.png)
 
 ## Rudis Raubzüge
 
-Ab Level 41 spielst du unter „Mehr“ den Waschbären. Rudi kämpft nicht, er klaut. Meide die Laternen der
+Ab Level 21 spielst du unter „Mehr“ den Waschbären. Rudi kämpft nicht, er klaut. Meide die Laternen der
 Nachtwache. Steh still, dann bist du ein **Sack Kartoffeln**, und niemand schaut zweimal hin. Ein Schlag von hinten
 klaut der Wache die Börse. Wirst du erwischt, ist ein Teil der Beute weg.
 
@@ -513,8 +513,8 @@ Sammlung gibt es Münzen. Die Bibliothek im Hasendorf verrät, wo die fehlenden 
 
 ## Filme und Kino
 
-Vor dem ersten Level erzählt ein Film, wie alles begann. Weitere Filme kommen nach Level 100, 200, 300
-und 400. Vor jeder neuen Welt gibt es eine kurze Reise, bei der sich der Boss schon einmal vorstellt.
+Vor dem ersten Level erzählt ein Film, wie alles begann. Weitere Filme kommen nach Level 50, 100, 150
+und 200. Vor jeder neuen Welt gibt es eine kurze Reise, bei der sich der Boss schon einmal vorstellt.
 
 - **Überspringen:** Knopf oben links, Enter oder Esc
 - **Anhalten:** auf das Bild tippen, Leertaste oder P
@@ -537,3 +537,6 @@ Vergleich, und der ersetzte Stand lässt sich zurückholen.
 Im Code stecken Level, Sterne, Münzen, Ausrüstung, Schwierigkeit, das Hasendorf und die Hüte. Das
 Album, die Fundkiste, Spiegelsterne, Bestzeiten, gefundene Geheimgänge, Mutproben und eigene Level bleiben auf dem
 Gerät. Codes aus älteren Fassungen gelten weiter.
+
+Früher hatte jede Welt zehn Level. Alte Spielstände rechnet das Spiel beim ersten Öffnen selbst um: Aus Level 74
+wird Level 37. Münzen, Waffen, Kleidung und Häuser bleiben. Dafür zählt jede Münze seitdem doppelt.

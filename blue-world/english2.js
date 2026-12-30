@@ -258,7 +258,7 @@ const ENGLISH_2 = {
 	// Films and endings
 	"Ende?": "The end?",
 	"Moment. Hier wird es nass!": "Hang on. It's getting wet in here!",
-	"Erst nach Level 400": "Only after level 400",
+	"Erst nach Level 200": "After level 200",
 	"Der beleidigte Krake": "The Offended Octopus",
 	"Die Sonne war wieder da, und Hasendorf plante das größte Fest aller Zeiten. Alle waren eingeladen. Wirklich alle.": "The sun was back, and Rabbit Village was planning the biggest party ever. Everyone was invited. Really everyone.",
 	"Jeder bekommt einen Brief!": "Everyone gets a letter!",
@@ -658,7 +658,12 @@ const ENGLISH_2 = {
 	"Dieser Link ist leider unvollständig. Lass ihn dir noch einmal schicken.": "Sorry, this link is incomplete. Ask for it to be sent again.",
 
 	// Help
-	"Am Ende jedes Levels bewacht ein Monster einen Käfig. Besiege es und befreie den Blue Bly. Ab Level 101 gibt es Blasen mit Power-ups, Truhen, Kleidung und Reittiere. Unter Wasser, ab Level 301, hältst du Springen gedrückt, um zu steigen, und lässt los, um zu sinken. Aus Blasenquellen holst du neue Luft.": "At the end of every level a monster guards a cage. Beat it and free the Blue Bly. From level 101 there are bubbles with power-ups, chests, clothes and mounts. Under water, from level 301, hold jump to rise and let go to sink. Bubble springs give you fresh air.",
+	"Am Ende jedes Levels bewacht ein Monster einen Käfig. Besiege es und befreie den Blue Bly. Jeder befreite Blue Bly bringt einen Freund mit nach Hasendorf. Ab Level 51 gibt es Blasen mit Power-ups, Truhen, Kleidung und Reittiere. Unter Wasser, ab Level 151, hältst du Springen gedrückt, um zu steigen, und lässt los, um zu sinken. Aus Blasenquellen holst du neue Luft.": "At the end of every level a monster guards a cage. Beat it and free the Blue Bly. Every Blue Bly you free brings a friend along to Rabbit Village. From level 51 there are bubbles with power-ups, chests, clothes and mounts. Under water, from level 151, hold jump to rise and let go to sink. Bubble springs give you fresh air.",
 	"auf einer Plattform, unter Wasser zum Tauchen": "on a platform, or to dive under water",
 	"Im Code stecken Level, Münzen, Ausrüstung und Dorf. Album, Geheimgänge, Karten und Rekorde bleiben auf diesem Gerät.": "The code holds your level, coins, equipment and village. Album, secret passages, cards and records stay on this device.",
+	"Neu: 5 statt 10 Level pro Welt! Aus Level {n} wird Level {m}, und Münzen zählen doppelt.": "New: 5 levels per world, not 10! Level {n} is now level {m}, and coins count double.",
+	"Zusatzlevel {n}": "Extra level {n}",
+	"Rennen, Zusatzlevel {n}": "Race, extra level {n}",
+	"{a} fordert dich heraus: Zusatzlevel {n} in {b}. Bist du schneller?": "{a} challenges you: extra level {n} in {b}. Are you faster?",
+	"Blue World: Ich habe Zusatzlevel {n} in {a} geschafft. Schlag meinen Geist! {b}": "Blue World: I finished extra level {n} in {a}. Beat my ghost! {b}",
 };

@@ -4,7 +4,7 @@
 
 [Deutsch](README.md) · **English**
 
-A jump and fight game with **400 levels in 40 worlds**, right in your browser. Nothing to install,
+A jump and fight game with **200 levels in 40 worlds**, right in your browser. Nothing to install,
 no sign-in, for computers, tablets and phones. In English and German.
 
 **[Play now: lerex.org](https://lerex.org)**
@@ -13,19 +13,19 @@ no sign-in, for computers, tablets and phones. In English and German.
 
 ## The story
 
-**Part 1, levels 1 to 100:** The great fire monster Flamm Grudo wants to conquer the world of the Blue
+**Part 1, levels 1 to 50:** The great fire monster Flamm Grudo wants to conquer the world of the Blue
 Blys. Lars the fighter collects coins, buys better weapons and stands up to him.
 
-**Part 2, levels 101 to 200:** Flamm Grudo is beaten. But a new and even greater demon king has come to
+**Part 2, levels 51 to 100:** Flamm Grudo is beaten. But a new and even greater demon king has come to
 the land: Zornak. He has built temples, caves and castles, and his demon armies stand guard there. The
 land of the rabbits is in danger. Lars the Rescuer is ready to fight. Will he make it?
 
-**Part 3, levels 201 to 300:** In the middle of the night there is a click, and the sun is gone. Rudi
+**Part 3, levels 101 to 150:** In the middle of the night there is a click, and the sun is gone. Rudi
 Grabclaw the raccoon has stolen it and flown into space. Lars borrows Grandpa Rabbit's rocket and flies
 after him, past the Cheese Moon, the Rust Planet and the Black Hole. But why did Rudi take the sun in
 the first place?
 
-**Part 4, levels 301 to 400:** Everyone is at the party, except one: nobody invited Cuthbert Octopus. Now he
+**Part 4, levels 151 to 200:** Everyone is at the party, except one: nobody invited Cuthbert Octopus. Now he
 sulks at the bottom of the sea and makes the water rise. Lars puts on a goldfish bowl and dives down, through
 Sunny Reef, Ship Graveyard and Deep Sea Trench to Octopus Castle.
 
@@ -33,20 +33,20 @@ Sunny Reef, Ship Graveyard and Deep Sea Trench to Octopus Castle.
 
 | | |
 | --- | --- |
-| ![Lars dives through Jellyfish Bay](docs/pictures/underwater.png) Under water, level 322 | ![Cuthbert Octopus with a bow tie in his castle](docs/pictures/cuthbert.png) Cuthbert Octopus, level 400 |
+| ![Lars dives through Jellyfish Bay](docs/pictures/underwater.png) Under water, level 162 | ![Cuthbert Octopus with a bow tie in his castle](docs/pictures/cuthbert.png) Cuthbert Octopus, level 200 |
 | ![A sack of potatoes with eyes stands before a rabbit with a lantern](docs/pictures/raid.png) Rudi's raid: whoever stands still is a sack | ![A temple guard comes up from the pond with a swim ring](docs/pictures/fishing.png) Fishing in the village pond |
 | ![Lotte holds a lever in a chamber](docs/pictures/lever-room.png) Lotte's lever room | ![Two guards quarrel](docs/pictures/twins.png) Twin guards in a quarrel |
 | ![Lars rides a seahorse](docs/pictures/seahorse.png) With a seahorse and a colander | ![Two pale ghosts run behind Lars](docs/pictures/race.png) Ghost race |
 | ![Lars floats on a flying saucer above an updraught on the moon](docs/pictures/ufo.png) Over the moon by flying saucer | ![Lasers and neon signs on the Neon Planet](docs/pictures/laser.png) Lasers on the Neon Planet |
-| ![Fight against a golden giant robot](docs/pictures/rudi.png) Rudi 3000, level 300 | ![Fight against Zornak](docs/pictures/zornak.png) Zornak, King of Demons, level 200 |
+| ![Fight against a golden giant robot](docs/pictures/rudi.png) Rudi 3000, level 150 | ![Fight against Zornak](docs/pictures/zornak.png) Zornak, King of Demons, level 100 |
 | ![Rabbit Village with fairground and fairy garden](docs/pictures/rabbit-village.png) Rabbit Village | ![Rabbits and a skeleton dance in the cellar](docs/pictures/dance-cellar.png) Dance Cellar |
 | ![Lotte Longear runs beside Lars](docs/pictures/two-players.png) Lotte Longear comes along | ![Cards with animals and fairies](docs/pictures/album.png) The album |
 | ![The builder for your own levels](docs/pictures/level-builder.png) Build your own levels | ![The world map](docs/pictures/world-map.png) World map |
 | ![Lars fights guards in a cave](docs/pictures/cave.png) Demon guard in the cave | ![A bar of fire in a temple](docs/pictures/temple.png) Traps in the Sun Temple |
 | ![Swinging axes in a castle](docs/pictures/castle.png) Swinging axes in the Dragon Castle | ![Riding the giant rabbit](docs/pictures/giant-rabbit.png) Riding the giant rabbit |
 | ![Rabbits dance under a disco ball](docs/pictures/bunny-party.png) Secret bunny party | ![A fire monster sits in the bathtub](docs/pictures/bathroom.png) Occupied! |
-| ![Lars at night with moon and fireflies](docs/pictures/night.png) Night walk, level 4 | ![Lars falls through a trapdoor](docs/pictures/trapdoor.png) Crack! A trapdoor |
-| ![Clothes in the shop](docs/pictures/clothes.png) Clothes with benefits | ![Fight against Flamm Grudo](docs/pictures/flamm-grudo.png) Flamm Grudo, level 100 |
+| ![Lars at night with moon and fireflies](docs/pictures/night.png) A level at night | ![Lars falls through a trapdoor](docs/pictures/trapdoor.png) Crack! A trapdoor |
+| ![Clothes in the shop](docs/pictures/clothes.png) Clothes with benefits | ![Fight against Flamm Grudo](docs/pictures/flamm-grudo.png) Flamm Grudo, level 50 |
 | ![A guard dressed up as a giant chicken](docs/pictures/giant-chicken.png) There is no guard here. Cluck. | ![Eulalia the Owl asks a riddle](docs/pictures/riddle-owl.png) The Riddle Owl |
 | ![Flamm Grudo grabs the carrot cake in the opening film](docs/pictures/film-beginning.png) The opening film | ![Rudi pulls the sun from the sky with a rope](docs/pictures/film-sun.png) Rudi steals the sun |
 
@@ -122,16 +122,16 @@ Prices and special features are in the [player's guide](docs/GUIDE.en.md#weapons
 
 ## What is in it
 
-- 400 levels, 40 bosses and a guard at the end of every level. The guards have names and moods: some are
+- 200 levels, five in every world, 40 bosses and a guard at the end of every level. The guards have names and moods: some are
   late, some are asleep, and one claims to be a chicken
-- **78 special days** such as Slippery Day, Sleepy Day, Windy Day or Chicken Day, each with its own rules
-- **Dares** from level 3 on: one extra task per level, with coins and ten ranks from Scaredy-hare to
+- **39 special days** such as Slippery Day, Sleepy Day, Windy Day or Chicken Day, each with its own rules
+- **Dares** from level 2 on: one extra task per level, with coins and ten ranks from Scaredy-hare to
   Legend with Long Ears
 - Three difficulties: Cosy, Normal and Heroic, to be changed at any time
 - **Rabbit Village:** every Blue Bly you free moves in. Twelve houses to build, from the wishing well to
   the observatory, and Grandpa Rabbit always has a task for you
 - **Two players:** Lotte Longear helps by herself or is steered by a second person
-- **Under water:** for a hundred levels Lars swims, breathes at bubble vents and dodges sea mines, snapping
+- **Under water:** for fifty levels Lars swims, breathes at bubble vents and dodges sea mines, snapping
   clams and whirlpools
 - **Boss parade:** all the bosses you have beaten, one after another, against the clock
 - **Mirror world:** every finished level once more from right to left, with stars of its own
@@ -144,7 +144,7 @@ Prices and special features are in the [player's guide](docs/GUIDE.en.md#weapons
 - **Seasons:** snow in December, Easter eggs, beach balls in summer and pumpkins in autumn
 - **Daily level:** a new one every day, the same for everyone, with your own best run as a pale Lars
 - **Level builder:** build your own levels from 32 parts and send them as a link
-- **Films** at the beginning and after levels 100, 200, 300 and 400, plus a short trip before every new
+- **Films** at the beginning and after levels 50, 100, 150 and 200, plus a short trip before every new
   world. The **cinema** shows the big films again
 - **40 landscapes** with sunbeams, pollen, snow and fireflies, and simple graphics for older
   devices
@@ -152,7 +152,7 @@ Prices and special features are in the [player's guide](docs/GUIDE.en.md#weapons
 - Secret passages in almost every level and trapdoors that lead into thirteen different rooms, from the
   monster cellar to the secret bunny party
 - 18 kinds of animals, 8 fairies and 17 odd characters with more than 200 sayings
-- 360 level titles, and every rescued Blue Bly has a name and an opinion
+- 160 level titles, and every rescued Blue Bly has a name and an opinion
 - 34 different enemies, from the little ember to the squid
 - 26 weapons, 12 sets of clothes, 7 mounts, armour, hearts and potions
 - 14 power-ups in bubbles and chests

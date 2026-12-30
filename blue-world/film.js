@@ -138,7 +138,7 @@ const FILMS = [
 			if (!has) put(c, 0.63, 32 + ease(t, 2.2, 3.1) * 10, () => { c.rotate(0.9); drawWeapon(c, 0); }, 1, 1.5);
 			if (t < 2.8) says(c, 0.76, 108, "Ist schon Mittwoch?", "Lars"); else if (t > 3.4 && t < 5.3) says(c, 0.55, 82, "Pass gut darauf auf. Ich sitze sonst so gern.", "Opa Hase"); else if (t > 5.7) says(c, 0.55, 82, "Egal. Stehen ist gesund.", "Opa Hase");
 		} },
-		{ say: "Hundert Level, zehn Bosse und ein sehr wütendes Feuer warten. Also los, Lars!", min: 7, snd: [[0.3, "swing"], [3, "win"]], draw(c, t) {
+		{ say: "Fünfzig Level, zehn Bosse und ein sehr wütendes Feuer warten. Also los, Lars!", min: 7, snd: [[0.3, "swing"], [3, "win"]], draw(c, t) {
 			fsky(c, 0, 300 + t * 160, t, 0.1); fland(c, 0, t * 210);
 			for (let i = 0; i < 8; i++) { const x = ((i * 137 - t * 210) % (FX.W + 160) + FX.W + 160) % (FX.W + 160) - 80; at(c, x, fhill(x, t * 210) + 4, () => drawDecor(c, "flower", ((i * 37) % 10) / 10, t), 1, 1.3 * FX.k); }
 			const x = 0.34 + Math.sin(t) * 0.03; at(c, x * FX.W, fhill(x * FX.W, t * 210) + 2, () => drawLars(c, { t, run: t * 13, weapon: 0, armor: 0, fit: 0, swing: t % 2 < 0.4 ? (t % 2) * 2.5 : -1 }), 1, 1.9 * FX.k);
@@ -336,7 +336,7 @@ function drawFilm() {
 
 // The cinema: every film once more
 function buildFilms() {
-	const when = ["", "Erst nach Level 100", "Erst nach Level 200", "Erst nach Level 300", "Erst nach Level 300", "Erst nach Level 400"];
+	const when = ["", "Erst nach Level 50", "Erst nach Level 100", "Erst nach Level 150", "Erst nach Level 150", "Erst nach Level 200"];
 	$("filmList").innerHTML = FILMS.map((f, i) => `<button data-film="${i}" ${filmOpen(i) ? "" : "disabled"} ${i ? "" : "data-first"}><canvas width="600" height="360" data-still="${i}" aria-hidden="true"></canvas><b>${filmOpen(i) ? f.name : "???"}</b><span>${filmOpen(i) ? "Ansehen" : when[i]}</span></button>`).join("");
 	const old = [VW, VH];
 	for (const e of document.querySelectorAll("[data-still]")) {

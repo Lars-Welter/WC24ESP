@@ -31,8 +31,13 @@ Reihenfolge als einfache Skripte, sie teilen sich einen Namensraum.
 ## Wie ein Level entsteht
 
 `makeLevel(n)` baut ein Level aus Bausteinen wie `gap`, `stairs`, `axes` oder `hall`. Der Zufall ist
-an die Levelnummer gebunden. Level 57 sieht deshalb bei allen gleich aus. Wer am Baukasten etwas
+an die Levelnummer gebunden. Jedes Level sieht deshalb bei allen gleich aus. Wer am Baukasten etwas
 ändert, ändert damit auch bestehende Level.
+
+Gebaut werden je Welt zehn Tage, gespielt werden fünf davon. `DAYS` in `welt.js` nennt für jede Welt die drei
+mittleren: Hebelkammer, Hasenkind und ein besonderer Tag. Dazu kommen immer der erste Tag und der Boss. `PATH`
+enthält alle 200 Level des Weges mit ihrer inneren Nummer von 1 bis 400. Spielstände, Codes und Links benutzen die
+innere Nummer, angezeigt wird `levelNo(n)`. `nextLevel(n)` liefert das nächste Level des Weges.
 
 Ein Feld ist 32 Punkte groß, ein Level 14 Felder hoch. `g` enthält für jede Spalte die Höhe des
 Bodens, `roof` die der Decke. `PIT` steht für einen Abgrund.
@@ -127,11 +132,14 @@ und neue Dateien aus seinem Zwischenspeicher.
 
 ## Spielstand
 
-Er liegt im `localStorage` unter `blue-world-save`. Beim Laden prüft `cleanSave` jeden Wert.
+Er liegt im `localStorage` unter `blue-world-save`. Beim Laden prüft `cleanSave` jeden Wert. Stände ohne das Feld
+`cut` stammen aus der Zeit mit zehn Leveln je Welt und werden umgerechnet. Eine Kopie des alten Stands bleibt unter
+`blue-world-400` liegen.
 
 Der Code enthält Level, Münzen, Ausrüstung, Schwierigkeit, Hasendorf und die Zahl der Sterne. Er hat
 16 Zeichen in Teil 1, 24 in Teil 2 und 28, sobald Teil 3, Häuser oder eine andere Schwierigkeit dazukommen, und 36 ab Teil 4 oder mit Hüten.
-Ältere Codes gelten weiter.
+Ältere Codes gelten weiter. Codes seit der Kürzung haben eine andere Prüfzahl (`SHORT`), daran erkennt das Spiel,
+ob die Sterne für zehn oder für fünf Level je Welt gezählt sind.
 Eine Prüfsumme erkennt Tippfehler. Buchstaben, die wie Ziffern aussehen, kommen
 nicht vor.
 
