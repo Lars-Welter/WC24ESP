@@ -7,7 +7,7 @@
 Ein Spring- und Kampfspiel mit **200 Leveln in 40 Welten**, direkt im Browser. Ohne
 Installation, ohne Anmeldung, für Computer, Tablet und Handy.
 
-**[Jetzt spielen: lerex.org](https://lerex.org)**
+**[Jetzt spielen: lerex.org/spiele/blue-world](https://lerex.org/spiele/blue-world/)**
 
 ![Titelbild von Teil 4: Lars steht mit dem Dreizack vor Kunibert Krake mit Partyhut](docs/bilder/titel-teil-4.png)
 
@@ -167,7 +167,7 @@ Alles Weitere steht in der [Spielanleitung](docs/ANLEITUNG.md).
 
 ## Spielen
 
-Online unter [lerex.org](https://lerex.org), oder `index.html` im Browser öffnen, fertig. Es gibt nichts zu bauen und nichts zu installieren.
+Online unter [lerex.org](https://lerex.org/spiele/blue-world/), oder `index.html` im Browser öffnen, fertig. Es gibt nichts zu bauen und nichts zu installieren.
 
 | Aktion | Taste | Handy und Tablet |
 | --- | --- | --- |

@@ -7,7 +7,7 @@
 A jump and fight game with **200 levels in 40 worlds**, right in your browser. Nothing to install,
 no sign-in, for computers, tablets and phones. In English and German.
 
-**[Play now: lerex.org](https://lerex.org)**
+**[Play now: lerex.org/spiele/blue-world](https://lerex.org/spiele/blue-world/)**
 
 ![Title screen of part 4: Lars with the trident in front of Cuthbert Octopus in a party hat](docs/pictures/title-part-4.png)
 
@@ -166,7 +166,7 @@ Everything else is in the [player's guide](docs/GUIDE.en.md).
 
 ## Playing
 
-Online at [lerex.org](https://lerex.org), or just open `index.html` in a browser. There is nothing to
+Online at [lerex.org](https://lerex.org/spiele/blue-world/), or just open `index.html` in a browser. There is nothing to
 build and nothing to install. The round button at the top right of the title screen changes the language.
 
 | Action | Key | Phone and tablet |
