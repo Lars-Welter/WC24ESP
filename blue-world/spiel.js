@@ -13,7 +13,7 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const KEY = "blue-world-save", OLD_KEY = "blue-world-previous";
 const FRESH = { v: 1, ts: 0, era: 0, top: 1, won: false, stars: {}, coins: 0, own: [0], eq: 0, hearts: 0, armor: 0, magnet: false, pot: 0, sound: true, won2: false, clothes: [0], wear: 0, mounts: [], mount: 0, found: {},
 	won3: false, won4: false, mode: 1, hero: {}, met: {}, built: [], task: { k: 0, n: 0 }, crop: 0, well: 0, mini: { catch: 0, dance: 0, race: 0, quiz: 0 }, day: { d: 0, t: 0, k: 0 }, duo: 0, dare: {},
-	cards: {}, gears: {}, kids: {}, hats: [], hat: 0, mhat: 0, parade: {}, flip: {}, fish: {}, raid: {}, cut: 1, was: 0, lift: {} };
+	cards: {}, gears: {}, kids: {}, hats: [], hat: 0, mhat: 0, parade: {}, flip: {}, fish: {}, raid: {}, cut: 1, was: 0, lift: {}, pals: {}, pal: 0, cellar: {} };
 
 const maxPot = (s) => MAX_POTIONS + (s.won ? 2 : 0);
 function cleanSave(o) {
@@ -50,7 +50,7 @@ function cleanSave(o) {
 	if (o.met && typeof o.met === "object") for (const k in o.met) if (/^([a-z]:[a-z0-9]{1,12}|set\d)$/.test(k)) s.met[k] = 1;
 	oldBosses(s);
 	const marks = (k, to, max, key = /^\d+$/) => { if (o[k] && typeof o[k] === "object") for (const i in o[k]) if (key.test(i) && !(i > to)) { const v = num(o[k][i], 0, max); if (v) s[k][i] = v; } };
-	marks("cards", 30, 1); marks("gears", LEVELS, 1); marks("kids", LEVELS, 1); marks("flip", LEVELS, 3); for (const k of ["gears", "kids", "flip"]) for (const n in s[k]) if (!ON_PATH.has(+n)) delete s[k][n]; marks("fish", FISH.length, 999); marks("raid", RAIDS.length, 3); marks("parade", 0, 99999999, /^(all|[a-d])\d{0,2}$/);
+	marks("cards", 30, 1); marks("gears", LEVELS, 1); marks("kids", LEVELS, 1); marks("flip", LEVELS, 3); for (const k of ["gears", "kids", "flip"]) for (const n in s[k]) if (!ON_PATH.has(+n)) delete s[k][n]; marks("fish", FISH.length, 999); marks("raid", RAIDS.length, 3); marks("pals", PALS.length - 1, 99); s.pal = s.pals[o.pal] >= HATCH ? num(o.pal, 0, 99) : 0; marks("cellar", 0, 99999, /^(best|runs|jam|sum)$/); marks("parade", 0, 99999999, /^(all|[a-d])\d{0,2}$/);
 	if (Array.isArray(o.hats)) for (let i = 1; i < HUTS.length; i++) if (o.hats.includes(i)) s.hats.push(i);
 	s.hat = s.hats.includes(o.hat) ? o.hat : 0; s.mhat = s.hats.includes(o.mhat) ? o.mhat : 0;
 	if (Array.isArray(o.built)) s.built = HOUSES.map((h) => h.id).filter((k) => o.built.includes(k));
@@ -154,7 +154,7 @@ function toCode(s = save) {
 	const lifts = Object.keys(s.lift).map((i) => (BigInt(i) << 5n) | BigInt(s.lift[i])), tail = [];
 	for (let i = 0; i < lifts.length; i += 2) tail.push((lifts[i] << 10n) | (lifts[i + 1] || 0n));
 	if (lifts.length || s.won3 || s.hats.length || s.clothes.some((i) => i > 10)) {
-		const v = packBits([s.top, s.won4 ? 4 : s.won3 ? 3 : s.won2 ? 2 : s.won ? 1 : 0, s.coins, bitsOf(s.own), s.eq, s.hearts, s.armor, s.magnet ? 1 : 0, s.pot, starSum(s), bitsOf(s.clothes), bitsOf(s.mounts), s.wear, s.mount, houseBits(s), s.mode, bitsOf(s.hats), s.hat, 0], FIELDS4), c = check2(v) ^ SHORT ^ (tail.length ? tailSum(tail) : 0n);
+		const v = packBits([s.top, s.won4 ? 4 : s.won3 ? 3 : s.won2 ? 2 : s.won ? 1 : 0, s.coins, bitsOf(s.own), s.eq, s.hearts, s.armor, s.magnet ? 1 : 0, s.pot, starSum(s), bitsOf(s.clothes), bitsOf(s.mounts), s.wear, s.mount, houseBits(s), s.mode, bitsOf(s.hats.filter((i) => i < 17)), s.hat, 0], FIELDS4), c = check2(v) ^ SHORT ^ (tail.length ? tailSum(tail) : 0n);
 		return [spell(((v ^ mask4(c)) << 20n) | c, 36), ...tail.map((b, i) => spell(b ^ tailMask(c, i), 4))].join("-");
 	}
 	if (far) {
@@ -295,7 +295,7 @@ function spill(x, y, n) {
 	for (let i = 0; i < n; i++) G.loose.push({ x, y: y - 16, vx: (Math.random() - 0.5) * 220, vy: -220 - Math.random() * 200, t: 0 });
 }
 function gain(x, y) {
-	const v = Math.ceil(coinValue(G.L.w) * (wears(4) ? 1.5 : 1) * (G.room ? 0.5 : 1) * (goldNow() ? 2 : 1) * mode().coins); // small change in the cellars
+	const v = Math.ceil(coinValue(G.L.w) * (wears(4) ? 1.5 : 1) * (G.room ? 0.5 : 1) * (goldNow() ? 2 : 1) * (palIs("gold") ? 1.15 : 1) * mode().coins); // small change in the cellars
 	G.coins += v; if (!G.job) { save.coins += v; tally("coins", v); }
 	sfx.coin(); say(x, y - 8, "+" + v, "#ffe45c");
 }
@@ -428,7 +428,7 @@ function movePlayer(dt) {
 	if (plain && !L.spikes.some((s) => p.x > s.x - 40 && p.x < s.x + s.w + 40)) G.safe = { x: p.x, y: p.y };
 	else if (sea && p !== G.q && groundRow(p.x) !== PIT && groundRow(p.x - 26) === groundRow(p.x + 26) && !L.spikes.some((s) => p.x > s.x - 40 && p.x < s.x + s.w + 40)) G.safe = { x: p.x, y: groundY(p.x) };
 
-	if (p.y > LAVA + 22 && G.angel) { G.angel = false; Object.assign(p, { x: G.safe.x, y: G.safe.y, vx: 0, vy: 0, inv: 1.6 }); say(p.x, p.y - 60, "Hab dich!", "#fff"); sfx.fairy(); puff(p.x, p.y - 30, "#fff", 20); }
+	if (p.y > LAVA + 22 && (G.angel || duckHelps())) { G.angel = false; Object.assign(p, { x: G.safe.x, y: G.safe.y, vx: 0, vy: 0, inv: 1.6 }); say(p.x, p.y - 60, "Hab dich!", "#fff"); sfx.fairy(); puff(p.x, p.y - 30, "#fff", 20); }
 	if (p.y > LAVA + 22) {
 		puff(p.x, LAVA, (WORLDS[L.w].pool || ["", "#ff8a1f"])[1], 18, 220);
 		if (p === G.q) { toBubble(p); return; }
@@ -584,7 +584,7 @@ function step(dt) {
 	for (const a of G.parts) { a.t -= dt; a.x += a.vx * dt; a.y += a.vy * dt; a.vy += (a.bub ? -60 : 420) * dt; }
 	for (const a of G.texts) { a.t -= dt; a.y -= 38 * dt; }
 	G.parts = G.parts.filter((a) => a.t > 0); G.texts = G.texts.filter((a) => a.t > 0);
-	if (G.dead) { if ((G.dead -= dt) <= 0) respawn(); return; }
+	if (G.dead) { if ((G.dead -= dt) <= 0) (G.job && G.job.dead || respawn)(); return; }
 	if (G.won) {
 		G.won += dt; p.vx = 0; p.vy = Math.min(700, p.vy + GRAV * gravity() * dt);
 		const top = groundY(p.x);
@@ -603,7 +603,7 @@ function step(dt) {
 	if (screen !== "play") return;
 	stepMore(dt);
 	if (G.dead || G.warp || screen !== "play") return;
-	stepLotte(dt);
+	stepLotte(dt); stepPal(dt);
 
 	// weapon
 	const k = arm();
@@ -696,7 +696,7 @@ function nextWeapon() {
 
 function finish() {
 	if (G.job) { G.job.end(); return; }
-	const { n, L } = G, first = !save.stars[n];
+	const { n, L } = G, first = !save.stars[n], shelf = cupsWon();
 	const bonus = (L.boss ? 60 : 10) * coinValue(L.w);
 	const many = G.picked >= G.total * 0.8, stars = 1 + (many ? 1 : 0) + (G.deaths ? 0 : 1);
 	const daring = !!G.dare && !G.dare.lost && dareOk(G.dare, true), prize = daring && !save.dare[n] ? dareGift(n) : 0;
@@ -712,8 +712,9 @@ function finish() {
 	else if (n === 300 && !save.won3) { save.won3 = true; save.top = 301; }
 	else if (n === save.top && n < LEVELS) save.top = nextLevel(n);
 	if (n === LEVELS) save.won4 = true;
+	const news = palsHome(L.w); for (const s of cupsWon()) if (!shelf.includes(s)) news.push(`Neuer Pokal im Regal: ${s}.`);
 	store();
-	G.result = { n, first, bonus, many, stars, coins: G.coins, clean: !G.deaths, secret: L.life.doors.length > 0, found: !!save.found[n], kid, sweets, gears: L.life.gate ? !!save.gears[n] : null, card: G.found, gift: G.gift, mirror: G.mirror, dare: G.dare ? dareText(G.dare) : "", daring, prize };
+	G.result = { n, news, first, bonus, many, stars, coins: G.coins, clean: !G.deaths, secret: L.life.doors.length > 0, found: !!save.found[n], kid, sweets, gears: L.life.gate ? !!save.gears[n] : null, card: G.found, gift: G.gift, mirror: G.mirror, dare: G.dare ? dareText(G.dare) : "", daring, prize };
 	if (first && n % 100 === 0) playFilm(FILMS[n === 400 ? 5 : n / 100], () => show("end")); else show(n % 100 ? "result" : "end");
 }
 
@@ -871,6 +872,7 @@ function drawGame() {
 	for (const h of G.haz) if (h.beam) drawBeam(c, h, t); else if (h.arm) drawArm(c, h, t); else if (h.t > 0) pillar(c, h.x, h.y + 3, 135 * Math.min(1, h.t * 8), t, L.sea && !G.room ? SEA_JET : FIRE); else { oval(c, h.x, h.y, 22, 5, "rgba(255,216,74,.85)"); oval(c, h.x, h.y, 12, 3, "#ff5a1f"); }
 
 	if (G.flee) at(c, G.flee.x, G.flee.y, () => drawMount(c, G.flee.kind, t, t * 14, false), G.flee.dir);
+	drawPal(c, t, seen);
 	if (!G.dead && !(p.inv > 0 && Math.floor(t * 14) % 2)) {
 		c.save(); c.globalAlpha = 0.22; if (p.ground) oval(c, p.x, p.y + 1, 14, 3, "#00104a"); c.restore();
 		drawPartner(c, t);
@@ -970,6 +972,9 @@ function show(name) {
 	else if (name === "hats") buildHats();
 	else if (name === "parade") buildParade();
 	else if (name === "raids") buildRaids();
+	else if (name === "pals") buildPals();
+	else if (name === "cellar") buildCellar();
+	else if (name === "cups") buildCups();
 	else if (name === "race") buildRace();
 	else if (name === "map") buildMap();
 	else if (name === "shop") buildShop();
@@ -1150,6 +1155,7 @@ function buildResult() {
 	$("resList").innerHTML = [["Bis zum Käfig gekommen", true], ["80 % der Münzen gesammelt", r.many], ["Ohne Niederlage", r.clean], ...(r.secret ? [["Geheimgang gefunden", r.found]] : []), ...(r.kid === null ? [] : [["Hasenkind heil nach Hause gebracht", r.kid]]), ...(r.gears === null ? [] : [["Hebelkammer gelöst", r.gears]]), ...(r.dare ? [["Mutprobe: " + r.dare, r.daring]] : [])].map(([a, b]) => `<li class="${b ? "on" : ""}">${a}</li>`).join("");
 	$("resCoins").textContent = `${de(r.coins)} Münzen gesammelt, ${de(r.bonus)} als Belohnung` + (r.prize ? `, ${de(r.prize)} für die Mutprobe` : "") + (r.sweets ? `, ${de(r.sweets)} vom Hasenkind` : "");
 	$("resCard").hidden = r.card === undefined; if (r.card !== undefined) $("resCard").innerHTML = `<b>Rudis Postkarte ${r.card + 1} von 30</b><p>${POSTCARDS[r.card]}</p>` + (r.gift ? `<p>${GRANNY}</p><p>Und Rudi schenkt dir seine Ersatzmütze.</p>` : "");
+	const news = r.news || []; $("resNews").hidden = !news.length; $("resNews").innerHTML = news.map((s) => `<p>${s}</p>`).join("");
 	const k = nextBuy();
 	const can = k > 0 && save.coins >= cost(WEAPONS[k].price);
 	$("resShop").textContent = can ? `${WEAPONS[k].name} kaufen` : "Zum Laden";
@@ -1254,7 +1260,7 @@ function hints() {
 // Input ----------------------------------------------------------------------------
 
 // where Escape leads
-const BACK = { finds: "more", hats: "shop", parade: "more", raids: "more", race: "more", map: "title", shop: "title", more: "title", help: "more", saves: "more", album: "more", fair: "village", films: "more", mode: "more", duo: "more", build: "more" };
+const BACK = { finds: "more", pals: "more", cellar: "more", cups: "more", hats: "shop", parade: "more", raids: "more", race: "more", map: "title", shop: "title", more: "title", help: "more", saves: "more", album: "more", fair: "village", films: "more", mode: "more", duo: "more", build: "more" };
 const KEYS = { ArrowLeft: "l", KeyA: "l", ArrowRight: "r", KeyD: "r", ArrowDown: "down", KeyS: "down", ArrowUp: "jump", KeyW: "jump", Space: "jump", KeyX: "atk", KeyJ: "atk", KeyK: "atk" };
 function press(k, on, to = inp) {
 	k = turned(k);
@@ -1327,6 +1333,10 @@ document.addEventListener("click", (e) => {
 	else if (b.dataset.hat !== undefined || b.dataset.hatfor) hatClick(b);
 	else if (b.dataset.parade) paradeStart(b.dataset.parade);
 	else if (b.dataset.raid) raidStart(+b.dataset.raid);
+	else if (b.dataset.palgo) { const i = +b.dataset.palgo; save.pal = i; store(); sfx.pet(); buildPals(); $("palList").querySelector(`[data-palgo="${i ? 0 : save.pal}"]`)?.focus({ preventScroll: true }); }
+	else if (b.dataset.bless) kelTake(b.dataset.bless);
+	else if (b.id === "kelGo") KEL ? kelGo() : kelNew();
+	else if (b.id === "kelNew") kelNew();
 	else if (b.id === "flipBtn") { flipMap = !flipMap; buildMap(); $("flipBtn").focus({ preventScroll: true }); }
 	else if (screen === "race" && raceClick(b)) return;
 	else if (b.dataset.mode) { const first = isNew() && !gone.has(0); setMode(+b.dataset.mode); gone.add(0); if (first) playFilm(FILMS[0], () => enter(save.top)); else show("more"); }

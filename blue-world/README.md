@@ -140,7 +140,12 @@ Preise und Besonderheiten stehen in der [Spielanleitung](docs/ANLEITUNG.md#waffe
 - **Hebelkammern** zum Knobeln, **Zwillingswächter**, die sich streiten, und **Hasenkinder**, die nach Hause
   wollen
 - **Rudis Postkarten:** 30 Karten an seine Oma liegen in den Leveln und erzählen, wie es wirklich war
-- **Hutladen** mit 16 Hüten ohne jeden Nutzen, auch für Reittiere
+- **Begleiter:** In zehn Leveln liegt ein Ei. Nach drei Leveln schlüpft jemand, der mitläuft und hilft, vom Küken
+  bis zum Babydrachen
+- **Opas endloser Keller:** jeder Stock anders, die Herzen bleiben, wie sie sind, und nach jedem Stock nimmst du
+  dir eins von drei Dingen mit
+- **Pokalregal** mit 26 Pokalen, vom Feuerlöscher bis zum Sparstrumpf
+- **Hutladen** mit 17 Hüten ohne jeden Nutzen, auch für Reittiere
 - **Angeln** am Dorfteich, vom Stichling bis zum Boss mit Badering
 - **Jahreszeiten:** Schnee im Dezember, Ostereier, Wasserbälle im Sommer und Kürbisse im Herbst
 - **Level des Tages:** jeden Tag ein neues, für alle gleich, mit dem eigenen besten Lauf als blassem Lars

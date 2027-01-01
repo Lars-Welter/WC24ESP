@@ -29,7 +29,7 @@ function swim(p, dt, want) {
 function bubbles(x, y, n = 1) { for (let i = 0; i < n && G.parts.length < 200; i++) G.parts.push({ x: x + (Math.random() - 0.5) * 12, y: y - Math.random() * 8, vx: (Math.random() - 0.5) * 24, vy: -40 - Math.random() * 40, t: 0.7 + Math.random() * 0.7, r: 1.6 + Math.random() * 3, col: "#e4fbff", bub: true }); }
 
 // Air for about half a minute. Vents, flags and dry rooms fill it up again.
-const airSec = () => (wears(11) ? 44 : 25) * (save.mode ? 1 : 1.6);
+const airSec = () => (wears(11) ? 44 : 25) * (save.mode ? 1 : 1.6) * (palIs("gold") ? 1.5 : 1);
 function stepAir(dt) {
 	const p = G.p, was = G.air === undefined ? 1 : G.air;
 	if (!wet()) { G.air = Math.min(1, was + dt * 0.9); return; }

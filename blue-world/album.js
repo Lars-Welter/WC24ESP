@@ -12,7 +12,7 @@ const MODES = [
 // pace: how fast monsters and their shots are. bite: a hit takes at least this part of all hearts.
 // more: every so many monsters one brings a friend. late: what a boss gets back after the third defeat.
 // big: hit, but for guardians, so that a fight is fast and not just long.
-const mode = () => MODES[G && G.job && G.job.fair ? 1 : save.mode];
+const mode = () => (G && G.job && G.job.mode) || MODES[G && G.job && G.job.fair ? 1 : save.mode];
 function setMode(i) { save.mode = i; if (G) G.low = Math.min(G.low === undefined ? i : G.low, i); store(); }
 
 const SETS = ["Tiere", "Feen", "Leute", "Monster", "Bosse", "Kurioses"];

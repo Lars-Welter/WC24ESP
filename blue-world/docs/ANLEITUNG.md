@@ -433,9 +433,10 @@ es Münzen.
 
 ### Hutladen
 
-Am Stand mit den Hüten gibt es 16 Stück, vom Zylinder bis zur Sahnetorte. Sie bringen gar nichts und sehen toll aus.
-Auch Reittiere tragen welche. Drei Hüte kann man nicht kaufen: Rudis Ersatzmütze gibt es für alle Postkarten, den
-Goldenen Angelhut für ein volles Angelbuch und die Bosskrone für die Große Bossparade.
+Am Stand mit den Hüten gibt es 17 Stück, vom Zylinder bis zur Sahnetorte. Sie bringen gar nichts und sehen toll aus.
+Auch Reittiere tragen welche. Vier Hüte kann man nicht kaufen: Rudis Ersatzmütze gibt es für alle Postkarten, den
+Goldenen Angelhut für ein volles Angelbuch, die Bosskrone für die Große Bossparade und das Marmeladenglas in Opas
+Keller.
 
 ![Der Hutladen](bilder/hutladen.png)
 
@@ -458,6 +459,52 @@ einen echten Boss, der eigentlich nur baden wollte.
 
 Sie stecken hinter Falltüren und Geheimgängen. Mit der Festwiese im Hasendorf spielst du sie, sooft du
 willst.
+
+## Begleiter
+
+In zehn Leveln liegt ein Ei im Nest. Nimm es mit, und nach drei geschafften Leveln schlüpft jemand. Unter „Mehr“
+suchst du aus, wer mitkommt, und siehst, wo noch Eier liegen. Einer darf mit. Nach zehn gemeinsamen Leveln seid ihr
+beste Freunde: Dann ist er schneller und trägt einen Partyhut.
+
+| Wer | Was er kann | Ei in Level |
+| --- | --- | --- |
+| Knöpfchen, das Küken | holt Münzen, die du liegen lässt | 4 |
+| Pieksi, der Igel | piekst das nächste Monster | 11 |
+| Frostine, der Pinguin | friert ab und zu ein Monster ein | 21 |
+| Mizzi, die Katze | bringt nach jedem Level ein Geschenk, nicht immer ein nützliches | 36 |
+| Kapitän Quak, die Ente | zieht dich aus dem Abgrund und braucht danach eine Pause | 51 |
+| Doktor Uhu | hört Geheimgänge und Falltüren | 66 |
+| Funki, der Babydrache | hustet kleine blaue Flammen auf Monster | 91 |
+| Plong, der Kluki | pustet eine Blase um dich, die einen Treffer abhält | 106 |
+| Rostbert, der Blechdackel | gräbt ein Herz aus, wenn es dir schlecht geht | 126 |
+| Vergissmich, der Goldfisch | macht Münzen wertvoller und lässt die Luft im Meer länger reichen | 156 |
+
+Auf Heldenhaft brauchen sie länger, bis sie wieder helfen.
+
+![Lars findet ein Ei](bilder/ei.png)
+
+![Die Seite zum Aussuchen](bilder/begleiter.png)
+
+## Opas Keller
+
+Opa Hase braucht ein Glas Marmelade. Es steht ganz hinten, und der Keller hat kein Hinten. Ab Level 6 steigst du
+unter „Mehr“ hinunter. Jeder Stock ist ein kurzes Level in einer anderen Welt, in jedem fünften wartet ein Boss. Die
+Herzen bleiben von Stock zu Stock, wie sie sind, nur ein halbes kommt dazu. Nach jedem Stock darfst du dir eins von
+drei Dingen mitnehmen, zum Beispiel Omas Suppe, einen Regenschirm oder Opas Werkzeugkasten. Opas Wette macht den
+nächsten Stock dunkel und schnell, dafür zählt er dreifach.
+
+Die Münzen bekommst du sofort. Sind alle Herzen weg, zieht Opa dich wieder hoch, und beim nächsten Mal sieht alles
+anders aus. Zwischen zwei Stockwerken kannst du aufhören und später weitermachen. Wie es ab dem zehnten Stock
+weitergeht, wird hier nicht verraten.
+
+![Was nimmst du mit?](bilder/keller.png)
+
+## Pokalregal
+
+26 Pokale stehen unter „Mehr“ bereit, für besiegte Bosse, Postkarten, Hüte, Mutproben und vieles mehr. Das Regal
+zeigt, wie viel noch fehlt. Was du schon geschafft hast, zählt von Anfang an mit.
+
+![Das Pokalregal](bilder/pokale.png)
 
 ## Bossparade
 
@@ -549,7 +596,7 @@ kopiere ihn, und gib ihn auf einem anderen Gerät ein. Vor dem Laden siehst du b
 Vergleich, und der ersetzte Stand lässt sich zurückholen.
 
 Im Code stecken Level, Sterne, Münzen, Ausrüstung mit verbesserten Waffen, Schwierigkeit, das Hasendorf und die Hüte. Das
-Album, die Fundkiste, Spiegelsterne, Bestzeiten, gefundene Geheimgänge, Mutproben und eigene Level bleiben auf dem
+Album, die Fundkiste, Begleiter, der Keller, das Marmeladenglas, Spiegelsterne, Bestzeiten, gefundene Geheimgänge, Mutproben und eigene Level bleiben auf dem
 Gerät. Codes aus älteren Fassungen gelten weiter.
 
 Früher hatte jede Welt zehn Level. Alte Spielstände rechnet das Spiel beim ersten Öffnen selbst um: Aus Level 74

@@ -24,6 +24,8 @@ Reihenfolge als einfache Skripte, sie teilen sich einen Namensraum.
 | `launen.js` | besondere Tage, Namen und Launen der Wächter, Mutproben, die Rätseleule, mehr Sprüche |
 | `zugaben.js` | Postkarten, Hebelkammern, Hasenkinder, Zwillinge, Hüte, Jahreszeiten und die Fundkiste |
 | `spielarten.js` | Bossparade, Spiegelwelt, Angeln, Raubzüge und Geisterrennen |
+| `begleiter.js` | Eier und Begleiter: was sie können, wie sie folgen, die Seite zum Aussuchen |
+| `keller.js` | Opas endloser Keller und das Pokalregal |
 | `film.js`, `film4.js` | die Filme, die Reisen zwischen den Welten und das Kino |
 | `spiel.js` | Spielregeln, Eingabe, Menüs, Spielstand |
 | `stil.css` | Aussehen der Menüs |
@@ -61,7 +63,9 @@ Räume hinter Falltüren sind trocken (`wet()` ist dann falsch).
 
 Bossparade, Raubzug, Rennen, Level des Tages und eigene Level laufen als `job`: ein Objekt mit Level (`make`),
 Ausrüstung (`kit`), eigenem Schritt (`step`), Anzeige (`over`) und Ende (`end`). `play(n, job)` startet es, und
-`giveBack` gibt danach die echte Ausrüstung zurück. In der Spiegelwelt drehen sich nur Bild und Tasten um.
+`giveBack` gibt danach die echte Ausrüstung zurück. Der Keller nutzt dazu `mode` (eigene Schwierigkeit je Stock),
+`dead` (was nach der letzten Niederlage passiert) und `pal` (Begleiter erlaubt). Jeder Stock entsteht in `kelPlan` aus
+einer Zufallszahl und der Nummer des Stocks; der Korb liegt unter `blue-world-keller` im `localStorage`. In der Spiegelwelt drehen sich nur Bild und Tasten um.
 
 ## Der Ablauf
 

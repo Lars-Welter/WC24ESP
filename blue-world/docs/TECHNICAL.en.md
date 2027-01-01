@@ -24,6 +24,8 @@ they share one namespace. The texts in the code are German, the comments are Eng
 | `launen.js` | special days, names and moods of the guards, dares, the riddle owl, more sayings |
 | `zugaben.js` | postcards, lever rooms, rabbit children, twins, hats, seasons and the chest of finds |
 | `spielarten.js` | boss parade, mirror world, fishing, raids and ghost races |
+| `begleiter.js` | eggs and companions: what they can do, how they follow, the page to choose one |
+| `keller.js` | Grandpa's endless cellar and the trophy shelf |
 | `film.js`, `film4.js` | the films, the trips between the worlds and the cinema |
 | `spiel.js` | rules of the game, input, menus, saves |
 | `stil.css` | look of the menus |
@@ -59,7 +61,9 @@ trapdoors are dry (`wet()` is false then).
 
 Boss parade, raid, race, daily level and your own levels run as a `job`: an object with a level (`make`), equipment
 (`kit`), a step of its own (`step`), a display (`over`) and an end (`end`). `play(n, job)` starts it, and `giveBack` hands
-back the real equipment afterwards. In the mirror world only the picture and the keys are turned round.
+back the real equipment afterwards. The cellar also uses `mode` (a difficulty for each floor), `dead` (what happens after
+the last defeat) and `pal` (companions allowed). `kelPlan` makes each floor from a random number and the number of the
+floor; the basket is kept in `localStorage` under `blue-world-keller`. In the mirror world only the picture and the keys are turned round.
 
 ## The course of the game
 

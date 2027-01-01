@@ -13,9 +13,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="stylesheet" href="stil.css?v=18">
-<script src="english2.js?v=18"></script>
-<script src="english.js?v=18"></script>
+<link rel="stylesheet" href="stil.css?v=19">
+<script src="english2.js?v=19"></script>
+<script src="english.js?v=19"></script>
 </head>
 <body data-screen="title">
 <div id="stage">
@@ -288,6 +288,32 @@
 			</div>
 		</section>
 
+		<section id="pals" class="page" hidden>
+			<header class="bar"><button data-go="more" class="round" aria-label="Zurück"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Begleiter</h2></header>
+			<p id="palText" class="lead"></p>
+			<ul id="palList" class="goods"></ul>
+		</section>
+
+		<section id="cellar" class="page light" hidden>
+			<header class="bar"><button data-go="more" class="round" aria-label="Zurück"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Opas Keller</h2></header>
+			<div class="find">
+				<p id="kelText" role="status"></p>
+				<p id="kelInfo"></p>
+				<h3 id="kelAsk">Was nimmst du mit?</h3>
+				<div id="kelList" class="picks"></div>
+				<button id="kelGo" class="main"></button>
+				<div id="kelOpa" class="foe"></div>
+				<p id="kelBag"></p>
+				<p id="kelBest"></p>
+				<button id="kelNew">Oben neu anfangen</button>
+			</div>
+		</section>
+
+		<section id="cups" class="page light" hidden>
+			<header class="bar"><button data-go="more" class="round" aria-label="Zurück"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Pokalregal</h2></header>
+			<div class="find"><p id="cupText"></p><ul id="cupList" class="fishes"></ul></div>
+		</section>
+
 		<section id="hats" class="page" hidden>
 			<header class="bar"><button data-go="shop" class="round" aria-label="Zurück"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Hutladen</h2><div class="purse"><span class="coin"></span><b>0</b></div></header>
 			<p id="hatText" class="lead"></p><div id="hatWho" class="pair lead"></div>
@@ -369,6 +395,7 @@
 				<ul id="resList"></ul>
 				<p id="resCoins"></p>
 				<div id="resCard" class="note" hidden></div>
+				<div id="resNews" class="note" hidden></div>
 				<button id="next" class="main" data-first></button>
 				<button id="resSave" data-go="saves">Spielstand sichern</button>
 				<button id="resShop" data-go="shop"></button>
@@ -392,35 +419,37 @@
 	<button id="btnJump">Sprung</button>
 </div>
 
-<script src="welt.js?v=18"></script>
-<script src="welt2.js?v=18"></script>
-<script src="malen.js?v=18"></script>
-<script src="landschaft.js?v=18"></script>
-<script src="figuren.js?v=18"></script>
-<script src="figuren2.js?v=18"></script>
-<script src="musik.js?v=18"></script>
-<script src="musik2.js?v=18"></script>
-<script src="musik3.js?v=18"></script>
-<script src="musik4.js?v=18"></script>
-<script src="ton.js?v=18"></script>
-<script src="regeln2.js?v=18"></script>
-<script src="regeln3.js?v=18"></script>
-<script src="leben.js?v=18"></script>
-<script src="album.js?v=18"></script>
-<script src="welt3.js?v=18"></script>
-<script src="figuren3.js?v=18"></script>
-<script src="welt4.js?v=18"></script>
-<script src="regeln4.js?v=18"></script>
-<script src="figuren4.js?v=18"></script>
-<script src="dorf.js?v=18"></script>
-<script src="minispiele.js?v=18"></script>
-<script src="zuzweit.js?v=18"></script>
-<script src="bauen.js?v=18"></script>
-<script src="launen.js?v=18"></script>
-<script src="zugaben.js?v=18"></script>
-<script src="spielarten.js?v=18"></script>
-<script src="film.js?v=18"></script>
-<script src="film4.js?v=18"></script>
-<script src="spiel.js?v=18"></script>
+<script src="welt.js?v=19"></script>
+<script src="welt2.js?v=19"></script>
+<script src="malen.js?v=19"></script>
+<script src="landschaft.js?v=19"></script>
+<script src="figuren.js?v=19"></script>
+<script src="figuren2.js?v=19"></script>
+<script src="musik.js?v=19"></script>
+<script src="musik2.js?v=19"></script>
+<script src="musik3.js?v=19"></script>
+<script src="musik4.js?v=19"></script>
+<script src="ton.js?v=19"></script>
+<script src="regeln2.js?v=19"></script>
+<script src="regeln3.js?v=19"></script>
+<script src="leben.js?v=19"></script>
+<script src="album.js?v=19"></script>
+<script src="welt3.js?v=19"></script>
+<script src="figuren3.js?v=19"></script>
+<script src="welt4.js?v=19"></script>
+<script src="regeln4.js?v=19"></script>
+<script src="figuren4.js?v=19"></script>
+<script src="dorf.js?v=19"></script>
+<script src="minispiele.js?v=19"></script>
+<script src="zuzweit.js?v=19"></script>
+<script src="bauen.js?v=19"></script>
+<script src="launen.js?v=19"></script>
+<script src="zugaben.js?v=19"></script>
+<script src="spielarten.js?v=19"></script>
+<script src="begleiter.js?v=19"></script>
+<script src="keller.js?v=19"></script>
+<script src="film.js?v=19"></script>
+<script src="film4.js?v=19"></script>
+<script src="spiel.js?v=19"></script>
 </body>
 </html>

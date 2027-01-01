@@ -285,3 +285,8 @@ select { width: 100%; min-height: 48px; font: 600 16px/1.3 Nunito, sans-serif; c
 #flipBtn { margin: 0 max(16px, calc(50% - 590px)) 16px; } #worlds.flip ol { direction: rtl; } #worlds.flip canvas { transform: scaleX(-1); }
 #raidList button, #paradeList button { justify-items: start; } @media (min-width: 640px) { #raidList, #paradeList { grid-template-columns: 1fr 1fr; } }
 .rudi #hearts, .rudi .tools { visibility: hidden; }
+#pals small { font: 800 15px/1.3 Nunito, sans-serif; } #pals .goods li { align-content: start; }
+#cups .fishes canvas { width: 88px; height: 100px; } #cups .fishes { grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); }
+#cellar .find > button { justify-self: start; } #kelBag i { font-style: normal; font-weight: 800; } #kelList button { justify-items: start; }
+@media (min-width: 640px) { #kelList { grid-template-columns: repeat(3, 1fr); } }
+#resNews p + p { margin-top: 6px; } #resNews p { margin-top: 0; } .foe p { margin: 0; }

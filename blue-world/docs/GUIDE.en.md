@@ -433,9 +433,9 @@ pays in coins.
 
 ### Hat shop
 
-The hat stall has 16 of them, from the top hat to the cream cake. They do nothing at all and look great. Mounts wear
-them too. Three hats cannot be bought: Rudi's Spare Cap is for all postcards, the Golden Fishing Hat for a full fishing
-book and the Boss Crown for the big boss parade.
+The hat stall has 17 of them, from the top hat to the cream cake. They do nothing at all and look great. Mounts wear
+them too. Four hats cannot be bought: Rudi's Spare Cap is for all postcards, the Golden Fishing Hat for a full fishing
+book, the Boss Crown for the big boss parade, and the Jam Jar is in Grandpa's cellar.
 
 ![The hat shop](pictures/hat-shop.png)
 
@@ -458,6 +458,51 @@ boss who only wanted a bath.
 
 They are hidden behind trapdoors and secret passages. Once the fairground stands in Rabbit Village, you can
 play them as often as you like.
+
+## Companions
+
+There is an egg in a nest in ten of the levels. Take it along, and after three finished levels somebody hatches. Under
+"More" you choose who comes along and see where eggs are still waiting. One at a time may come. After ten levels
+together you are best friends: quicker, and with a party hat.
+
+| Who | What they do | Egg in level |
+| --- | --- | --- |
+| Button, the chick | fetches coins you leave behind | 4 |
+| Prickles, the hedgehog | pricks the nearest monster | 11 |
+| Frostina, the penguin | freezes a monster now and then | 21 |
+| Mizzy, the cat | brings a present after every level, not always a useful one | 36 |
+| Captain Quack, the duck | pulls you out of the abyss and needs a rest after that | 51 |
+| Doctor Hoot | hears secret passages and trapdoors | 66 |
+| Sparky, the baby dragon | coughs little blue flames at monsters | 91 |
+| Plong, the Klooki | blows a bubble around you that stops one hit | 106 |
+| Rusty, the tin dachshund | digs up a heart when you are in a bad way | 126 |
+| Forgetmee, the goldfish | makes coins worth more and your air last longer in the sea | 156 |
+
+On Heroic they need longer before they can help again.
+
+![Lars finds an egg](pictures/egg.png)
+
+![The page to choose a companion](pictures/companions.png)
+
+## Grandpa's cellar
+
+Grandpa Rabbit needs a jar of jam. It is right at the back, and the cellar has no back. From level 6 on you climb down
+under "More". Every floor is a short level in another world, and a boss waits on every fifth. Your hearts stay as they
+are from floor to floor, only half a heart is added. After every floor you may take one of three things along, for
+example Granny's Soup, an umbrella or Grandpa's Toolbox. Grandpa's Bet makes the next floor dark and fast, but it
+counts three times.
+
+You get the coins at once. When all hearts are gone, Grandpa pulls you back up, and the next time everything looks
+different. Between two floors you can stop and go on later. What happens from the tenth floor on is not told here.
+
+![What will you take?](pictures/cellar.png)
+
+## Trophy shelf
+
+26 trophies are waiting under "More", for defeated bosses, postcards, hats, dares and much more. The shelf shows how
+much is still missing. What you have done already counts from the start.
+
+![The trophy shelf](pictures/trophies.png)
 
 ## Boss parade
 
@@ -548,7 +593,7 @@ type it in on another device. Before loading you see both saves side by side, an
 brought back.
 
 The code holds level, stars, coins, equipment with improved weapons, difficulty, Rabbit Village and the hats. The album, the chest of
-finds, mirror stars, best times, secret passages, dares and your own levels stay on the device. Codes from older
+finds, companions, the cellar, the Jam Jar, mirror stars, best times, secret passages, dares and your own levels stay on the device. Codes from older
 versions still work.
 
 Worlds used to have ten levels. The game converts old saves by itself when it is first opened: level 74 becomes
