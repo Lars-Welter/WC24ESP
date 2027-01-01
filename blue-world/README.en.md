@@ -201,9 +201,8 @@ requests to other servers. How it all fits together and how to build your own wo
 ## Licence
 
 © 2026 Lars Welter. Blue World is licensed under
-[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en), the full text is in
-[LICENSE](LICENSE). You may share and change the game if you give the name, earn no money with it and
-pass on your version under the same licence.
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.en), the full text is in
+[LICENSE](LICENSE). You may share and change the game if you give the name and earn no money with it.
 
 ## Fonts
 

@@ -202,9 +202,9 @@ steht unter [Aufbau und Erweiterung](docs/TECHNIK.md).
 ## Lizenz
 
 © 2026 Lars Welter. Blue World steht unter der Lizenz
-[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de), der ganze Text liegt in
-[LICENSE](LICENSE). Du darfst das Spiel weitergeben und verändern, wenn du den Namen nennst, kein Geld
-damit verdienst und deine Fassung unter derselben Lizenz weitergibst.
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.de), der ganze Text liegt in
+[LICENSE](LICENSE). Du darfst das Spiel weitergeben und verändern, wenn du den Namen nennst und kein Geld
+damit verdienst.
 
 ## Schriften
 
